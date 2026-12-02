@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>貼圖小工坊 V11.9.99｜PNG選色不跳位</title>
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="貼圖小工坊">
-
 <!-- 如選用線上字體，才動態請求 Google Fonts；預設不下載字型。 -->
 <style>
 :root{--ink:#34463b;--muted:#78847a;--sage:#688b76;--light:#e8f0e9;--cream:#faf8f1;--line:#e4e5dc;--peach:#f6e9dc}
@@ -1546,7 +1541,30 @@ function backupToolbar(){return `<div class="savebar"><button class="btn seconda
 
 let shippingEditReturn=false; // 暫時的返工路徑，不屬於作品資料
 function go(page,step){if(state.page==='wizard'&&state.step===2)captureStickerEdit();if(page!=='wizard'||(step!==undefined&&step!==2))shippingEditReturn=false;state.page=page;if(step!==undefined)state.step=step;save();render();scrollTo({top:0,behavior:'smooth'})}
-function nav(dir){const wasEditor=state.page==='wizard'&&state.step===2;if(wasEditor)captureStickerEdit();if(dir===1&&state.step===1&&!state.approved){alert('請先確認台詞與內心戲，再進入製作預覽。');return}state.step=Math.max(0,Math.min(4,state.step+dir));save();render();scrollTo({top:0,behavior:'smooth'})}
+// V11.10.00: Existing artwork and prepared phrases can bypass AI completely.
+// Never replace existing scripts, saved PNGs, stickers, edits, or source images.
+function enterEditorWithoutAI(){
+ if(!state.photos?.length){alert('請先在第一站匯入至少一張圖片，再直接開始製作。');return;}
+ const n=Number(state.count);
+ if(![8,16,24,32,40].includes(n)){alert('請先選擇符合 LINE 規格的貼圖張數。');return;}
+ if(state.scripts?.length&&state.scripts.length!==n){
+  alert('目前已有 '+state.scripts.length+' 張台詞／工作格，與設定的 '+n+' 張不同。為保護已做好的作品，請先到整套總覽調整張數。');return;
+ }
+ if(!state.scripts?.length){
+  state.scripts=Array.from({length:n},()=>['','','']);
+  state.scriptReviewIndex=0;
+ }
+ // No Gemini call, no AI settings, and no requirement that text has been entered.
+ state.approved=true;
+ state.settingsChanged=false;
+ state.step=2;
+ state.page='wizard';
+ state.testStickerIndex=Math.min(Math.max(0,Number(state.testStickerIndex||0)),state.scripts.length-1);
+ loadStickerEdit(state.testStickerIndex);
+ save();render();window.scrollTo({top:0,behavior:'auto'});
+ showSaveToast('✓ 已直接進入編輯台；可以在左側文字區填寫台詞');
+}
+function nav(dir){const wasEditor=state.page==='wizard'&&state.step===2;if(wasEditor)captureStickerEdit();if(dir===1&&state.step===1&&!state.approved){alert('請先確認台詞，或按「略過 AI，直接編輯」。');return}state.step=Math.max(0,Math.min(4,state.step+dir));save();render();scrollTo({top:0,behavior:'smooth'})}
 const modes=[['photo','📷','真實照片','保留照片主角，編輯文字與裝飾。'],['ai','🎨','AI 插畫','先定角色與劇本，再生成插畫（本樣品尚未接入生圖）。'],['mix','✨','照片 × 插畫混搭','主角維持真實照片，周圍加入插畫裝飾。']];
 function home(){return `${state.name||state.scripts.length?`<div class="notice" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>📌 目前進度：${esc(state.name||'未命名主角')} · 第 ${state.step+1} 站</span><button class="btn" onclick="go('wizard')">繼續上次製作 →</button></div>`:''}<section class="hero"><h1>把靈感，做成會說話的貼圖。</h1><p>從角色、台詞、內心戲到成品，跟著步驟慢慢做。<br>創意留給妳，繁瑣交給小工坊。</p></section><div class="grid"><div class="card tile" onclick="newProject()"><div class="emoji">✂️</div><h3>製作新貼圖</h3><p>從主角開始，五站完成一套作品。</p><button class="btn">開始製作 →</button></div><div class="card tile" onclick="go('characters')"><div class="emoji">🐾</div><h3>我的明星角色庫</h3><p>收藏真實照片與 AI 角色，下次直接請出場。</p><button class="btn secondary">打開角色庫</button></div><div class="card tile" onclick="go('projects')"><div class="emoji">🗂️</div><h3>我的貼圖作品</h3><p>欣賞作品或接續製作。</p><button class="btn secondary">查看作品</button></div><div class="card tile" onclick="openPhraseDrawer()"><div class="emoji">💬</div><h3>我的素材庫</h3><p>台詞抽屜：收藏常用句，跨作品取用。</p><button class="btn secondary">打開台詞抽屜</button></div></div><p class="hint">💾 作品保存在此瀏覽器，重要作品請下載備份。</p>`}
 function characters(){return `<div class="bar"><h2 class="section-title">我的明星角色庫</h2><button class="btn ghost" onclick="go('home')">← 回首頁</button></div><p class="lead">已保存 ${state.characters.length} 位角色。點選角色，即可帶著資料開始新作品。</p><div class="grid">${state.characters.map((c,i)=>`<div class="card"><div class="emoji">${c.mode==='ai'?'🎨':'🐶'}</div><h3>${esc(c.name)}</h3><p>${c.mode==='ai'?'AI 插畫':'真實照片'} · ${c.photos.length} 張參考照片<br>${esc(c.personality)}</p>${c.photos[0]?`<img class="photo" src="${c.photos[0]}" alt="角色照片">`:''}<button class="btn" onclick="useCharacter(${i})">請主角出場 →</button> <button class="btn ghost" onclick="deleteCharacter(${i})">刪除</button></div>`).join('')||'<div class="card"><h3>角色庫還是空的 🌱</h3><p>先製作一位主角，再按「儲存到角色庫」。</p><button class="btn" onclick="newProject()">建立第一位角色</button></div>'}</div>`}
@@ -1555,15 +1573,15 @@ function jumpWizardStep(target){
  const i=Number(target);
  if(state.page!=='wizard'||!Number.isInteger(i)||i<0||i>4||i===state.step)return;
  // No more step-by-step scrolling to return to earlier editing. Preserve layer positions before leaving editor.
- if(i>=2&&!state.scripts?.length){alert('還沒有貼圖劇本，請先到第 2 站建立並確認台詞。');jumpWizardStep(1);return;}
- if(i>=2&&state.step<=1&&!state.approved){alert('請先在第 2 站確認台詞與內心戲，再進入貼圖製作。');if(state.step!==1)jumpWizardStep(1);return;}
+ if(i>=2&&!state.scripts?.length){alert('尚未建立工作格。可在第一站或第二站按「不用 AI，直接編輯」。');jumpWizardStep(1);return;}
+ if(i>=2&&state.step<=1&&!state.approved){alert('可以在第二站確認台詞，或按「略過 AI，直接編輯」。');if(state.step!==1)jumpWizardStep(1);return;}
  if(state.step===2)captureStickerEdit();
  if(state.step===4&&i===2)shippingEditReturn=true; // 從出貨站的上方步驟直接返回編輯，也保留專用存檔出口
  else if(i!==2)shippingEditReturn=false;
  state.step=i;save();render();window.scrollTo({top:0,behavior:'auto'});
 }
-function steps(){return `<nav class="steps" aria-label="貼圖製作步驟">${['選擇照片','AI 貼圖導演','編輯貼圖','整套檢查','LINE 出貨'].map((s,i)=>`<button type="button" class="step ${i===state.step?'active':i<state.step?'done':''}" aria-current="${i===state.step?'step':'false'}" onclick="jumpWizardStep(${i})" title="前往第 ${i+1} 站：${s}">${i+1} · ${s}</button>`).join('')}</nav>`}
-function step0(){return `<h2 class="section-title">今天想請誰當主角？</h2><p class="lead">設定作品張數，並上傳主角照片。</p><div class="twocol"><div class="field"><label>作品名稱（選填）</label><input placeholder="例如：捲捲的早安篇" value="${esc(state.projectTitle||'')}" oninput="setField('projectTitle',this.value)"></div><div class="field"><label>貼圖張數（LINE 官方規格）</label><select onchange="setCount(this.value)" ${state.scripts.length?'disabled':''}>${[8,16,24,32,40].map(x=>`<option value="${x}" ${state.count===x?'selected':''}>${x} 張</option>`).join('')}</select>${state.scripts.length?`<p class="hint">已建立劇本；可到「整套作品總覽」安全調整張數。</p><button type="button" class="btn ghost" onclick="go('wizard',3);openResizeCountModal()">⚙️ 調整張數</button>`:''}</div></div><div class="twocol"><div class="field"><label>角色名稱</label><input value="${esc(state.name)}" placeholder="例如：豆豆" oninput="setField('name',this.value)"></div><div class="field"><label>角色個性（選填）</label><input value="${esc(state.personality)}" placeholder="例如：傲嬌、貪吃" oninput="setField('personality',this.value)"></div></div><div class="field"><label>${state.mode==='ai'?'角色參考照片（選填）':'上傳主角照片'}</label><div class="photo-library-meta"><strong>照片 ${state.photos.length} 張${state.photos.length<=MAX_PHOTOS?` / 一般上傳上限 ${MAX_PHOTOS} 張`:'（含編輯時的單張替換）'}</strong><span class="hint">可分批追加；一張照片也能製作多張貼圖。</span></div><input type="file" id="photoBatchInput" accept="image/*" multiple onchange="addPhotos(this.files);this.value=''" ${state.photos.length>=MAX_PHOTOS?'disabled':''}><p id="photoUploadStatus" class="photo-upload-status" role="status">${esc(photoImportNotice)}</p><p class="hint">照片會縮小後儲存在瀏覽器；重要作品請下載備份。</p></div><div class="photo-library-grid">${state.photos.map((src,i)=>`<div class="photo-library-item"><img loading="lazy" src="${src}" alt="主角照片 ${i+1}"><div class="photo-library-footer"><small>照片 ${i+1}</small><button type="button" onclick="removePhoto(${i})" aria-label="移除照片 ${i+1}">移除</button></div></div>`).join('')}</div><div class="actions"><button class="btn secondary" onclick="go('home')">← 回首頁</button><div><button class="btn secondary" onclick="saveCharacter()">儲存到角色庫</button> <button class="btn" onclick="nav(1)">下一步：貼圖企劃 →</button></div></div>`}
+function steps(){return `<nav class="steps" aria-label="貼圖製作步驟">${['選擇圖片','台詞／AI 導演（選用）','編輯貼圖','整套檢查','LINE 出貨'].map((s,i)=>`<button type="button" class="step ${i===state.step?'active':i<state.step?'done':''}" aria-current="${i===state.step?'step':'false'}" onclick="jumpWizardStep(${i})" title="前往第 ${i+1} 站：${s}">${i+1} · ${s}</button>`).join('')}</nav>`}
+function step0(){return `<h2 class="section-title">今天想請誰當主角？</h2><p class="lead">設定作品張數，並上傳主角照片。</p><div class="twocol"><div class="field"><label>作品名稱（選填）</label><input placeholder="例如：捲捲的早安篇" value="${esc(state.projectTitle||'')}" oninput="setField('projectTitle',this.value)"></div><div class="field"><label>貼圖張數（LINE 官方規格）</label><select onchange="setCount(this.value)" ${state.scripts.length?'disabled':''}>${[8,16,24,32,40].map(x=>`<option value="${x}" ${state.count===x?'selected':''}>${x} 張</option>`).join('')}</select>${state.scripts.length?`<p class="hint">已建立劇本；可到「整套作品總覽」安全調整張數。</p><button type="button" class="btn ghost" onclick="go('wizard',3);openResizeCountModal()">⚙️ 調整張數</button>`:''}</div></div><div class="twocol"><div class="field"><label>角色名稱</label><input value="${esc(state.name)}" placeholder="例如：豆豆" oninput="setField('name',this.value)"></div><div class="field"><label>角色個性（選填）</label><input value="${esc(state.personality)}" placeholder="例如：傲嬌、貪吃" oninput="setField('personality',this.value)"></div></div><div class="field"><label>${state.mode==='ai'?'角色參考照片（選填）':'上傳主角照片'}</label><div class="photo-library-meta"><strong>照片 ${state.photos.length} 張${state.photos.length<=MAX_PHOTOS?` / 一般上傳上限 ${MAX_PHOTOS} 張`:'（含編輯時的單張替換）'}</strong><span class="hint">可分批追加；一張照片也能製作多張貼圖。</span></div><input type="file" id="photoBatchInput" accept="image/*" multiple onchange="addPhotos(this.files);this.value=''" ${state.photos.length>=MAX_PHOTOS?'disabled':''}><p id="photoUploadStatus" class="photo-upload-status" role="status">${esc(photoImportNotice)}</p><p class="hint">照片會縮小後儲存在瀏覽器；重要作品請下載備份。</p></div><div class="photo-library-grid">${state.photos.map((src,i)=>`<div class="photo-library-item"><img loading="lazy" src="${src}" alt="主角照片 ${i+1}"><div class="photo-library-footer"><small>照片 ${i+1}</small><button type="button" onclick="removePhoto(${i})" aria-label="移除照片 ${i+1}">移除</button></div></div>`).join('')}</div><div class="actions"><button class="btn secondary" onclick="go('home')">← 回首頁</button><div><button class="btn secondary" onclick="saveCharacter()">儲存到角色庫</button> <button class="btn secondary" type="button" onclick="nav(1)">台詞／AI 導演（選用） →</button> <button class="btn" type="button" onclick="enterEditorWithoutAI()">🖌️ 不用 AI，直接編輯 →</button></div></div>`}
 function scriptPhotoIndex(i){
  if(!state.photos?.length)return -1;
  const assigned=state.photoAssignments?.[i];
@@ -1625,9 +1643,9 @@ function step1(){
   <div class="field" style="margin:8px 0 10px"><label>其他想法（選填）</label><input id="directorNoteInput" value="${esc(state.directorNote||'')}" placeholder="例如：台詞短一點，想要有謝謝、OK、開心、無奈、傻眼" oninput="setField('directorNote',this.value)"><p class="hint" style="margin:4px 0 0;font-size:12px">妳寫的台詞會提供給 AI 優先參考，但不保證每一句都照寫。</p></div>
   <details><summary>更多創作設定（選填）</summary><div class="twocol" style="gap:12px"><div class="field"><label>說話感覺</label><select onchange="setField('tone',this.value)">${[...new Set(['自然','可愛','搞笑','撒嬌','溫柔','禮貌','簡短俐落',...(state.tone&&!['自然','可愛','搞笑','撒嬌','溫柔','禮貌','簡短俐落'].includes(state.tone)?[state.tone]:[])])].map(x=>`<option value="${esc(x)}" ${state.tone===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div class="field"><label>主要傳給誰？</label><select onchange="setRecipient(this.value)">${[...new Set(['不限對象','親友與家人','另一半','朋友群組','同事客戶',...(state.recipient&&!['不限對象','親友與家人','另一半','朋友群組','同事客戶'].includes(state.recipient)?[state.recipient]:[])])].map(x=>`<option value="${esc(x)}" ${state.recipient===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div><div class="field"><label>照片補充說明（選填）</label><textarea placeholder="想補充的細節，例如：比較怕生、喜歡黏人" oninput="setField('photoNotes',this.value)">${esc(state.photoNotes||'')}</textarea></div><p class="hint" style="font-size:12px;margin:2px 0">AI 使用照片發想，需傳送照片至 Google；API 用量依帳戶設定。</p></details></div>
  <div class="director-mini-photos">${state.photos.slice(0,12).map((p,j)=>`<img src="${p}" title="照片 ${j+1}" alt="照片 ${j+1}">`).join('')||'<span class="hint">請先回第一站上傳照片。</span>'}</div>
- <div class="director-generate"><span class="hint" id="aiStatus" role="status" style="margin:0">${aiBusy?'AI 正在想台詞…':state.scripts.length?`已產生 ${state.scripts.length} 張台詞，可以逐張審閱。`:'AI 會先想聊天情境，再根據照片挑一句實用台詞。'}</span><button class="btn" onclick="generateAI()" ${aiBusy||!state.photos.length?'disabled':''}>✨ ${state.scripts.length?'重新產生整套台詞':'AI 產生整套台詞'}</button></div>
+ <div class="director-generate"><span class="hint" id="aiStatus" role="status" style="margin:0">${aiBusy?'AI 正在想台詞…':state.scripts.length?`已產生 ${state.scripts.length} 張台詞，可以逐張審閱。`:'已有圖片和台詞？可直接略過 AI 進入編輯。'}</span><button class="btn" onclick="generateAI()" ${aiBusy||!state.photos.length?'disabled':''}>✨ ${state.scripts.length?'重新產生整套台詞':'AI 產生整套台詞'}</button></div>
  ${state.scripts.length?`<div style="font-weight:700;font-size:14px;margin:12px 0 3px">逐張審閱</div><div class="script-count-nav" aria-label="選擇第幾張貼圖">${state.scripts.map((s,j)=>`<button type="button" class="${i===j?'active':''}" title="第 ${j+1} 張：${esc(s[0])}" aria-label="第 ${j+1} 張，${esc(s[0])}" aria-current="${i===j?'true':'false'}" onclick="selectScriptReview(${j})">${String(j+1).padStart(2,'0')}</button>`).join('')}</div>${scriptReviewCard(i)}`:''}
- <div class="actions"><button class="btn secondary" onclick="nav(-1)">← 上一步</button>${state.scripts.length?`<button class="btn" onclick="approveAndContinue()">✓ 確認台詞，開始製作 →</button>`:''}</div>`;
+ <div class="actions"><button class="btn secondary" onclick="nav(-1)">← 上一步</button><div><button type="button" class="btn secondary" onclick="enterEditorWithoutAI()">🖌️ 略過 AI，直接編輯 →</button> ${state.scripts.length?`<button class="btn" onclick="approveAndContinue()">✓ 確認台詞，開始製作 →</button>`:''}</div></div>`;
 }
 function approveAndContinue(){
  if(!state.scripts.length||state.scripts.length!==state.count){alert('請先產生整套台詞。');return;}
