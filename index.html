@@ -794,6 +794,35 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
 .png-color-bottom label{display:flex;align-items:center;gap:8px;font-size:13px;color:#496851}
 .png-color-bottom input[type=color]{height:37px;width:53px;min-width:53px;padding:3px;border:1px solid #c9d8c7;border-radius:8px;background:white;cursor:pointer}
 .png-color-note{font-size:12px;color:#637c69;margin:9px 0 0;line-height:1.45}
+
+/* V11.10.01 - dedicated, non-destructive LINE cover layout */
+.line-cover-box{min-width:0}
+.line-cover-mode{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.line-cover-mode .btn{padding:7px 10px;font-size:13px;flex:1 1 100px}
+.line-cover-preview img{touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}
+.line-cover-preview img:active{cursor:grabbing}
+.line-cover-controls{margin-top:10px;border-top:1px solid #e4e8df;padding-top:10px;display:grid;gap:8px}
+.line-cover-range{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;align-items:center;margin:0!important;color:#405746;font-weight:650!important;font-size:13px!important}
+.line-cover-range input{width:100%;min-width:0;accent-color:#648d72}
+.line-cover-range output{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.line-cover-controls>.btn{justify-self:start;font-size:12px}
+.line-cover-error{color:#ac5329;display:block;font-size:12px;font-weight:700}
+
+/* V11.10.04: cover cards are separate from the 8/16/24/32/40 sticker grid. */
+.gallery-line-cover-zone{margin:20px 0 18px;padding:17px;border:1px solid #dfe6db;background:#fbfdf8;border-radius:16px}
+.gallery-line-cover-zone h3{margin:0 0 5px;font-size:18px}
+.gallery-line-cover-zone .gallery-line-note{color:#607a68;font-size:13px;line-height:1.5;margin:0 0 12px}
+.gallery-line-cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.gallery-line-card{background:#fffefa;border:1px solid #e0e5db;border-radius:14px;padding:13px;min-width:0}
+.gallery-line-card h4{font-size:15px;margin:0 0 7px}
+.gallery-line-art{width:100%;min-height:125px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:repeating-conic-gradient(#e5e8e4 0 25%,#fff 0 50%) 50%/20px 20px;overflow:hidden}
+.gallery-line-art img{display:block;object-fit:contain;max-width:100%;max-height:154px;min-height:0}
+.gallery-line-art img.is-main{width:145px;height:145px}
+.gallery-line-art img.is-tab{width:160px;height:124px}
+.gallery-line-art .gallery-line-placeholder{font-size:13px;color:#687a69;text-align:center;padding:12px}
+.gallery-line-card p{font-size:12px;color:#718276;margin:8px 0;line-height:1.5}
+.gallery-line-card button{min-height:36px}
+@media(max-width:560px){.gallery-line-cover-grid{grid-template-columns:1fr}.gallery-line-cover-zone{padding:12px}}
 </style><style>
 /* V11.9.8: one-tap palette with actual illustrated thumbnails; old Unicode glyphs optional. */
 .accent-palette[hidden]{display:none!important}
@@ -2929,13 +2958,49 @@ function installCharacterDragEvents(canvas){
 function layerProps(){ensureLayers();const l=chosenLayer();if(state.selectedLayer==='main'||!l)return {id:'main',kind:'text',text:state.scripts[state.testStickerIndex||0]?.[0]||'',x:Number(state.testTextX??185),y:Number(state.testTextY??45),size:Number(state.testFontSize??40),rotation:Number(state.testRotation??0),spacing:Number(state.testLetterSpacing??0),color:state.testTextColor||'#a80b0b',stroke:state.testStrokeColor||'#ffffff',strokeWidth:Number(state.testStrokeWidth??8),curve:Number(state.testCurve??0),vertical:!!state.testVertical,fontFamily:state.testFontFamily||'rounded',boldness:Number(state.testFontBoldness??0),opacity:Number(state.testTextOpacity??100),textScaleX:Number(state.testTextScaleX??100),textScaleY:Number(state.testTextScaleY??100),textSkew:Number(state.testTextSkew??0),charLayout:state.testCharLayout||'normal',charOffsets:state.testCharSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharOffsets||[]):[],charSource:state.testCharSource||'',charAngles:state.testCharAngleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharAngles||[]):[],charAngleSource:state.testCharAngleSource||'',charScales:state.testCharScaleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharScales||[]):[],charScaleSource:state.testCharScaleSource||'',charRhythm:state.testCharRhythm||'none',charRhythmStrength:state.testCharRhythmStrength??65};return l}
 // V11.9.3: history is limited to edit-layer values; never copies entire photos or cutout images.
 const editorUndoHistory=new Map();
+// V11.10.04: 主角修補 Undo 的去背影像只保存一次於記憶體版本表。
+// 一般編排的 Undo 快照僅記錄版本 ID，避免每次拖曳都複製大張 PNG。
+const photoRepairUndoVersions=new Map();
+const photoRepairCurrentVersion=new Map();
+let photoRepairSerial=0;
+function photoRepairVersion(k){
+ if(!Number.isInteger(k)||k<0)return null;
+ const current=photoRepairCurrentVersion.get(k);
+ if(current&&photoRepairUndoVersions.has(current))return current;
+ const version='photo-repair-'+(++photoRepairSerial);
+ const hasCutout=Object.prototype.hasOwnProperty.call(state.cutouts||{},k);
+ const hasFit=Object.prototype.hasOwnProperty.call(state.cutoutFitBounds||{},k);
+ photoRepairUndoVersions.set(version,{k,hasCutout,cutout:hasCutout?state.cutouts[k]:null,
+  hasFit,fit:hasFit?{...state.cutoutFitBounds[k]}:null,
+  frameBackup:state.lastFrameClipBackup?{...state.lastFrameClipBackup}:null});
+ photoRepairCurrentVersion.set(k,version);
+ return version;
+}
+function recordPhotoRepairVersion(k){
+ // Store the post-repair image as a *new* history revision.
+ photoRepairCurrentVersion.delete(k);
+ return photoRepairVersion(k);
+}
+function restorePhotoRepairVersion(version){
+ const rec=photoRepairUndoVersions.get(version);if(!rec)return;
+ const k=rec.k;
+ state.cutouts=state.cutouts||{};
+ if(rec.hasCutout)state.cutouts[k]=rec.cutout;else delete state.cutouts[k];
+ if(rec.hasFit){state.cutoutFitBounds=state.cutoutFitBounds||{};state.cutoutFitBounds[k]={...rec.fit};}
+ else if(state.cutoutFitBounds)delete state.cutoutFitBounds[k];
+ if(rec.frameBackup)state.lastFrameClipBackup={...rec.frameBackup};
+ else delete state.lastFrameClipBackup;
+ if(rec.hasCutout)cutoutSession.set(k,rec.cutout);else cutoutSession.delete(k);
+ photoRepairCurrentVersion.set(k,version);
+}
 function editorEditSnapshot(){
  const fields={};for(const k of STICKER_FIELDS)fields[k]=state[k]??STICKER_DEFAULTS[k];
  // V11.9.67: remember only this sticker's photo *reference*, never embed base64 photos in Undo.
  // The old photo/cutout stays in state.photos and can be selected again after replacement.
  const idx=Number(state.testStickerIndex||0);
  const slotRef=(obj)=>Object.prototype.hasOwnProperty.call(obj||{},idx)?{set:true,value:obj[idx]}:{set:false};
- return JSON.stringify({fields,extraLayers:state.extraLayers||[],layerOrder:state.layerOrder||null,mainVisible:state.testMainVisible!==false,mainText:state.scripts?.[idx]?.[0]||'',photoRef:{assignment:slotRef(state.photoAssignments),replacement:slotRef(state.editorReplacementSlots),blank:slotRef(state.blankStickerSlots)}});
+ const photoK=chosenPhoto(idx),photoRevision=photoRepairCurrentVersion.get(photoK)||null;
+ return JSON.stringify({fields,extraLayers:state.extraLayers||[],layerOrder:state.layerOrder||null,mainVisible:state.testMainVisible!==false,mainText:state.scripts?.[idx]?.[0]||'',photoRef:{assignment:slotRef(state.photoAssignments),replacement:slotRef(state.editorReplacementSlots),blank:slotRef(state.blankStickerSlots)},photoRevision});
 }
 function editorHistoryFor(){
  const key=workId()+':'+Number(state.testStickerIndex||0);
@@ -2965,6 +3030,9 @@ function restoreEditorSnapshot(raw){
    else delete state[name][i];
   }
  }
+ // Also restore the actual cutout pixels for the photo selected by this snapshot.
+ // Only versions created by repair are restored; older ordinary snapshots remain compatible.
+ if(copy.photoRevision)restorePhotoRepairVersion(copy.photoRevision);
  if(state.selectedLayer==='main'&&state.testMainVisible===false)state.selectedLayer=null;
  if(state.selectedLayer&&state.selectedLayer!=='main'&&state.selectedLayer!=='photo'&&!state.extraLayers.some(l=>l.id===state.selectedLayer))state.selectedLayer='main';
  save();render();
@@ -4511,13 +4579,47 @@ function bubbleResizeHandles(l){const {w,h}=bubbleRect(l),x=w/2,y=h/2;return [
  {id:'bubble-resize',axisX:-1,axisY:1,x:-x,y:y},
  {id:'bubble-resize',axisX:-1,axisY:0,x:-x,y:0}];}
 function bubbleRotateHandle(l){const {h}=bubbleRect(l);return {id:'rotate',x:0,y:-h/2-29};}
-function photoHandles(){if(!photoHitRect)return [];const r=photoHitRect;return [{id:"scale",x:r.x,y:r.y},{id:"rotate",x:r.x+r.w,y:r.y},{id:"scale",x:r.x,y:r.y+r.h},{id:"scale",x:r.x+r.w,y:r.y+r.h}].map(h=>{const cx=r.x+r.w/2,cy=r.y+r.h/2,a=(Number(state.testPhotoRotation||0))*Math.PI/180,dx=h.x-cx,dy=h.y-cy;const actualX=cx+dx*Math.cos(a)-dy*Math.sin(a),actualY=cy+dx*Math.sin(a)+dy*Math.cos(a);
+function photoHandles(){if(!photoHitRect)return [];const r=photoVisualSelectionRect||photoHitRect,base=photoHitRect;return [{id:"scale",x:r.x,y:r.y},{id:"rotate",x:r.x+r.w,y:r.y},{id:"scale",x:r.x,y:r.y+r.h},{id:"scale",x:r.x+r.w,y:r.y+r.h}].map(h=>{const cx=base.x+base.w/2,cy=base.y+base.h/2,a=(Number(state.testPhotoRotation||0))*Math.PI/180,dx=h.x-cx,dy=h.y-cy;const actualX=cx+dx*Math.cos(a)-dy*Math.sin(a),actualY=cy+dx*Math.sin(a)+dy*Math.cos(a);
  // Keep the grab handle reachable even when a zoomed photo extends past the work area.
  const margin=WORK_MARGIN-16;
  return {...h,x:Math.max(-margin,Math.min(LINE_W+margin,actualX)),y:Math.max(-margin,Math.min(LINE_H+margin,actualY)),outside:actualX!==Math.max(-margin,Math.min(LINE_W+margin,actualX))||actualY!==Math.max(-margin,Math.min(LINE_H+margin,actualY))}})}
 function selectPhotoLayer(){state.selectedLayer='photo';uxEditorOverride=null;save();drawSelection();applyEditorUX()}
 function resetPhotoPosition(){const before=editorEditSnapshot();state.testPhotoX=0;state.testPhotoY=0;state.testPhotoRotation=0;pushEditorUndo(before);save();drawTestSticker()}
 let photoHitRect=null;let lastRenderedPhoto=null;let lastRenderedPhotoSrc=null;
+// V11.10.02: visual selection frame only. Never changes the stable photo layout,
+// photoHitRect, photo handles, undo, image pixels or the original restoration mask.
+// This identifies visible source pixels using the same image actually drawn on stage.
+const photoVisibleFrameCache=new WeakMap();
+function photoVisibleImageBounds(img){
+ if(!img)return null;
+ if(photoVisibleFrameCache.has(img))return photoVisibleFrameCache.get(img);
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+ if(!(iw>0&&ih>0))return null;
+ const sample=document.createElement('canvas');
+ const factor=Math.min(1,640/Math.max(iw,ih));
+ sample.width=Math.max(1,Math.ceil(iw*factor));sample.height=Math.max(1,Math.ceil(ih*factor));
+ const c=sample.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,sample.width,sample.height);
+ let result=null;
+ try{
+  const data=c.getImageData(0,0,sample.width,sample.height).data;
+  let x0=sample.width,y0=sample.height,x1=-1,y1=-1;
+  // Alpha > 24: catches noticeable residuals while ignoring invisible antialiasing dust.
+  for(let y=0;y<sample.height;y++)for(let x=0;x<sample.width;x++){
+   if(data[(y*sample.width+x)*4+3]<=24)continue;
+   if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;
+  }
+  if(x1>=x0){
+   const sx=iw/sample.width,sy=ih/sample.height;
+   result={x:x0*sx,y:y0*sy,w:Math.max(1,(x1-x0+1)*sx),h:Math.max(1,(y1-y0+1)*sy)};
+  }
+ }catch(e){/* Use fixed original selection if pixel sampling is restricted. */}
+ photoVisibleFrameCache.set(img,result);return result;
+}
+function photoVisualFrame(img,dx,dy,scale){
+ const b=photoVisibleImageBounds(img);
+ return b?{x:dx+b.x*scale,y:dy+b.y*scale,w:b.w*scale,h:b.h*scale}:null;
+}
+let photoVisualSelectionRect=null;
 // V11.9.32：iPad 觸控點選目前圖層名稱，可展開完整說明；不影響作品。
 function toggleLayerCurrentLabel(el){
  const bar=el?.closest('.layer-quick');if(!bar)return;
@@ -4536,9 +4638,10 @@ function drawSelection(){
  if(!l){
   if(state.selectedLayer==='photo'&&photoHitRect){
    ctx.save();ctx.strokeStyle='#2799bd';ctx.lineWidth=1.7;ctx.setLineDash([6,4]);
-   const r=photoHitRect,cx=r.x+r.w/2,cy=r.y+r.h/2;
+   const r=photoVisualSelectionRect||photoHitRect;
+   const base=photoHitRect,cx=base.x+base.w/2,cy=base.y+base.h/2;
    ctx.translate(cx,cy);ctx.rotate(Number(state.testPhotoRotation||0)*Math.PI/180);
-   ctx.strokeRect(-r.w/2,-r.h/2,r.w,r.h);ctx.restore();
+   ctx.strokeRect(r.x-cx,r.y-cy,r.w,r.h);ctx.restore();
    for(const h of photoHandles()){
     ctx.beginPath();ctx.arc(h.x,h.y,h.id==='rotate'?7:6,0,Math.PI*2);
     ctx.fillStyle=h.id==='rotate'?'#ffcb78':'#ffffff';ctx.fill();ctx.strokeStyle='#2799bd';ctx.lineWidth=1.6;ctx.stroke();
@@ -4843,7 +4946,7 @@ function drawPhotoWithCorners(ctx,img,x,y,w,h,radiusPct,view=state,cutoutActive=
  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.clip();
  drawImageWithFilter();ctx.restore();
 }
-function drawDragFrame(){const canvas=document.getElementById('stickerCanvas');if(!canvas)return;const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const k=chosenPhoto(i);const src=k>=0?((state.cutoutEnabled&&getCutout(k))||state.photos[k]):null;const img=src?(readyPhotoCache.get(src)||(lastRenderedPhotoSrc===src?lastRenderedPhoto:null)):null;if(src&&!img){return}stickerDrawVersion++;const ctx=workDrawContext(canvas);photoHitRect=null;if(img){const isCut=!!(state.cutoutEnabled&&getCutout(k));const bounds=isCut?stableCutoutBounds(k,img):{x:0,y:0,w:img.width,h:img.height};const sc=Math.min(245/bounds.w,245/bounds.h)*(Number(state.testPhotoScale??100)/100);const w=img.width*sc,h=img.height*sc;const dx=185-(bounds.x+bounds.w/2)*sc+Number(state.testPhotoX||0),dy=160-(bounds.y+bounds.h/2)*sc+Number(state.testPhotoY||0);photoHitRect={x:dx+bounds.x*sc,y:dy+bounds.y*sc,w:bounds.w*sc,h:bounds.h*sc};ctx.save();const cx=photoHitRect.x+photoHitRect.w/2,cy=photoHitRect.y+photoHitRect.h/2;ctx.translate(cx,cy);ctx.rotate(Number(state.testPhotoRotation||0)*Math.PI/180);ctx.translate(-cx,-cy);drawPhotoWithCorners(ctx,img,dx,dy,w,h,state.testPhotoCornerRadius,state,isCut);ctx.restore()}for(const l of allLayers(i))drawLayer(ctx,l);drawSelection()}
+function drawDragFrame(){const canvas=document.getElementById('stickerCanvas');if(!canvas)return;const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const k=chosenPhoto(i);const src=k>=0?((state.cutoutEnabled&&getCutout(k))||state.photos[k]):null;const img=src?(readyPhotoCache.get(src)||(lastRenderedPhotoSrc===src?lastRenderedPhoto:null)):null;if(src&&!img){return}stickerDrawVersion++;const ctx=workDrawContext(canvas);photoHitRect=null;photoVisualSelectionRect=null;if(img){const isCut=!!(state.cutoutEnabled&&getCutout(k));const bounds=isCut?stableCutoutBounds(k,img):{x:0,y:0,w:img.width,h:img.height};const sc=Math.min(245/bounds.w,245/bounds.h)*(Number(state.testPhotoScale??100)/100);const w=img.width*sc,h=img.height*sc;const dx=185-(bounds.x+bounds.w/2)*sc+Number(state.testPhotoX||0),dy=160-(bounds.y+bounds.h/2)*sc+Number(state.testPhotoY||0);photoHitRect={x:dx+bounds.x*sc,y:dy+bounds.y*sc,w:bounds.w*sc,h:bounds.h*sc};photoVisualSelectionRect=isCut?photoVisualFrame(img,dx,dy,sc):null;ctx.save();const cx=photoHitRect.x+photoHitRect.w/2,cy=photoHitRect.y+photoHitRect.h/2;ctx.translate(cx,cy);ctx.rotate(Number(state.testPhotoRotation||0)*Math.PI/180);ctx.translate(-cx,-cy);drawPhotoWithCorners(ctx,img,dx,dy,w,h,state.testPhotoCornerRadius,state,isCut);ctx.restore()}for(const l of allLayers(i))drawLayer(ctx,l);drawSelection()}
 // V11.9.85: Export exactly ONE selected layer; do not alter sticker, layer order, or photo assets.
 let shareLayerImage=null;
 function ensureShareLayerDialog(){
@@ -4947,7 +5050,7 @@ function downloadSharedLayerImage(){
  document.body.appendChild(a);a.click();a.remove();
  document.getElementById('shareLayerStatus').textContent='✓ 已下載單層透明 PNG，可直接傳給 ChatGPT。';
 }
-async function drawTestSticker(){const canvas=document.getElementById('stickerCanvas');if(!canvas)return false;attachCanvasDrag(canvas);installLayerDoubleClick(canvas);const version=++stickerDrawVersion;const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const ctx=canvas.getContext('2d');const k=chosenPhoto(i);let img=null;if(k>=0){const src=(state.cutoutEnabled&&getCutout(k))||state.photos[k];if(!photoCache.has(src)){const pic=new Image();pic.src=src;photoCache.set(src,pic.decode().then(()=>{readyPhotoCache.set(src,pic);lastRenderedPhoto=pic;lastRenderedPhotoSrc=src;return pic}).catch(e=>{photoCache.delete(src);throw e}))}try{img=await photoCache.get(src)}catch(e){throw new Error('照片載入失敗，請重新上傳照片。')}}await ensureCustomAccentRepairImages(allLayers(i));if(version!==stickerDrawVersion||document.getElementById('stickerCanvas')!==canvas||dragMode)return false;lastRenderedPhoto=img;lastRenderedPhotoSrc=k>=0?((state.cutoutEnabled&&getCutout(k))||state.photos[k]):null;ctx.setTransform(1,0,0,1,WORK_MARGIN,WORK_MARGIN);ctx.clearRect(-WORK_MARGIN,-WORK_MARGIN,canvas.width,canvas.height);photoHitRect=null;if(img){const isCut=!!(state.cutoutEnabled&&getCutout(k));const bounds=isCut?stableCutoutBounds(k,img):{x:0,y:0,w:img.width,h:img.height};const sc=Math.min(245/bounds.w,245/bounds.h)*(Number(state.testPhotoScale??100)/100);const w=img.width*sc,h=img.height*sc;const dx=185-(bounds.x+bounds.w/2)*sc+Number(state.testPhotoX||0),dy=160-(bounds.y+bounds.h/2)*sc+Number(state.testPhotoY||0);photoHitRect={x:dx+bounds.x*sc,y:dy+bounds.y*sc,w:bounds.w*sc,h:bounds.h*sc};ctx.save();const cx=photoHitRect.x+photoHitRect.w/2,cy=photoHitRect.y+photoHitRect.h/2;ctx.translate(cx,cy);ctx.rotate(Number(state.testPhotoRotation||0)*Math.PI/180);ctx.translate(-cx,-cy);drawPhotoWithCorners(ctx,img,dx,dy,w,h,state.testPhotoCornerRadius,state,isCut);ctx.restore()}for(const l of allLayers(i))drawLayer(ctx,l);drawSelection();syncPhotoOutlineUi();scheduleChatSizePreview();return true}
+async function drawTestSticker(){const canvas=document.getElementById('stickerCanvas');if(!canvas)return false;attachCanvasDrag(canvas);installLayerDoubleClick(canvas);const version=++stickerDrawVersion;const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const ctx=canvas.getContext('2d');const k=chosenPhoto(i);let img=null;if(k>=0){const src=(state.cutoutEnabled&&getCutout(k))||state.photos[k];if(!photoCache.has(src)){const pic=new Image();pic.src=src;photoCache.set(src,pic.decode().then(()=>{readyPhotoCache.set(src,pic);lastRenderedPhoto=pic;lastRenderedPhotoSrc=src;return pic}).catch(e=>{photoCache.delete(src);throw e}))}try{img=await photoCache.get(src)}catch(e){throw new Error('照片載入失敗，請重新上傳照片。')}}await ensureCustomAccentRepairImages(allLayers(i));if(version!==stickerDrawVersion||document.getElementById('stickerCanvas')!==canvas||dragMode)return false;lastRenderedPhoto=img;lastRenderedPhotoSrc=k>=0?((state.cutoutEnabled&&getCutout(k))||state.photos[k]):null;ctx.setTransform(1,0,0,1,WORK_MARGIN,WORK_MARGIN);ctx.clearRect(-WORK_MARGIN,-WORK_MARGIN,canvas.width,canvas.height);photoHitRect=null;photoVisualSelectionRect=null;if(img){const isCut=!!(state.cutoutEnabled&&getCutout(k));const bounds=isCut?stableCutoutBounds(k,img):{x:0,y:0,w:img.width,h:img.height};const sc=Math.min(245/bounds.w,245/bounds.h)*(Number(state.testPhotoScale??100)/100);const w=img.width*sc,h=img.height*sc;const dx=185-(bounds.x+bounds.w/2)*sc+Number(state.testPhotoX||0),dy=160-(bounds.y+bounds.h/2)*sc+Number(state.testPhotoY||0);photoHitRect={x:dx+bounds.x*sc,y:dy+bounds.y*sc,w:bounds.w*sc,h:bounds.h*sc};photoVisualSelectionRect=isCut?photoVisualFrame(img,dx,dy,sc):null;ctx.save();const cx=photoHitRect.x+photoHitRect.w/2,cy=photoHitRect.y+photoHitRect.h/2;ctx.translate(cx,cy);ctx.rotate(Number(state.testPhotoRotation||0)*Math.PI/180);ctx.translate(-cx,-cy);drawPhotoWithCorners(ctx,img,dx,dy,w,h,state.testPhotoCornerRadius,state,isCut);ctx.restore()}for(const l of allLayers(i))drawLayer(ctx,l);drawSelection();syncPhotoOutlineUi();scheduleChatSizePreview();return true}
 // V11.9.63：現有貼圖作品可以在主角區追加照片素材；不回首頁、不重新產生劇本。
 // 不使用第一站 addPhotos()：它會取消既有劇本確認，且把透明 PNG 壓平成 JPEG。
 let existingProjectPhotoImportBusy=false;
@@ -5703,6 +5806,10 @@ function closeMaskEditor(apply){const m=maskWork;if(!m)return;
  }
  const returnPreview=m.returnPreview;
  if(apply&&m.dirty){
+  // Ensure the original visible photo and repair data are available for Undo.
+  // Snapshot must be captured *before* creating any shared-photo copy or editing cutout.
+  photoRepairVersion(m.k);
+  const before=editorEditSnapshot();
   let targetK=m.k;
   // 同一張來源照片若被多張貼圖共用，先建立專用副本，避免修補誤改其他張。
   const shared=(state.scripts||[]).some((_,j)=>j!==m.stickerIndex&&chosenPhoto(j)===m.k);
@@ -5727,8 +5834,10 @@ function closeMaskEditor(apply){const m=maskWork;if(!m)return;
    // keeps original cutout prior to frame cleaning for a later restoration.
    state.lastFrameClipBackup={photo:targetK,originMark:frameClipPhotoMark(targetK),source:m.firstFrameCropBackup};save();
   }
+  recordPhotoRepairVersion(targetK);
+  pushEditorUndo(before);
   updateCutoutStatus('✓ 修補已套用，原始照片仍保留。');
-  showSaveToast('✓ 已套用這張照片的修補，請記得保存貼圖');
+  showSaveToast('✓ 主角修補已套用，可在畫布按「上一步」復原');
  }
  document.getElementById('maskModal').style.display='none';maskWork=null;document.body.style.overflow='';
  if(returnPreview)requestAnimationFrame(()=>openStickerPreview());
@@ -6279,11 +6388,43 @@ async function exportStickerReviewSheets(){
  }catch(e){console.error('審稿對照匯出失敗',e);alert('審稿對照匯出失敗：'+(e?.message||String(e)));}
  finally{stickerReviewExportBusy=false;if(btn){btn.disabled=false;btn.textContent='📤 一鍵匯出深淺對照圖';}}
 }
+// V11.10.04: two LINE-only cover cards. Previews use exactly the same
+// renderer as LINE inspection/export and never write additional sticker slots.
+function galleryLineCoverCards(){
+ const hasSaved=shipReadyIndices().length>0;
+ const card=(kind,title,w,h)=>{
+  const label=hasSaved?`來源：第 ${shippingCoverIndex(kind)+1} 張｜${lineCoverEdits(kind).mode==='subject'?'只留主角':'完整貼圖'}`:'尚未有正式儲存的貼圖';
+  return `<article class="gallery-line-card"><h4>${title} <small>（${w}×${h}）</small></h4><div class="gallery-line-art" id="galleryLineArt-${kind}"><span class="gallery-line-placeholder">${hasSaved?'正在產生預覽…':'完成第一張貼圖後即可設定'}</span></div><p>${esc(label)}</p><button type="button" class="btn secondary" onclick="go('wizard',4)">${hasSaved?'✏️ 編輯這張':'前往出貨設定'}</button></article>`;
+ };
+ return `<section class="gallery-line-cover-zone" aria-label="LINE 上架專用圖片"><h3>📦 LINE 上架專用圖片</h3><p class="gallery-line-note">以下兩張獨立於正式貼圖張數，只供 LINE 上架使用。點「編輯這張」即可選圖、換成只留主角或調整位置。</p><div class="gallery-line-cover-grid">${card('main','主圖',240,240)}${card('tab','聊天室標籤',96,74)}</div></section>`;
+}
+let galleryCoverPreviewRun=0;
+async function refreshGalleryLineCoverCards(){
+ const run=++galleryCoverPreviewRun;
+ if(state.page!=='wizard'||state.step!==3)return;
+ for(const kind of ['main','tab']){
+  const el=document.getElementById('galleryLineArt-'+kind);
+  if(!el)continue;
+  if(!shipReadyIndices().length)continue;
+  try{
+   const png=await makeEditedLineCover(kind);
+   if(run!==galleryCoverPreviewRun||state.page!=='wizard'||state.step!==3)return;
+   const current=document.getElementById('galleryLineArt-'+kind);
+   if(!current)continue;
+   const img=document.createElement('img');img.src=png;img.alt=kind==='main'?'LINE 主圖預覽':'LINE 聊天室標籤預覽';img.className=kind==='main'?'is-main':'is-tab';
+   current.replaceChildren(img);
+  }catch(e){
+   if(run!==galleryCoverPreviewRun)return;
+   const current=document.getElementById('galleryLineArt-'+kind);
+   if(current){const msg=document.createElement('span');msg.className='gallery-line-placeholder';msg.textContent='尚無法預覽：'+(e?.message||'請到出貨站設定');current.replaceChildren(msg);}
+  }
+ }
+}
 function step3(){
  const n=state.scripts.length;
  if(state.page==='wizard'&&state.step===3){/* 已在切換站點前保存編排 */}
  const done=state.scripts.filter((_,i)=>savedStickerState(i)==='done').length;
- return `<h2 class="section-title">整套作品總覽</h2><div class="bar" style="justify-content:flex-end;margin-bottom:8px"><button id="stickerReviewExportBtn" class="btn secondary" type="button" onclick="exportStickerReviewSheets()" title="從已正式儲存的 PNG 製作深色與淺色並排審稿圖；每頁四張，下載單一 ZIP">📤 一鍵匯出深淺對照圖</button><button class="btn secondary" type="button" onclick="openResizeCountModal()">⚙️ 調整本套張數（目前 ${n} 張）</button></div>${savedBanner()}<p class="lead">標題以已儲存的貼圖文字為準；若另有未儲存草稿，會在下方提醒。雙擊標題或按「✏️ 改名」直接原地編輯；Enter 儲存、Esc 取消，點空白處也會儲存。</p><div class="notice">已保存 <b>${done}/${n}</b> 張。</div><div class="gallery-reorder-tip">↕ 按住右上角「排序」拖曳整張卡片；兩張貼圖之間出現的綠色直線，就是放開後的插入位置。手機上請先長按再拖。</div>${missingStickerPanel()}<div id="galleryReorderGrid" class="project-grid gallery-order-grid">${state.scripts.map(galleryTile).join('')}</div><div id="gallerySortStatus" class="gallery-sort-status" role="status">目前順序就是正式輸出順序。</div><div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="go('wizard',2)">← 回到編輯台</button><button class="btn secondary" onclick="saveCurrentProject()">💾 存進作品櫃</button><button class="btn" onclick="nav(1)">下一步：LINE 出貨準備 →</button></div>`;
+ return `<h2 class="section-title">整套作品總覽</h2><div class="bar" style="justify-content:flex-end;margin-bottom:8px"><button id="stickerReviewExportBtn" class="btn secondary" type="button" onclick="exportStickerReviewSheets()" title="從已正式儲存的 PNG 製作深色與淺色並排審稿圖；每頁四張，下載單一 ZIP">📤 一鍵匯出深淺對照圖</button><button class="btn secondary" type="button" onclick="openResizeCountModal()">⚙️ 調整本套張數（目前 ${n} 張）</button></div>${savedBanner()}<p class="lead">標題以已儲存的貼圖文字為準；若另有未儲存草稿，會在下方提醒。雙擊標題或按「✏️ 改名」直接原地編輯；Enter 儲存、Esc 取消，點空白處也會儲存。</p><div class="notice">已保存 <b>${done}/${n}</b> 張。</div><div class="gallery-reorder-tip">↕ 按住右上角「排序」拖曳整張卡片；兩張貼圖之間出現的綠色直線，就是放開後的插入位置。手機上請先長按再拖。</div>${missingStickerPanel()}<div id="galleryReorderGrid" class="project-grid gallery-order-grid">${state.scripts.map(galleryTile).join('')}</div><div id="gallerySortStatus" class="gallery-sort-status" role="status">目前順序就是正式輸出順序。</div>${galleryLineCoverCards()}<div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="go('wizard',2)">← 回到編輯台</button><button class="btn secondary" onclick="saveCurrentProject()">💾 存進作品櫃</button><button class="btn" onclick="nav(1)">下一步：LINE 出貨準備 →</button></div>`;
 }
 // V11.9.22：不在拖曳期間搬動 DOM，避免觸控捕捉失效／只有影子動；放開後才進行整套資料同步。
 let gallerySortSaving=false;
@@ -6460,16 +6601,56 @@ const LINE_IMAGE_MAX=1000000, LINE_ZIP_MAX=60000000;
 let shippingBusy=false,shippingReport=null,shippingRun=0;
 function shipReadyIndices(){return (state.scripts||[]).map((_,i)=>i).filter(i=>savedStickerState(i)==='done');}
 function shippingCoverIndex(kind){const arr=shipReadyIndices();const stored=Number(state[kind==='main'?'lineMainIndex':'lineTabIndex']);return arr.includes(stored)?stored:arr[0]??-1;}
-function chooseShippingCover(kind,value){const i=Number(value);if(!shipReadyIndices().includes(i))return;state[kind==='main'?'lineMainIndex':'lineTabIndex']=i;shippingReport=null;const b=document.getElementById('shipZipBtn');if(b)b.disabled=true;shippingMessage('代表圖片已更換，請重新檢查規格');save();refreshShippingCovers();}
-function coverOptions(selected){return shipReadyIndices().map(i=>`<option value="${i}" ${i===selected?'selected':''}>第 ${i+1} 張｜${esc(shortStickerTitle(savedStickerTitle(i).text))}</option>`).join('');}
+// V11.10.01: LINE representative pictures are separate from the 370×320 sticker PNGs.
+// Only source index and four light-weight editing values live in the existing project snapshot.
+function lineCoverEdits(kind){
+ const old=state.lineCoverEdits?.[kind]||{};
+ return {mode:old.mode==='subject'?'subject':'sticker',zoom:Math.max(40,Math.min(280,Number(old.zoom)||100)),x:Math.max(-100,Math.min(100,Number(old.x)||0)),y:Math.max(-100,Math.min(100,Number(old.y)||0))};
+}
+function invalidateLineCover(){shippingReport=null;const b=document.getElementById('shipZipBtn');if(b)b.disabled=true;shippingMessage('主圖或標籤已調整，請重新檢查 LINE 規格');}
+function chooseShippingCover(kind,value){const i=Number(value);if(!shipReadyIndices().includes(i))return;state[kind==='main'?'lineMainIndex':'lineTabIndex']=i;invalidateLineCover();save();refreshShippingCovers();}
+function coverOptions(selected){return shipReadyIndices().map(i=>`<option value="${i}" ${i===selected?'selected':''}>第 ${i+1} 張｜${esc(shortStickerTitle(effectiveGalleryStickerTitle(i).text))}</option>`).join('');}
+function lineCoverMode(kind,mode){
+ if(mode!=='subject'&&mode!=='sticker')return;
+ state.lineCoverEdits=state.lineCoverEdits||{};
+ state.lineCoverEdits[kind]={...lineCoverEdits(kind),mode};
+ const status=document.getElementById('lineCoverMode-'+kind);
+ if(status){status.querySelectorAll('button').forEach(b=>{const yes=b.dataset.mode===mode;b.classList.toggle('secondary',yes);b.classList.toggle('ghost',!yes);b.setAttribute('aria-pressed',String(yes));});}
+ invalidateLineCover();save();refreshShippingCovers();
+}
+function lineCoverChange(kind,key,value){
+ if(!['zoom','x','y'].includes(key))return;
+ const num=Number(value);if(!Number.isFinite(num))return;
+ state.lineCoverEdits=state.lineCoverEdits||{};
+ const settings=lineCoverEdits(kind);
+ settings[key]=Math.max(key==='zoom'?40:-100,Math.min(key==='zoom'?280:100,num));
+ state.lineCoverEdits[kind]=settings;
+ const out=document.getElementById('lineCover-'+kind+'-'+key+'-out');if(out)out.textContent=String(settings[key])+(key==='zoom'?'%':'');
+ const slider=document.getElementById('lineCover-'+kind+'-'+key);if(slider&&Number(slider.value)!==settings[key])slider.value=String(settings[key]);
+ invalidateLineCover();save();refreshShippingCovers();
+}
+function resetLineCover(kind){state.lineCoverEdits=state.lineCoverEdits||{};const mode=lineCoverEdits(kind).mode;state.lineCoverEdits[kind]={mode,zoom:100,x:0,y:0};for(const k of ['zoom','x','y']){const v=k==='zoom'?100:0;const el=document.getElementById('lineCover-'+kind+'-'+k);if(el)el.value=String(v);const o=document.getElementById('lineCover-'+kind+'-'+k+'-out');if(o)o.textContent=String(v)+(k==='zoom'?'%':'');}invalidateLineCover();save();refreshShippingCovers();}
+// Dragging a preview changes only its separate cover offsets. No sticker artwork or original photo changes.
+let lineCoverDrag=null;
+function lineCoverPointerDown(e,kind){if(e.button!==0||!e.isPrimary)return;const img=e.currentTarget;lineCoverDrag={kind,id:e.pointerId,x:e.clientX,y:e.clientY,origin:lineCoverEdits(kind),width:img.clientWidth||1,height:img.clientHeight||1};try{img.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();}
+function lineCoverPointerMove(e,kind){const drag=lineCoverDrag;if(!drag||drag.kind!==kind||drag.id!==e.pointerId)return;const x=drag.origin.x+Math.round((e.clientX-drag.x)*100/drag.width),y=drag.origin.y+Math.round((e.clientY-drag.y)*100/drag.height);lineCoverChange(kind,'x',x);lineCoverChange(kind,'y',y);e.preventDefault();}
+function lineCoverPointerEnd(e,kind){if(lineCoverDrag?.kind===kind&&lineCoverDrag.id===e.pointerId)lineCoverDrag=null;}
+function lineCoverBox(kind,label,w,h){const idx=shippingCoverIndex(kind),d=lineCoverEdits(kind);
+ const range=(key,min,max,label)=>`<label class="line-cover-range">${label}<input id="lineCover-${kind}-${key}" type="range" min="${min}" max="${max}" step="1" value="${d[key]}" oninput="lineCoverChange('${kind}','${key}',this.value)"><output id="lineCover-${kind}-${key}-out">${d[key]}${key==='zoom'?'%':''}</output></label>`;
+ return `<div class="ship-coverbox line-cover-box"><label>${label}（${w}×${h}）<select id="line${kind==='main'?'Main':'Tab'}Picker" onchange="chooseShippingCover('${kind}',this.value)">${coverOptions(idx)}</select></label>
+ <div class="line-cover-mode" id="lineCoverMode-${kind}" role="group" aria-label="圖片內容"><button type="button" class="btn ${d.mode==='sticker'?'secondary':'ghost'}" data-mode="sticker" aria-pressed="${d.mode==='sticker'}" onclick="lineCoverMode('${kind}','sticker')">完整貼圖</button><button type="button" class="btn ${d.mode==='subject'?'secondary':'ghost'}" data-mode="subject" aria-pressed="${d.mode==='subject'}" onclick="lineCoverMode('${kind}','subject')">只留主角</button></div>
+ <div class="ship-checker ${kind==='main'?'main':'tab'} line-cover-preview"><img id="line${kind==='main'?'Main':'Tab'}Preview" alt="${kind==='main'?'主圖':'標籤圖'}預覽" draggable="false" onpointerdown="lineCoverPointerDown(event,'${kind}')" onpointermove="lineCoverPointerMove(event,'${kind}')" onpointerup="lineCoverPointerEnd(event,'${kind}')" onpointercancel="lineCoverPointerEnd(event,'${kind}')"></div>
+ <p class="ship-coverhint">可直接拖曳圖片調位置；橘色虛線不會輸出。<span class="line-cover-error" id="lineCoverError-${kind}" role="status"></span></p>
+ <div class="line-cover-controls">${range('zoom',40,280,'縮放')}${range('x',-100,100,'左右')}${range('y',-100,100,'上下')}<button type="button" class="btn ghost" onclick="resetLineCover('${kind}')">↶ 位置大小歸零</button></div></div>`;
+}
 function step4(){
  const n=state.scripts?.length||0,ready=shipReadyIndices(),main=shippingCoverIndex('main'),tab=shippingCoverIndex('tab');
  const validCount=LINE_SIZES.includes(n),complete=validCount&&ready.length===n;
- const choices=ready.length?`<div class="ship-covergrid"><div class="ship-coverbox"><label>📚 主圖（240×240）<select id="lineMainPicker" onchange="chooseShippingCover('main',this.value)">${coverOptions(main)}</select></label><div class="ship-checker main"><img id="lineMainPreview" alt="主圖預覽"></div><div class="ship-coverhint">橘色虛線為留白參考，不會輸出。</div></div><div class="ship-coverbox"><label>💬 聊天室標籤（96×74）<select id="lineTabPicker" onchange="chooseShippingCover('tab',this.value)">${coverOptions(tab)}</select></label><div class="ship-checker tab"><img id="lineTabPreview" alt="標籤圖預覽"></div><div class="ship-coverhint">實際輸出 96×74；橘線不會輸出。</div></div></div>`:'<div class="notice">先保存至少一張貼圖，就能選主圖與標籤圖。</div>';
+ const choices=ready.length?`<div class="ship-covergrid">${lineCoverBox('main','📚 主圖',240,240)}${lineCoverBox('tab','💬 聊天室標籤',96,74)}</div><p class="hint">「只留主角」會讀取該張原本的去背照片，不更動已儲存的貼圖。若素材並非透明圖片，請先回編輯台去背。</p>`:'<div class="notice">先保存至少一張貼圖，就能選主圖與標籤圖。</div>';
  return `<h2 class="section-title">📦 LINE 出貨站</h2><div class="bar" style="justify-content:flex-end"><button class="btn secondary" type="button" onclick="openResizeCountModal()">⚙️ 調整本套張數</button></div><p class="lead">檢查已儲存的成品、選擇代表圖片，完成後下載 ZIP。</p><div class="shipping-summary"><div class="shipping-fact"><strong>${ready.length}/${n}</strong><span>已完成張數</span></div><div class="shipping-fact"><strong>${validCount?'✓':'！'}</strong><span>${validCount?'張數符合規格':'張數須為 8/16/24/32/40'}</span></div><div class="shipping-fact"><strong>${complete?'✓':'待完成'}</strong><span>出貨前檢查</span></div></div>
  ${!complete?`<div class="shipping-issue bad">目前還有 <b>${Math.max(0,n-ready.length)}</b> 張尚未完成或修改後尚未重存。${!validCount?' 這一套張數也不符合 LINE 靜態貼圖規格。':''} <button onclick="go('wizard',3)">回整套總覽</button></div>${missingStickerPanel()}`:'<div class="shipping-issue good">✓ 這套已經全數保存。按「檢查 LINE 規格」才會做檔案大小與透明度的詳細驗收。</div>'}
  <div class="ship-sticker-panel"><div class="ship-sticker-title">✏️ 選擇要修改的貼圖</div><div class="ship-sticker-list">${(state.scripts||[]).map((item,i)=>{const status=savedStickerState(i);return `<button type="button" class="${status==='done'?'':'warn'}" onclick="openShippingSticker(${i})" title="編輯第 ${i+1} 張：${esc(savedStickerState(i)==='done'?savedStickerTitle(i).text:draftStickerTitle(i))}">第 ${i+1} 張${status==='done'?'':' · 待完成'}</button>`}).join('')}</div></div>
- <h3 class="ship-headline">選擇代表圖片</h3><p class="hint" style="margin:0 0 8px">選好來源貼圖，系統會自動製作主圖與標籤圖。</p>${choices}
+ <h3 class="ship-headline">選擇代表圖片</h3><p class="hint" style="margin:0 0 8px">從已儲存的貼圖選來源，可選完整貼圖或只留主角；兩張代表圖可各自調整位置與大小。</p>${choices}
  <div class="ship-actions"><button class="btn secondary" onclick="inspectLinePack()" ${!complete?'disabled':''}>🔍 檢查 LINE 規格</button><button id="shipZipBtn" class="btn" onclick="downloadLineZip()" disabled>⬇ 下載上架 ZIP</button><span id="shipStatus" role="status">${complete?'尚未執行詳細規格檢查':'請先完成整套貼圖'}</span></div>
  <div id="shipReport" aria-live="polite"></div>${lineMetaPanel()}<p class="hint">規格依 LINE Creators Market 靜態貼圖：透明 PNG、每張 ≤1MB、整套 ZIP ≤60MB；建議四周留約 10px。檢查圖片規格不代表 LINE 已核准內容審查。</p>
  <div class="actions"><button class="btn secondary" onclick="nav(-1)">← 回整套總覽</button><div><button class="btn secondary" onclick="saveCurrentProject()">💾 保存作品</button> <button class="btn ghost" onclick="go('home')">⌂ 回首頁</button></div></div>`;
@@ -6498,16 +6679,49 @@ async function analyzeLinePng(data,label,w,h){const bytes=dataUrlToBytes(data);c
 async function buildLineCover(src,w,h){const img=await loadPhoto(src);const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});const temp=document.createElement('canvas');temp.width=img.naturalWidth;temp.height=img.naturalHeight;const tx=temp.getContext('2d',{willReadFrequently:true});tx.drawImage(img,0,0);const b=alphaBounds(tx,temp.width,temp.height);if(!b.filled)throw Error('主圖來源沒有可見內容');
  const bw=b.right-b.left+1,bh=b.bottom-b.top+1,pad=w===240?10:5,scale=Math.min((w-pad*2)/bw,(h-pad*2)/bh);
  const dw=bw*scale,dh=bh*scale;ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,b.left,b.top,bw,bh,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL('image/png');}
-async function refreshShippingCovers(){const main=document.getElementById('lineMainPreview'),tab=document.getElementById('lineTabPreview');if(!main||!tab)return;const run=++shippingRun;try{const mainSrc=state.stickerShots?.[shippingCoverIndex('main')],tabSrc=state.stickerShots?.[shippingCoverIndex('tab')];if(!mainSrc||!tabSrc)return;
- const [m,t]=await Promise.all([buildLineCover(mainSrc,240,240),buildLineCover(tabSrc,96,74)]);if(run!==shippingRun||!document.getElementById('lineMainPreview'))return;document.getElementById('lineMainPreview').src=m;document.getElementById('lineTabPreview').src=t;
- }catch(e){const s=document.getElementById('shipStatus');if(s)s.textContent='預覽無法顯示：'+e.message;}}
+async function transparentLineCoverSource(i){
+ const k=chosenPhoto(i);
+ if(k<0||!state.photos?.[k])throw Error('這張找不到主角照片，請先檢查照片指定');
+ const src=getCutout(k)||state.photos[k];
+ const img=await loadPhoto(src);
+ const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+ const bounds=alphaBounds(ctx,c.width,c.height);
+ if(bounds.transparent<Math.max(1,Math.floor(c.width*c.height*.003)))throw Error('這張主角尚無透明去背素材；請先去背，或改用完整貼圖');
+ if(!bounds.filled)throw Error('主角素材完全透明，請換一張');
+ return src;
+}
+async function makeEditedLineCover(kind){
+ const i=shippingCoverIndex(kind),w=kind==='main'?240:96,h=kind==='main'?240:74,d=lineCoverEdits(kind);
+ const src=d.mode==='subject'?await transparentLineCoverSource(i):state.stickerShots?.[i];
+ if(!src)throw Error('找不到已正式儲存的成品');
+ if(d.mode==='sticker'&&d.zoom===100&&d.x===0&&d.y===0)return buildLineCover(src,w,h);
+ const img=await loadPhoto(src),tmp=document.createElement('canvas');tmp.width=img.naturalWidth;tmp.height=img.naturalHeight;
+ const t=tmp.getContext('2d',{willReadFrequently:true});t.drawImage(img,0,0);
+ const b=alphaBounds(t,tmp.width,tmp.height);if(!b.filled)throw Error('圖片沒有可見內容');
+ const bw=b.right-b.left+1,bh=b.bottom-b.top+1,pad=w===240?10:5;
+ const scale=Math.min((w-pad*2)/bw,(h-pad*2)/bh)*d.zoom/100;
+ const dw=bw*scale,dh=bh*scale;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,b.left,b.top,bw,bh,(w-dw)/2+d.x*w/100,(h-dh)/2+d.y*h/100,dw,dh);
+ return c.toDataURL('image/png');
+}
+async function refreshShippingCovers(){
+ const run=++shippingRun;
+ for(const kind of ['main','tab']){
+  const img=document.getElementById(kind==='main'?'lineMainPreview':'lineTabPreview');if(!img)continue;
+  const msg=document.getElementById('lineCoverError-'+kind);if(msg)msg.textContent='';
+  try{const src=await makeEditedLineCover(kind);if(run!==shippingRun)return;img.src=src;}
+  catch(e){if(run!==shippingRun)return;img.removeAttribute('src');if(msg)msg.textContent='⚠ '+(e.message||e);}
+ }
+}
 function shippingMessage(s){const el=document.getElementById('shipStatus');if(el)el.textContent=s;}
 async function inspectLinePack(){if(shippingBusy)return;const n=state.scripts?.length||0;if(!LINE_SIZES.includes(n)||shipReadyIndices().length!==n){shippingMessage('還沒全部完成，先回總覽檢查');return;}shippingBusy=true;shippingReport=null;const btn=document.getElementById('shipZipBtn');if(btn)btn.disabled=true;shippingMessage('正在檢查每張 PNG…');try{
  const files=[];const warns=[];for(let i=0;i<n;i++){
  const p=await analyzeLinePng(state.stickerShots[i],`第 ${i+1} 張`,370,320);
  files.push({name:`${String(i+1).padStart(2,'0')}.png`,bytes:p.bytes});warns.push(...p.warns);
  }
- const main=await buildLineCover(state.stickerShots[shippingCoverIndex('main')],240,240),tab=await buildLineCover(state.stickerShots[shippingCoverIndex('tab')],96,74);
+ const main=await makeEditedLineCover('main'),tab=await makeEditedLineCover('tab');
  const m=await analyzeLinePng(main,'主圖',240,240),t=await analyzeLinePng(tab,'標籤圖',96,74);
  files.push({name:'main.png',bytes:m.bytes},{name:'tab.png',bytes:t.bytes});
  const zipSize=files.reduce((s,f)=>s+f.bytes.byteLength+110+f.name.length,22);if(zipSize>LINE_ZIP_MAX)throw Error('整套 ZIP 預估超過 60MB');
@@ -6516,7 +6730,7 @@ async function inspectLinePack(){if(shippingBusy)return;const n=state.scripts?.l
  if(btn)btn.disabled=false;shippingMessage('✓ 規格檢查通過，可以打包 ZIP');
  }catch(e){const r=document.getElementById('shipReport');if(r)r.innerHTML=`<div class="shipping-issue bad">✕ ${esc(e.message||String(e))}<br>${/^第 (\d+) 張/.test(String(e.message))?`<button type=\"button\" class=\"fix-link\" onclick=\"openShippingSticker(${Number(/^第 (\d+) 張/.exec(String(e.message))[1])-1})\">✏️ 直接修改這張</button>`:'請回編輯台修正，完成後儲存這張。'}</div>`;shippingMessage('檢查尚未通過');}
  finally{shippingBusy=false;}}
-function shippingSignature(){return JSON.stringify({n:state.scripts?.length,signatures:state.stickerSignatures,main:shippingCoverIndex('main'),tab:shippingCoverIndex('tab'),shots:Object.keys(state.stickerShots||{}).map(i=>[i,state.stickerShots[i]?.length])});}
+function shippingSignature(){return JSON.stringify({n:state.scripts?.length,signatures:state.stickerSignatures,main:shippingCoverIndex('main'),tab:shippingCoverIndex('tab'),coverEdits:{main:lineCoverEdits('main'),tab:lineCoverEdits('tab')},shots:Object.keys(state.stickerShots||{}).map(i=>[i,state.stickerShots[i]?.length])});}
 // 使用 ZIP 標準儲存方式封裝 PNG（PNG 本身已壓縮），不依賴 CDN、API 或付費服務。
 const ZIP_CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?(0xedb88320^(c>>>1)):(c>>>1);t[i]=c>>>0;}return t;})();
 function zipCrc(bytes){let c=0xffffffff;for(let i=0;i<bytes.length;i++)c=ZIP_CRC_TABLE[(c^bytes[i])&255]^(c>>>8);return(c^0xffffffff)>>>0;}
@@ -7192,7 +7406,7 @@ function editorUXAdd(kind){
   uxShowAccentGallery('all');
  }
 
-function render(){if(state.page==='wizard'&&state.step===2)captureUXPanelState();document.body.classList.remove('ux-editor');if(galleryReorderState.tile)resetGalleryReorderVisuals();if(inlineTextEdit)endInlineTextEdit();el.innerHTML=state.page==='home'?home()+backupToolbar():state.page==='characters'?characters():state.page==='projects'?projects():(`<div class="bar"><span class="hint">進度自動保存，重要作品記得下載備份</span><button class="btn ghost" onclick="go('home')">⌂ 回首頁</button></div>`+backupToolbar()+steps()+`<div class="card">${[step0,step1,step2,step3,step4][state.step]()}</div>`);if(state.page==='wizard'&&state.step===2){mountEditorUX();requestAnimationFrame(paletteInitEditor);requestAnimationFrame(drawTestSticker);requestAnimationFrame(refreshStageSaveState);requestAnimationFrame(refreshEditorUndoButtons);requestAnimationFrame(scheduleStageFit);requestAnimationFrame(restoreUXPanelState);const current=allLayers(Number(state.testStickerIndex||0));if(current.some(l=>l.kind!=='symbol'&&['rounded','hand'].includes(l.fontFamily)))refreshSelectedStickerFont();}if(state.page==='wizard'&&state.step===2&&accentPaletteOpen)requestAnimationFrame(()=>{drawAccentPalettePreviews();if(accentPaletteFilter==='mine')renderMyAccentTiles()});if(state.page==='wizard'&&state.step===3)gallerySortStatus('目前順序就是正式輸出順序。');if(state.page==='projects')renderProjectCabinet();if(state.page==='wizard'&&state.step===4)requestAnimationFrame(refreshShippingCovers);refreshChatSizePreviewPanel();}
+function render(){if(state.page==='wizard'&&state.step===2)captureUXPanelState();document.body.classList.remove('ux-editor');if(galleryReorderState.tile)resetGalleryReorderVisuals();if(inlineTextEdit)endInlineTextEdit();el.innerHTML=state.page==='home'?home()+backupToolbar():state.page==='characters'?characters():state.page==='projects'?projects():(`<div class="bar"><span class="hint">進度自動保存，重要作品記得下載備份</span><button class="btn ghost" onclick="go('home')">⌂ 回首頁</button></div>`+backupToolbar()+steps()+`<div class="card">${[step0,step1,step2,step3,step4][state.step]()}</div>`);if(state.page==='wizard'&&state.step===2){mountEditorUX();requestAnimationFrame(paletteInitEditor);requestAnimationFrame(drawTestSticker);requestAnimationFrame(refreshStageSaveState);requestAnimationFrame(refreshEditorUndoButtons);requestAnimationFrame(scheduleStageFit);requestAnimationFrame(restoreUXPanelState);const current=allLayers(Number(state.testStickerIndex||0));if(current.some(l=>l.kind!=='symbol'&&['rounded','hand'].includes(l.fontFamily)))refreshSelectedStickerFont();}if(state.page==='wizard'&&state.step===2&&accentPaletteOpen)requestAnimationFrame(()=>{drawAccentPalettePreviews();if(accentPaletteFilter==='mine')renderMyAccentTiles()});if(state.page==='wizard'&&state.step===3){gallerySortStatus('目前順序就是正式輸出順序。');requestAnimationFrame(refreshGalleryLineCoverCards);}if(state.page==='projects')renderProjectCabinet();if(state.page==='wizard'&&state.step===4)requestAnimationFrame(refreshShippingCovers);refreshChatSizePreviewPanel();}
 function setField(k,v){state[k]=v;if(state.scripts&&state.scripts.length&&["intention","tone","theme","themeCustom","directorNote","photoNotes"].includes(k)){state.approved=false;state.settingsChanged=true;}save()}
 function setThemeChoice(value){setField('theme',value);render();if(value==='自訂'){document.getElementById('stickerThemeCustomInput')?.focus();}}
 function setMode(v){state.mode=v;state.approved=false;save();render()}
