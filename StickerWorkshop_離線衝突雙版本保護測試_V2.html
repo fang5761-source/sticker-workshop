@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小工坊｜離線衝突雙版本保護測試 V2</title>
+<style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#24372f;background:#f7f6f1;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:720px;margin:25px auto;padding:0 14px 32px}.panel{background:#fff;border:1px solid #e3e8df;border-radius:18px;padding:22px;box-shadow:0 8px 26px #344d3d0b}h1{font-size:23px;margin:0 0 12px}h2{font-size:18px;margin:24px 0 9px}p{line-height:1.7}.note{font-size:14px;color:#52675b}.mini{font-size:13px;color:#647669}.status{border-radius:11px;background:#edf5f0;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:14px 0;min-height:46px}.warning{background:#fff0dc;color:#704713}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}button{cursor:pointer;border:0;border-radius:10px;background:#236d52;color:white;font-size:15px;padding:11px 14px}button.secondary{background:#566a62}button.outline{border:1px solid #b0c2b8;background:#fff;color:#285e4a}button:disabled{opacity:.45;cursor:default}textarea{width:100%;min-height:135px;resize:vertical;border:1px solid #bcc9be;border-radius:10px;padding:12px;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;background:#fff;color:#24372f}label{display:block;font-weight:650;margin-bottom:8px}.meta{background:#f5f7f4;padding:11px;border-radius:10px;font-size:14px;line-height:1.65}code{overflow-wrap:anywhere}.separator{border-top:1px solid #e5ebe5;margin-top:22px}.strong{font-weight:700}
+</style></head><body><main><section class="panel">
+<h1>🐱 小工坊｜離線衝突雙版本保護測試 V2</h1>
+<p class="note">這是獨立測試頁。只使用 Firestore 的 <code>_sticker_sync_offline_draft_test</code> 假作品資料及此裝置瀏覽器的 localStorage；不會觸碰正式貼圖、PNG、字型或小工坊作品櫃。</p>
+<div id="network" class="meta" aria-live="polite">檢查網路連線中…</div>
+<div class="buttons"><button id="login">使用 Google 登入</button><button id="logout" class="secondary" disabled>登出</button></div>
+<p class="mini" id="who">檢查登入狀態中…</p>
+<h2>① 從雲端取得測試資料</h2>
+<div class="buttons"><button id="load" disabled>從雲端讀取最新版</button></div>
+<div class="meta" id="meta">登入後請先讀取雲端資料，建立版本基準。</div>
+<h2>② 編輯測試文字（自動保護本機草稿）</h2>
+<label for="draft">這只是測試文字，不是真正的貼圖內容</label>
+<textarea id="draft" disabled placeholder="例如：呆毛貓第一張，iPad 離線補上表情。"></textarea>
+<div class="meta" id="local">本機草稿：尚未檢查</div>
+<div class="buttons"><button id="restore" class="outline" disabled>取回本機草稿</button><button id="copy" class="outline" disabled>複製文字</button><button id="clearLocal" class="outline" disabled>清除本機草稿</button></div>
+<p class="note">文字每次修改會立即嘗試儲存在<strong>目前這台裝置、這個瀏覽器</strong>。離線時不需要按雲端儲存；請保持測試頁已開啟。iPad 的「私密瀏覽」可能清除本機資料，測試時請用一般 Safari 分頁。</p>
+<h2>③ 重新連線後，安全儲存至雲端</h2>
+<div class="buttons"><button id="save" disabled>安全儲存至雲端（比對版本）</button><button id="remove" class="outline" disabled>刪除雲端測試資料</button></div>
+<section id="recoverySection" class="separator">
+<h2>④ 衝突雙版本保存紀錄</h2>
+<p class="note">發現衝突時，會先在目前裝置保存「本機草稿＋雲端內容」的快照，再嘗試另存一份到專用雲端測試備份區。<strong>原本的雲端最新版不會被修改。</strong></p>
+<div class="buttons"><button id="showArchive" class="outline" disabled>查看本機衝突紀錄</button><button id="exportArchive" class="outline" disabled>下載衝突紀錄 JSON</button></div>
+<div id="archive" class="meta" aria-live="polite">尚未載入衝突紀錄。</div>
+</section>
+<div id="output" class="status" aria-live="polite">請先登入，再讀取雲端測試資料。</div>
+<div class="separator"></div>
+<p class="note"><strong>安全設計：</strong>本機草稿與雲端版本分開保存。衝突時額外建立兩份內容的安全紀錄。版本不一致、離線或雲端操作失敗時，保留本機草稿，不會自動覆蓋雲端。如果本機沒有版本基準，只能先讀取雲端，不能直接覆蓋。</p>
+<p class="mini">這是離線「編輯與草稿持久化」測試，<strong>不是</strong>離線重新載入整個網站的測試；完整 PWA 離線啟動需要另做快取機制。正式同步尚未整合到小工坊。</p>
+</section></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,runTransaction,deleteDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let user=null,busy=false,baseVersion=null,authReady=false,saveFailure=false;
+const key=uid=>'stickerWorkshop.offlineDraft.v1.'+uid;
+const archiveKey=uid=>'stickerWorkshop.conflictArchive.v2.'+uid;
+const archiveRef=(uid,id)=>doc(db,'_sticker_sync_offline_conflict_archive',uid,'items',id);
+function readArchive(){if(!user)return [];try{let value=JSON.parse(localStorage.getItem(archiveKey(user.uid))||'[]');if(!Array.isArray(value))throw Error('格式不正確');return value}catch(e){output('⚠️ 無法讀取衝突紀錄：'+e.message,true);return []}}
+function archiveLocally(item){const list=readArchive();list.unshift(item);localStorage.setItem(archiveKey(user.uid),JSON.stringify(list));return list.length}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderArchive(){const records=readArchive();$('archive').innerHTML=records.length?records.map((x,i)=>`<div style="padding:11px 0;border-bottom:1px solid #dde6dd"><strong>紀錄 ${records.length-i}・${escapeHtml(x.createdAt)}</strong><div class="mini">本機版本 ${x.localVersion}／雲端版本 ${x.cloudVersion}・備份ID ${escapeHtml(x.id)}</div><p><b>本機草稿</b></p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(x.localNote)}</div><p><b>雲端內容</b></p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(x.cloudNote)}</div><div class="buttons"><button class="outline" data-copy="${i}-local">複製本機文字</button><button class="outline" data-copy="${i}-cloud">複製雲端文字</button><button class="outline" data-restore="${i}">取回本機草稿（不會上傳）</button></div></div>`).join(''):'本機目前沒有衝突快照。';$('archive').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const [n,which]=b.dataset.copy.split('-');const t=records[Number(n)][which==='local'?'localNote':'cloudNote'];try{await navigator.clipboard.writeText(t);output('✅ 已複製'+(which==='local'?'本機':'雲端')+'文字。')}catch(e){output('無法自動複製，請直接選取畫面中的文字。',true)}});$('archive').querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{const x=records[Number(b.dataset.restore)];if(!confirm('取回此紀錄中的本機草稿到文字框？會取代目前文字框內容（不會修改雲端），請先確認目前草稿已保存。'))return;$('draft').value=x.localNote;baseVersion=x.localVersion;persist();controls();output('✅ 已取回衝突時的本機草稿。版本基準維持 '+baseVersion+'，不會自動覆蓋雲端。')})}
+async function saveConflictSnapshot(localVersion,localNote,cloudVersion,cloudNote){const id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2);const snap={id,createdAt:new Date().toISOString(),localVersion,localNote,cloudVersion,cloudNote};let localSaved=false,cloudSaved=false,err=[];try{archiveLocally(snap);localSaved=true}catch(e){err.push('本機快照失敗：'+e.message)}try{await setDoc(archiveRef(user.uid,id),{...snap,ownerUid:user.uid,kind:'conflict-snapshot-test-only',createdOnServer:serverTimestamp()});cloudSaved=true}catch(e){err.push('雲端備份失敗：'+(e.code||e.message))}renderArchive();return {localSaved,cloudSaved,err}}
+
+function readLocal(){if(!user)return null;try{const raw=localStorage.getItem(key(user.uid));if(!raw)return null;const d=JSON.parse(raw);if(!d||d.schema!==1||typeof d.note!=='string'||!(d.baseVersion===null||(Number.isSafeInteger(d.baseVersion)&&d.baseVersion>=0)))throw Error('草稿資料格式不正確');return d}catch(e){return {error:'無法讀取本機草稿：'+e.message}}}
+function persist(){if(!user)return false;try{localStorage.setItem(key(user.uid),JSON.stringify({schema:1,note:$('draft').value,baseVersion,updatedAt:new Date().toISOString()}));saveFailure=false;localUI();return true}catch(e){saveFailure=true;localUI();output('⚠️ 這台裝置無法儲存本機草稿：'+e.message+'\n請先複製文字，勿關閉頁面。',true);return false}}
+function clearLocal(){if(!user)return;try{localStorage.removeItem(key(user.uid));saveFailure=false;localUI()}catch(e){output('清除本機草稿失敗：'+e.message,true)}}
+function output(t,w=false){$('output').textContent=t;$('output').className='status'+(w?' warning':'')}
+function localUI(){const d=readLocal();$('local').textContent=saveFailure?'⚠️ 本機儲存失敗，請先複製文字':d?.error?d.error:d?`✅ 本機草稿已保留｜基準版本：${d.baseVersion===null?'未知':d.baseVersion}｜${d.updatedAt?.replace('T',' ').slice(0,19)||'時間不明'}`:'本機目前沒有草稿';$('restore').disabled=!user||busy||!d||!!d.error;$('clearLocal').disabled=!user||busy||!d||!!d.error}
+function meta(){ $('meta').textContent=baseVersion===null?'目前沒有雲端版本基準。先讀取雲端最新版，才能安全儲存。':`此頁持有的版本基準：${baseVersion}。儲存前會再確認雲端版本。` }
+function controls(){ $('who').textContent=user?'已登入：'+(user.email||'Google 使用者')+'（UID 不公開）':authReady?'目前尚未登入':'正在檢查登入狀態…';$('login').disabled=busy||!authReady||!!user;$('logout').disabled=busy||!user;$('load').disabled=busy||!user;$('save').disabled=busy||!user||baseVersion===null||saveFailure;$('draft').disabled=busy||!user;$('copy').disabled=!user;$('remove').disabled=busy||!user;$('showArchive').disabled=!user;$('exportArchive').disabled=!user;meta();localUI() }
+function network(){ $('network').textContent=navigator.onLine?'🌐 裝置回報有網路（實際仍以雲端連線結果為準）':'📴 裝置目前離線；文字仍可保存在本機。' }
+window.addEventListener('online',network);window.addEventListener('offline',network);network();
+async function task(fn){busy=true;controls();try{await fn()}catch(e){output('⚠️ 操作失敗：'+(e.code||'')+'\n'+(e.message||String(e))+'\n本機草稿不會因此自動清除。',true)}finally{busy=false;controls()}}
+function ref(){if(!auth.currentUser)throw Error('請先登入');return doc(db,'_sticker_sync_offline_draft_test',auth.currentUser.uid)}
+function restoreDraft(d,announce=true){if(!d||d.error)return false;$('draft').value=d.note;baseVersion=d.baseVersion;controls();if(announce)output('✅ 已取回這台裝置保存的草稿。\n基準版本：'+(baseVersion??'未知')+'。若基準未知，請先複製內容，再讀取雲端核對。');return true}
+$('draft').addEventListener('input',()=>{persist();controls()});
+$('login').onclick=()=>task(async()=>{await signInWithPopup(auth,new GoogleAuthProvider());output('✅ 登入成功。可先讀取雲端資料。')});
+$('logout').onclick=()=>task(async()=>{await signOut(auth);output('已登出。本機草稿沒有刪除。')});
+$('restore').onclick=()=>{const d=readLocal();restoreDraft(d)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').value);output('✅ 已複製文字。')}catch(e){$('draft').focus();$('draft').select();output('無法自動複製，已選取文字，請使用複製功能。',true)}};
+$('showArchive').onclick=()=>{renderArchive();output('已顯示本機保存的衝突雙版本紀錄。')};
+$('exportArchive').onclick=()=>{const list=readArchive();if(!list.length){output('目前沒有衝突紀錄可匯出。',true);return}const blob=new Blob([JSON.stringify({kind:'sticker-workshop-conflict-export',exportedAt:new Date().toISOString(),records:list},null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='StickerWorkshop_衝突雙版本備份_'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);output('✅ 已產生衝突紀錄 JSON 備份，請妥善保管。')};
+$('clearLocal').onclick=()=>{if(!confirm('只清除這台裝置保存的測試草稿。確認已不需要它？'))return;clearLocal();output('已清除本機草稿。雲端資料未動。')};
+$('load').onclick=()=>task(async()=>{const snap=await getDocFromServer(ref());const d=snap.exists()?snap.data():null;if(d&&(!Number.isSafeInteger(d.version)||d.version<1||typeof d.note!=='string'))throw Error('雲端測試資料格式異常，拒絕覆寫。');const v=d?.version||0;const local=readLocal();if(local&&!local.error){if(local.baseVersion!==v || local.note!==(d?.note||'')){output(`⚠️ 雲端目前版本 ${v}，本機已有保留草稿（基準 ${local.baseVersion??'未知'}）。\n為保護妳輸入的文字，這次沒有覆蓋文字框，也沒有改動草稿版本。\n請先使用「複製文字」備份；確認後再比較雲端與本機的內容。\n雲端文字：\n${(d?.note||'（空白）').slice(0,1500)}`,true);return}}
+baseVersion=v;$('draft').value=d?.note||'';persist();output(`✅ 已從雲端讀取版本 ${v}，並建立本機版本基準。\n現在可以修改文字，或試著關閉網路後繼續輸入。`) });
+$('save').onclick=()=>task(async()=>{if(baseVersion===null)throw Error('目前沒有有效的版本基準。');if(!persist())throw Error('本機草稿儲存失敗，停止雲端更新以避免資料遺失。');const expected=baseVersion,note=$('draft').value;if(!note.trim())throw Error('請先輸入測試文字。');if(note.length>1500)throw Error('測試文字請勿超過1500字。');let conflict=null,next=null;
+await runTransaction(db,async tx=>{const r=ref(),snap=await tx.get(r),current=snap.exists()?snap.data():null,v=current?.version||0;if(v!==expected){conflict=v;return}next=v+1;tx.set(r,{version:next,note,kind:'offline-draft-test-only',ownerUid:auth.currentUser.uid,updatedAt:serverTimestamp()})});
+if(conflict!==null){let cloudNote='';try{const current=await getDocFromServer(ref());cloudNote=current.exists()?String(current.data().note||''):''}catch(e){output('⚠️ 偵測到版本衝突，雲端新版沒有被覆蓋，本機草稿仍保留。\n但無法取得雲端內容建立雙版本快照，請先複製本機草稿後重試：'+e.message,true);return}const result=await saveConflictSnapshot(expected,note,conflict,cloudNote);output(`⚠️ 版本衝突：本機基準 ${expected}，雲端已是 ${conflict}。\n雲端新版未被覆蓋，本機草稿未刪除。\n本機雙版本快照：${result.localSaved?'✅ 已保存':'❌ 未保存'}\n獨立雲端快照：${result.cloudSaved?'✅ 已保存':'⚠️ 未保存'}${result.err.length?'\n'+result.err.join('\n'):''}\n可到下方查看、複製或匯出兩份內容。`,true);return}
+baseVersion=next;persist();output(`✅ 雲端儲存成功，版本 ${next}。\n本機草稿也保留最新版本基準。`) });
+$('remove').onclick=()=>{if(!confirm('確定刪除這個帳號的「離線測試」雲端資料嗎？正式作品不受影響。'))return;task(async()=>{await deleteDoc(ref());baseVersion=null;const local=readLocal();if(!local||local.error){$('draft').value='';output('✅ 雲端測試資料已刪除。')}else{persist();output('✅ 雲端測試資料已刪除。本機草稿仍保留，請自行決定是否清除。')} })};
+onAuthStateChanged(auth,u=>{const changed=user?.uid!==u?.uid;user=u;authReady=true;if(changed){baseVersion=null;$('draft').value='';if(u){const d=readLocal();if(d&&!d.error)restoreDraft(d,false);if(d?.error)output(d.error,true);else if(d)output('✅ 發現這台裝置的舊草稿，已自動取回。尚未向雲端寫入。');else output('✅ 已登入。請先從雲端讀取，建立版本基準。')}else output('已登出，草稿仍保留在此裝置。')}if(u)renderArchive();else $('archive').textContent='請登入後查看衝突紀錄。';controls()},e=>{authReady=true;output('登入狀態檢查失敗：'+e.message,true);controls()});
+controls();
+</script></body></html>
