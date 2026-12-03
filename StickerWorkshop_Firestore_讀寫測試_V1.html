@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>貼圖小工坊｜Firestore 安全讀寫測試</title>
+<style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color-scheme:light}body{margin:0;background:#f6f5f0;color:#26352d}main{max-width:650px;margin:34px auto;padding:24px}h1{font-size:25px}.panel{background:white;border:1px solid #dfdfd8;border-radius:17px;padding:22px;box-shadow:0 6px 24px #2430230d}button{font-size:16px;border:0;border-radius:10px;padding:11px 15px;background:#286c55;color:white;cursor:pointer;margin:5px 5px 5px 0}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:#596962}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f2;padding:15px;border-radius:12px;min-height:64px;line-height:1.65}p,li{line-height:1.75}.muted{color:#5d6c62;font-size:14px}.warn{color:#875d1e}small{line-height:1.6}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main><div class="panel"><h1>🐱 小工坊｜雲端安全讀寫測試</h1>
+<p>這是獨立測試頁，不會讀取或修改《貼圖小工坊》正式作品。只使用 Firestore 中的 <code>_sticker_sync_safety_test</code> 測試文件。</p>
+<p class="muted">請只從妳已授權的 GitHub Pages 網址開啟本頁；請勿用檔案總管雙擊本機 HTML 來測 Google 登入。</p>
+<div><button id="login">使用 Google 登入</button><button id="logout" class="secondary" disabled>登出</button></div>
+<p id="who" class="muted">目前尚未登入</p>
+<div><button id="write" disabled>① 寫入測試資料</button><button id="read" disabled>② 讀回確認</button><button id="remove" class="secondary" disabled>③ 刪除測試資料</button></div>
+<pre id="output" aria-live="polite">請先登入，再依順序按三個測試按鈕。</pre>
+<p class="warn"><small>安全提醒：本頁只檢查目前登入帳號的讀寫能力；要驗證其他帳號無權存取，還需另外執行安全規則測試。請勿在此頁輸入或分享密碼、UID、憑證。</small></p>
+</div></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore, doc, setDoc, getDoc, deleteDoc, serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+const q=id=>document.getElementById(id);let busy=false,current=null;
+const say=s=>q('output').textContent=s;
+function update(){q('login').disabled=busy||!!current;q('logout').disabled=busy||!current;for(const k of ['write','read','remove'])q(k).disabled=busy||!current;q('who').textContent=current?('已登入：'+(current.email||'Google 使用者')+'（UID 已辨識，這裡不公開顯示）'):'目前尚未登入';}
+const testRef=()=>doc(db,'_sticker_sync_safety_test',auth.currentUser.uid);
+async function task(action){if(!auth.currentUser)return say('請先登入');busy=true;update();try{await action();}catch(e){say('操作失敗：'+(e.code||'unknown')+'\n'+(e.message||String(e))+'\n\n若為 permission-denied，請先檢查 Firestore 規則是否已發布，及 UID 是否填對。');}finally{busy=false;update()}}
+q('login').onclick=()=>task(async()=>{const p=new GoogleAuthProvider();await signInWithPopup(auth,p);say('Google 登入成功，可以開始讀寫測試。')});
+q('logout').onclick=()=>task(async()=>{await signOut(auth);say('已登出。')});
+q('write').onclick=()=>task(async()=>{await setDoc(testRef(),{message:'Sticker Workshop Firestore test',status:'test-only',ownerUid:auth.currentUser.uid,updatedAt:serverTimestamp()});say('✅ 已成功寫入測試文件。\n下一步請按「② 讀回確認」。')});
+q('read').onclick=()=>task(async()=>{const s=await getDoc(testRef());if(!s.exists())return say('⚠️ 可以連線，但找不到測試文件。請先按「① 寫入測試資料」。');const d=s.data();if(d.message!=='Sticker Workshop Firestore test'||d.ownerUid!==auth.currentUser.uid)return say('⚠️ 文件可讀取，但內容或所屬 UID 與預期不符。');say('✅ 成功讀回剛才寫入的資料！\n內容：'+d.message+'\n狀態：'+d.status+'\n\n下一步請按「③ 刪除測試資料」。')});
+q('remove').onclick=()=>task(async()=>{await deleteDoc(testRef());say('✅ 測試文件已刪除。\n登入、寫入、讀取、刪除這四項測試完成。')});
+onAuthStateChanged(auth,u=>{current=u;update();if(u&&q('output').textContent.startsWith('請先登入'))say('✅ 已偵測到登入狀態，請按「① 寫入測試資料」。')});
+update();
+</script></body></html>
