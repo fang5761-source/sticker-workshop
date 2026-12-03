@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貼圖小工坊｜Firebase Google 登入安全測試</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color-scheme:light}body{margin:0;background:#f7f6f2;color:#253235;padding:24px}.wrap{max-width:680px;margin:38px auto;background:white;border:1px solid #e8e9e3;border-radius:22px;padding:30px;box-shadow:0 12px 32px #1c344014}h1{font-size:26px;margin:0 0 8px}p{line-height:1.8}small,.muted{color:#647277}.info{background:#f2f6f3;padding:14px 18px;border-radius:12px;line-height:1.8;margin:18px 0}button{font:inherit;border:0;border-radius:12px;padding:13px 20px;cursor:pointer;background:#215f50;color:white;margin:5px 8px 5px 0}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e8eee9;color:#284f45}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}#uid{user-select:all}.alert{color:#a23127}hr{border:0;border-top:1px solid #e5e9e6;margin:22px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>🔐 貼圖小工坊｜Google 登入測試</h1>
+<p class="muted">獨立測試頁 V1｜僅測試 Firebase Authentication，完全不讀寫 Firestore、不讀取貼圖、不修改正式小工坊。</p>
+<div class="info"><strong>專案：</strong>Sticker Workshop（sticker-workshop）<br><strong>目前狀態：</strong><span id="status">正在載入 Firebase SDK…</span></div>
+<button id="login" disabled>使用 Google 帳號登入</button><button id="logout" class="secondary" disabled>登出</button>
+<section id="result" hidden><hr><p><strong>已登入的帳號：</strong><span id="email"></span></p><p><strong>Firebase UID：</strong><span id="uid" class="mono"></span></p><button id="copy" class="secondary">複製 UID</button><p class="muted">UID 是帳號識別碼，不是密碼。不要分享登入權杖或 Google 密碼。</p></section>
+<p id="error" class="alert" role="alert"></p>
+<hr><small>請將本頁放在妳已授權的 https://fang5761-source.github.io/sticker-workshop/ 網址下開啟。使用本機 file:// 檔案可能無法完成 Google 登入。請確認彈出視窗未被瀏覽器阻擋。</small>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const $=id=>document.getElementById(id), login=$('login'),logout=$('logout'),status=$('status'),error=$('error');
+try {
+ const app=initializeApp(firebaseConfig);const auth=getAuth(app);const provider=new GoogleAuthProvider();
+ onAuthStateChanged(auth,user=>{
+  login.disabled=!!user;logout.disabled=!user;
+  $('result').hidden=!user;
+  status.textContent=user?'已成功登入 ✅':'尚未登入';
+  if(user){$('email').textContent=user.email||'（未提供電子郵件）';$('uid').textContent=user.uid;}
+ },err=>{status.textContent='登入狀態檢查失敗';error.textContent=err.code+'：'+err.message;});
+ login.onclick=async()=>{error.textContent='';login.disabled=true;status.textContent='正在開啟 Google 登入…';try{await signInWithPopup(auth,provider)}catch(err){error.textContent='登入未完成：'+err.code+'（'+err.message+'）';status.textContent='尚未登入';login.disabled=false;}};
+ logout.onclick=async()=>{error.textContent='';try{await signOut(auth)}catch(err){error.textContent='登出失敗：'+err.code;}};
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('uid').textContent);$('copy').textContent='已複製 UID ✓'}catch(err){$('copy').textContent='請手動選取 UID 複製'}};
+}catch(err){status.textContent='初始化失敗';error.textContent=err.message;}
+</script>
+</body>
+</html>
