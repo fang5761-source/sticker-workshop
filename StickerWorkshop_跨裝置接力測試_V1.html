@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小工坊｜筆電 iPad 雲端接力測試</title>
+<style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#24372f;background:#f7f6f1;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:700px;margin:26px auto;padding:0 14px 30px}.panel{background:#fff;border:1px solid #e3e8df;border-radius:18px;padding:22px;box-shadow:0 8px 26px #344d3d0b}h1{font-size:23px;margin:0 0 10px}h2{font-size:18px;margin:24px 0 8px}p{line-height:1.7}.note{font-size:14px;color:#52675b}.mini{font-size:13px;color:#647669}.status{border-radius:10px;background:#edf5f0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:13px 0;min-height:48px}.warning{background:#fff1df;color:#7c4c15}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{cursor:pointer;border:0;border-radius:10px;background:#236d52;color:#fff;font-size:15px;padding:11px 14px}button.secondary{background:#566a62}button.outline{border:1px solid #b0c2b8;background:#fff;color:#285e4a}button:disabled{opacity:.45;cursor:default}textarea{width:100%;min-height:130px;resize:vertical;border:1px solid #bcc9be;border-radius:10px;padding:12px;font:16px/1.6 inherit;background:#fff;color:#24372f}label{display:block;font-weight:650;margin-bottom:8px}.meta{background:#f5f7f4;padding:10px;border-radius:10px;font-size:14px}code{overflow-wrap:anywhere}a{color:#1b694e}
+</style></head>
+<body><main><section class="panel">
+<h1>🐱 小工坊｜筆電 × iPad 雲端接力測試</h1>
+<p class="note">這是獨立測試頁，只使用 Firestore 的 <code>_sticker_sync_cross_device_test</code> 測試資料，不讀取、修改或上傳《貼圖小工坊》正式作品。</p>
+<div class="buttons"><button id="login">使用 Google 登入</button><button id="logout" class="secondary" disabled>登出</button></div>
+<p id="who" class="mini">檢查登入狀態中…</p>
+<h2>① 讀取雲端資料</h2>
+<div class="buttons"><button id="load" disabled>從雲端讀取最新版</button></div>
+<div class="meta" id="meta">尚未載入資料。按「從雲端讀取最新版」後才能儲存。</div>
+<h2>② 寫一段假作品備註</h2>
+<label for="draft">測試文字（可以自行更改，不是真正的貼圖內容）</label>
+<textarea id="draft" disabled placeholder="例如：呆毛貓第 1 張，筆電完成初稿。"></textarea>
+<div class="buttons"><button id="save" disabled>儲存至雲端（防覆蓋）</button><button id="remove" class="outline" disabled>刪除我的測試資料</button></div>
+<div id="output" class="status" aria-live="polite">先登入，再按「從雲端讀取最新版」。</div>
+<p class="note"><strong>保護方式：</strong>每次儲存會核對雲端版本。如果另一台裝置已經更新，這次不會覆蓋它；畫面會保留妳打好的文字，提醒妳先複製內容、再重新讀取。</p>
+<p class="mini">請從已授權的 GitHub Pages 網址開啟。此頁是線上測試器，尚未實作離線編輯與正式作品同步。不要用兩台裝置共用的帳號之外的登入方式操作。</p>
+</section></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore, doc, getDocFromServer, runTransaction, deleteDoc, serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const el=id=>document.getElementById(id);
+let user=null,busy=false,loaded=false,loadedVersion=null;
+function output(message,warning=false){el('output').textContent=message;el('output').className='status'+(warning?' warning':'')}
+function meta(){el('meta').textContent=loaded?`本頁目前讀取的雲端版本：${loadedVersion}（儲存時會先核對版本）`:'尚未載入資料。請先從雲端讀取最新版。'}
+function controls(){el('who').textContent=user?'已登入：'+(user.email||'Google 使用者')+'（UID 不顯示）':'目前尚未登入';el('login').disabled=busy||!!user;el('logout').disabled=busy||!user;el('load').disabled=busy||!user;el('save').disabled=busy||!user||!loaded;el('draft').disabled=busy||!user||!loaded;el('remove').disabled=busy||!user;meta()}
+function ref(){if(!auth.currentUser)throw new Error('請先登入');return doc(db,'_sticker_sync_cross_device_test',auth.currentUser.uid)}
+async function task(fn){busy=true;controls();try{await fn()}catch(e){output('操作失敗：'+(e.code||'')+'\n'+(e.message||String(e))+'\n若出現 permission-denied，請核對 Firestore 安全規則與登入帳號。',true)}finally{busy=false;controls()}}
+function reset(){loaded=false;loadedVersion=null;el('draft').value='';meta()}
+el('login').onclick=()=>task(async()=>{await signInWithPopup(auth,new GoogleAuthProvider());output('✅ Google 登入成功。請按「從雲端讀取最新版」。')});
+el('logout').onclick=()=>task(async()=>{await signOut(auth);reset();output('已登出。')});
+el('load').onclick=()=>task(async()=>{const snap=await getDocFromServer(ref());const value=snap.exists()?snap.data():null;if(value&&(!Number.isSafeInteger(value.version)||value.version<1||typeof value.note!=='string'))throw Error('測試資料格式不符合預期，請勿覆寫。');loadedVersion=value?.version||0;el('draft').value=value?.note||'';loaded=true;output(value?`✅ 讀取成功！雲端版本 ${loadedVersion}。\n現在可在此修改，再按「儲存至雲端」。`:'✅ 雲端目前沒有測試資料。\n請在文字框寫一句話，再按「儲存至雲端」。')});
+el('save').onclick=()=>task(async()=>{if(!loaded)return output('請先從雲端讀取。',true);const expected=loadedVersion;const note=el('draft').value.trim();if(!note)return output('請先輸入測試文字。',true);if(note.length>1500)return output('測試文字請勿超過 1,500 字。',true);const r=ref();let conflictVersion=null;let next=null;
+try{await runTransaction(db,async tx=>{const snap=await tx.get(r);const current=snap.exists()?snap.data():null;const version=current?.version||0;if(version!==expected){conflictVersion=version;return}next=version+1;tx.set(r,{version:next,note,ownerUid:auth.currentUser.uid,updatedAt:serverTimestamp(),kind:'cross-device-test-only'});});}catch(e){throw e}
+if(conflictVersion!==null){output(`⚠️ 發現版本衝突！\n妳讀取的是版本 ${expected}，但雲端已是版本 ${conflictVersion}。\n\n這次沒有覆蓋雲端！文字框內的草稿仍保留。\n請先複製妳剛打的內容，再按「從雲端讀取最新版」比較兩邊的文字。`,true);return}
+loadedVersion=next;output(`✅ 已安全儲存至雲端，版本更新為 ${next}。\n可以改用另一台裝置讀取，測試接力。`)});
+el('remove').onclick=()=>{if(!confirm('只刪除這個帳號的「跨裝置測試資料」，確定嗎？正式貼圖不會受影響。'))return;task(async()=>{await deleteDoc(ref());reset();output('✅ 跨裝置測試資料已刪除。正式作品沒有受到影響。')})};
+onAuthStateChanged(auth,u=>{const changed=user?.uid!==u?.uid;user=u;if(changed)reset();controls();if(u&&el('output').textContent.startsWith('先登入'))output('✅ 已偵測到 Google 登入，請按「從雲端讀取最新版」。')});controls();
+</script>
+</body></html>
