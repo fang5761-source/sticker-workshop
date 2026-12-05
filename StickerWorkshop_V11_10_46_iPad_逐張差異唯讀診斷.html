@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V11.10.46｜iPad 細部差異唯讀診斷</title><style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f7f8f3;color:#344c3b;margin:0;padding:20px;line-height:1.7}main{max-width:850px;margin:auto}section{background:#fff;border:1px solid #dce5da;padding:22px;border-radius:17px;margin:16px 0}button{background:#58846b;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5}input{max-width:100%;font:inherit;padding:10px}p{margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3ed;padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e1e8df;text-align:left;padding:7px;overflow-wrap:anywhere}small{color:#667c69}</style></head><body><main><h2>🔎 V11.10.46｜iPad 細部差異唯讀診斷</h2><p>僅分析先前指紋發現不同的 4 筆紀錄，拆分每張貼圖的腳本、編輯參數、成品圖與其他欄位；不輸出照片或台詞內容。</p><section><h3>① 掃描既有隔離作品（iPad）</h3><p><small>資料庫：__SW43_IPAD_LAB_Projects_V113。只讀；找不到就停止，不建立新資料庫。</small></p><button id="scan">開始唯讀掃描並下載 SW46 小清單</button><pre id="status">尚未掃描</pre><pre id="output">不會修改正式版或隔離作品。</pre></section><section><h3>② 兩端清單比對（任一裝置或筆電都可）</h3><p>取得筆電與 iPad 兩份 SW46 小清單後，選取兩份檔案即可顯示哪張貼圖、哪一類欄位有差異。比對不會修改任何資料。</p><p><label>第一份清單 <input type="file" id="a" accept=".json,application/json"></label></p><p><label>第二份清單 <input type="file" id="b" accept=".json,application/json"></label></p><button id="compare">比較並下載診斷報告</button><div id="comparison" style="overflow-x:auto;margin-top:14px"></div></section><p><small>本頁不連 Firebase／pCloud，不會執行合併或覆蓋。由於是隔離測試資料，正式作品目前不受影響。請勿把任何完整私人 JSON 上傳公開 GitHub。</small></p></main><script>(()=>{'use strict';
+const SIDE='iPad', MAIN='__SW43_IPAD_LAB_Projects_V113', PHRASE='__SW43_IPAD_LAB_SharedMaterials_V1';
+const status=document.getElementById('status'),output=document.getElementById('output'),b=document.getElementById('scan'),compare=document.getElementById('compare');
+const selected=['work-1794658507769','work-1796292456752'];
+const encode=new TextEncoder();
+function hex(u){return [...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function shaBuf(ab){return hex(await crypto.subtle.digest('SHA-256',ab))}
+async function shaText(str){return shaBuf(encode.encode(str))}
+async function canonical(v,ancestors=new Set()){
+ if(v===null)return 'null';
+ if(typeof v==='string')return JSON.stringify(v);
+ if(typeof v==='undefined')return '{"$undefined":true}';
+ if(typeof v==='boolean')return v?'true':'false';
+ if(typeof v==='number'){if(!Number.isFinite(v))return JSON.stringify({$number:String(v)});return JSON.stringify(v)}
+ if(typeof v==='bigint')return JSON.stringify({$bigint:v.toString()});
+ if(typeof v!=='object')throw Error('有無法辨識的資料型別：'+typeof v);
+ if(ancestors.has(v))throw Error('發現循環引用，不匯出不完整指紋');
+ ancestors.add(v);
+ try{
+  if(v instanceof Date)return JSON.stringify({$date:v.toISOString()});
+  if(v instanceof Blob){const digest=await shaBuf(await v.arrayBuffer());return JSON.stringify({$blob:{hash:digest,size:v.size,type:v.type,...(v instanceof File?{name:v.name,lastModified:v.lastModified}:{})}})}
+  if(v instanceof ArrayBuffer)return JSON.stringify({$arrayBuffer:{size:v.byteLength,hash:await shaBuf(v)}});
+  if(ArrayBuffer.isView(v)){const raw=v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength);return JSON.stringify({$typedArray:{type:v.constructor.name,hash:await shaBuf(raw),size:v.byteLength}})}
+  if(Array.isArray(v)){const a=[];for(const x of v)a.push(await canonical(x,ancestors));return '['+a.join(',')+']'}
+  if(v instanceof Map){const a=[];for(const [k,val] of v.entries())a.push([await canonical(k,ancestors),await canonical(val,ancestors)]);a.sort((x,y)=>x[0].localeCompare(y[0]));return '{"$map":['+a.map(x=>'['+x.join(',')+']').join(',')+']}' }
+  if(v instanceof Set){const a=[];for(const x of v)a.push(await canonical(x,ancestors));a.sort();return '{"$set":['+a.join(',')+']}' }
+  if(Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null)throw Error('不支援的物件種類');
+  const keys=Object.keys(v).sort();const a=[];for(const k of keys)a.push(JSON.stringify(k)+':'+await canonical(v[k],ancestors));return '{'+a.join(',')+'}';
+ }finally{ancestors.delete(v)}
+}
+async function fingerprint(v){return await shaText(await canonical(v))}
+
+async function existing(name){
+ if(typeof indexedDB.databases!=='function')throw Error('瀏覽器不支援安全確認資料庫是否存在');
+ if(!(await indexedDB.databases()).some(x=>x.name===name))throw Error('找不到 '+name+'；停止，不建立空資料庫');
+ return await new Promise((resolve,reject)=>{const req=indexedDB.open(name);let upgrade=false;req.onupgradeneeded=()=>{upgrade=true;req.transaction.abort()};req.onsuccess=()=>{if(upgrade){req.result.close();reject(Error('資料庫不存在'))}else resolve(req.result)};req.onerror=()=>reject(Error('無法開啟既有測試資料庫'))});
+}
+function one(db,store,key){return new Promise((resolve,reject)=>{if(!db.objectStoreNames.contains(store)){reject(Error('缺少資料表 '+store));return}const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).get(key);let val; r.onsuccess=()=>{val=r.result};tx.oncomplete=()=>resolve(val);tx.onerror=()=>reject(tx.error||Error('資料讀取錯誤'));tx.onabort=()=>reject(Error('讀取中止'))})}
+function save(obj,name){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+async function hash(v){return await shaText(await canonical(v))}
+async function segments(value,prefix,into){if(value===undefined){into.push({path:prefix,hash:null,present:false});return}
+ if(Array.isArray(value)){for(let i=0;i<value.length;i++)into.push({path:prefix+'['+i+']',hash:await hash(value[i]),present:true});into.push({path:prefix+'.length',hash:String(value.length),present:true});return}
+ if(value!==null&&typeof value==='object'&&!(value instanceof Blob)){for(const k of Object.keys(value).sort()){into.push({path:prefix+'.'+k,hash:await hash(value[k]),present:true})}return}
+ into.push({path:prefix,hash:await hash(value),present:true});}
+async function fingerprintWork(work,prefix,into){
+ if(!work||typeof work!=='object'){into.push({path:prefix,hash:null,present:false});return}
+ // Treat per-sticker content as separate sections rather than huge whole-work hashes.
+ for(const part of ['scripts','stickerEdits','stickerShots'])await segments(work[part],prefix+'.'+part,into);
+ const excluded=new Set(['scripts','stickerEdits','stickerShots']);
+ for(const k of Object.keys(work).sort())if(!excluded.has(k))into.push({path:prefix+'.other.'+k,hash:await hash(work[k]),present:true});
+}
+async function execute(){b.disabled=true;status.textContent='開啟隔離資料庫（唯讀）…';output.replaceChildren();let main=null,phrases=null;
+ try{main=await existing(MAIN);phrases=await existing(PHRASE);const records=[];
+ for(const id of selected){status.textContent='分析作品 '+id+'…';const v=await one(main,'projects',id);if(!v)throw Error('缺少預期的作品 ID：'+id);
+ const pieces=[];await fingerprintWork(v.work||{},'work',pieces);
+ pieces.push({path:'record.title',hash:await hash(v.title??null),present:true});
+ // UpdatedAt is a transport/metadata time, deliberately separate from artwork.
+ pieces.push({path:'metadata.updatedAt',hash:await hash(v.updatedAt??null),present:true});
+ records.push({store:'projects',key:JSON.stringify(id),title:String(v.title||''),parts:pieces});
+ }
+ status.textContent='檢查台詞及工作草稿…';const phrase=await one(phrases,'phrases','你好');
+ const pParts=[];
+ if(phrase===undefined){pParts.push({path:'record',hash:null,present:false})}else for(const k of Object.keys(phrase).sort())pParts.push({path:'field.'+k,hash:await hash(phrase[k]),present:true});
+ records.push({store:'phrases',key:'"你好"',title:'',parts:pParts});
+ const current=await one(main,'work','current');const wParts=[];await fingerprintWork(current,'current',wParts);
+ records.push({store:'work',key:'"current"',title:'',parts:wParts});
+ const result={format:'sw46-detail-fingerprints',version:1,source:SIDE,generatedAt:new Date().toISOString(),scope:'isolated-lab-only',records,notice:'此清單只包含欄位指紋，不包含作品內容。只讀、不合併；差異不等於可以自動覆蓋。'};
+ save(result,'SW46_'+(SIDE==='筆電'?'Laptop':'iPad')+'_details.json');
+ status.textContent='✅ 掃描成功：4 筆目標紀錄、'+records.reduce((n,r)=>n+r.parts.length,0)+' 個欄位指紋。已下載小型診斷清單。';
+ output.textContent='作品：'+records.filter(x=>x.store==='projects').map(x=>x.title).join('、')+'。\n已把 updatedAt 與真正編輯內容分開檢查。';
+ }catch(e){status.textContent='❌ 安全停止：'+e.message+'。沒有寫入或修改資料。'}finally{main?.close();phrases?.close();b.disabled=false}
+}
+b.addEventListener('click',execute);
+const af=document.getElementById('a'),bf=document.getElementById('b');const summary=document.getElementById('comparison');
+function validate(x){if(x?.format!=='sw46-detail-fingerprints'||x?.version!==1||x?.scope!=='isolated-lab-only'||!Array.isArray(x.records))throw Error('請選 V11.10.46 的小型診斷清單');return x}
+compare.addEventListener('click',async()=>{compare.disabled=true;summary.replaceChildren();try{
+ if(!af.files[0]||!bf.files[0])throw Error('請各選一份筆電與 iPad 的 SW46 詳細清單');if(af.files[0].size>20e6||bf.files[0].size>20e6)throw Error('檔案過大，請勿選 250 MiB 完整備份');
+ const [a,b]=await Promise.all([af,bf].map(async el=>validate(JSON.parse(await el.files[0].text()))));if(a.source===b.source)throw Error('兩份檔案來自同一台裝置');
+ const A=new Map(a.records.flatMap(r=>r.parts.map(p=>[r.store+'|'+r.key+'|'+p.path,{...p,store:r.store,key:r.key,title:r.title}])));
+ const B=new Map(b.records.flatMap(r=>r.parts.map(p=>[r.store+'|'+r.key+'|'+p.path,{...p,store:r.store,key:r.key,title:r.title}])));
+ const keys=[...new Set([...A.keys(),...B.keys()])].sort();const diffs=[];for(const key of keys){const x=A.get(key),y=B.get(key);if(!x||!y||x.hash!==y.hash||x.present!==y.present){const r=x||y;diffs.push({store:r.store,key:r.key,title:r.title,path:r.path,change:!x?'只有 iPad 有':!y?'只有筆電有':'內容指紋不同'});}}
+ const nmeta=diffs.filter(x=>x.path==='metadata.updatedAt').length;
+ const heading=document.createElement('h3');heading.textContent='比對完成：'+keys.length+' 個欄位，差異 '+diffs.length+' 項（其中儲存時間 '+nmeta+' 項）';summary.appendChild(heading);
+ const table=document.createElement('table'),thead=document.createElement('tr');for(const t of ['作品／紀錄','差異位置','判定']){const th=document.createElement('th');th.textContent=t;thead.appendChild(th)}table.appendChild(thead);
+ for(const r of diffs){const tr=document.createElement('tr');for(const t of [r.title||r.store+' '+r.key,r.path,r.change]){const td=document.createElement('td');td.textContent=t;tr.appendChild(td)}table.appendChild(tr)}summary.appendChild(table);
+ if(!diffs.length){const p=document.createElement('p');p.textContent='兩端這次掃描的欄位都一致。';summary.appendChild(p)}
+ const note=document.createElement('p');note.textContent='注意：哈希差異只能定位欄位；不能直接判定哪個版本較新或較正確，也不能依此自動合併。';summary.appendChild(note);
+ save({format:'sw46-detail-diff',version:1,comparedAt:new Date().toISOString(),summary:{fields:keys.length,different:diffs.length,metadataTime:nmeta},differences:diffs},'SW46_detail_diff_report.json');
+ }catch(e){summary.textContent='❌ '+e.message}finally{compare.disabled=false}})
+})();</script></body></html>
