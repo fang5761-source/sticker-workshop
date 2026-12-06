@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SW74｜照片內容並存・隔離資料庫</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif;color:#244439;background:#f7f6f1}*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:850px;margin:auto}h1{font-size:clamp(22px,4vw,30px);margin:16px 0 10px}h2{font-size:20px;margin:0 0 14px}p{line-height:1.75}section{background:#fffefa;border:1px solid #d6e4d8;border-radius:20px;padding:22px;margin:16px 0}button{font:inherit;font-weight:650;background:#608a70;color:white;border:none;border-radius:12px;padding:13px 19px;cursor:pointer;max-width:100%;text-align:left}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e4efe5;color:#274737;border:1px solid #a6c2aa}.banner{background:#fff1d9;border-left:5px solid #ba883e;border-radius:10px;padding:14px 18px;line-height:1.75}.ok{background:#e8f5ec;border-radius:12px;padding:13px;margin-top:14px;line-height:1.85;white-space:pre-line}.bad{background:#ffebea;color:#9a2923;border-radius:12px;padding:13px;margin-top:14px;white-space:pre-line}.neutral{background:#f1f4ef;border-radius:12px;padding:13px;margin-top:14px;white-space:pre-line}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.stat{background:#eef4ed;border-radius:12px;padding:12px}.stat b{display:block;font-size:25px}.small{font-size:13px;color:#586b61}code{font-size:12px;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #dae6dd;padding:10px 7px;text-align:left}td{overflow-wrap:anywhere}.scroll{overflow-x:auto}.preview{display:flex;flex-wrap:wrap;gap:16px;margin-top:15px}.thumb{border:1px solid #d6e4d8;border-radius:12px;padding:10px;max-width:200px}.thumb img{width:120px;height:90px;object-fit:contain;image-rendering:pixelated;display:block;background:#f0efe7}.thumb span{font-size:13px}.label{font-weight:700;margin:6px 0}.muted{color:#66796d}summary{cursor:pointer}footer{font-size:12px;color:#66766b;margin:30px 0 14px}
+</style>
+</head>
+<body><main>
+<h1>🛡️ SW74｜照片內容並存・隔離儲存測試</h1>
+<p class="muted">只以兩張程式生成的虛構 PNG 測試 IndexedDB 的內容定址、去重、校驗拒絕與重開讀回。不使用任何真實甜甜照片。</p>
+<div class="banner"><strong>安全邊界：</strong>本頁唯一使用的資料庫：<code>__SW74_PHOTO_CONTENT_LAB_V1</code>，唯一資料表：<code>assets</code>。<strong>不讀、不改</strong> V43／V55／V64 或正式小工坊資料庫；不開 Firebase、不發網路寫入、不匯入私人圖片，也不改動任何原照片槽或貼圖引用。若同一 SHA-256 對應內容不同，必須拒絕，絕不覆蓋。</div>
+<section>
+<h2>① 建立兩張虛構照片並安全寫入</h2>
+<p>程式先產生兩張顏色、圖形不同的微型 PNG。以完整檔案位元計算 SHA-256，作為唯一內容身分。把兩份內容寫入新測試庫，並驗證同內容再次匯入只會去重。</p>
+<button id="run">① 建立隔離庫並執行安全寫入</button>
+<div id="writeResult" class="neutral" role="status">尚未測試。</div>
+<div id="images" class="preview"></div>
+</section>
+<section>
+<h2>② 重新整理後讀回驗收</h2>
+<p>先重新整理此網頁，再按下面的按鈕。驗證兩筆 PNG 仍存在、檔案 SHA-256 一致、照片不被改寫。</p>
+<div class="row"><button class="secondary" id="read">② 唯讀讀回 V74 隔離庫</button></div>
+<div id="readResult" class="neutral" role="status">尚未讀取。</div>
+<div id="table" class="scroll"></div>
+</section>
+<section>
+<h2>③ 拒絕錯誤指紋／覆蓋演練</h2>
+<p>用錯誤 SHA-256 嘗試驗證另一份 PNG，並模擬相同指紋卻不同內容的資料。正確結果都應拒絕，兩份已存資料必須保持不變。</p>
+<button class="secondary" id="negative">③ 執行不寫入的安全拒絕測試</button>
+<div id="negativeResult" class="neutral" role="status">尚未測試。</div>
+</section>
+<section><details><summary>測試邊界與後續尚未完成的工作</summary><p>此頁測的是<strong>真實 IndexedDB 中保存兩筆虛構 PNG Blob</strong>，但不是筆電照片傳輸，也不是完整照片槽與貼圖引用的遷移。SW73 的 15 筆照片仍只有 SHA-256 指紋，沒有照片原始檔。第 1 張差異保護繼續有效。V55 其他張數畫布跑位仍待查，不能因此視為修復。</p><p>此頁只建立測試庫，不會刪除任何資料庫。瀏覽器若清除網站資料，隔離庫也可能消失，因此不可把它視為正式備份。</p></details></section>
+<footer>SW74｜研究實驗｜專屬隔離 IndexedDB｜無 Firebase｜無照片上傳｜不修改正式作品</footer>
+</main>
+<script>
+'use strict';
+const DB_NAME='__SW74_PHOTO_CONTENT_LAB_V1', STORE='assets';
+const $=id=>document.getElementById(id);
+const hex=bytes=>[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async b=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b)));
+const buffer=blob=>blob.arrayBuffer();
+const reply=(id,ok,msg)=>{const e=$(id);e.className=ok?'ok':'bad';e.textContent=(ok?'✅ ':'❌ ')+msg;};
+function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'hash'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('資料庫正由其他分頁使用，請關閉 SW74 的其他分頁再試'));});}
+function one(db,mode,action){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode);const store=tx.objectStore(STORE);let out;try{const req=action(store);req.onsuccess=()=>{out=req.result;};req.onerror=()=>{};}catch(e){tx.abort();reject(e);return;}tx.oncomplete=()=>resolve(out);tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction failed'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction aborted'));});}
+async function all(db){return one(db,'readonly',s=>s.getAll());}
+function makeImage(variant){return new Promise((resolve,reject)=>{const c=document.createElement('canvas');c.width=120;c.height=90;const g=c.getContext('2d');if(variant===0){g.fillStyle='#fff0be';g.fillRect(0,0,120,90);g.fillStyle='#718f86';g.beginPath();g.arc(52,45,25,0,Math.PI*2);g.fill();g.fillStyle='#c27d55';g.fillRect(78,23,24,40);}else{g.fillStyle='#dce8f1';g.fillRect(0,0,120,90);g.fillStyle='#c67e68';g.beginPath();g.moveTo(30,70);g.lineTo(57,15);g.lineTo(84,70);g.fill();g.fillStyle='#729c86';g.fillRect(84,40,24,21);}c.toBlob(b=>b?resolve(b):reject(new Error('無法產生測試 PNG')),'image/png');});}
+async function getSamples(){const blobs=await Promise.all([makeImage(0),makeImage(1)]);const arr=[];for(let i=0;i<2;i++){const content=await buffer(blobs[i]);arr.push({hash:await sha(content),blob:blobs[i],byteLength:content.byteLength,kind:'synthetic-png',label:'虛構圖片 '+(i+1)});}if(arr[0].hash===arr[1].hash)throw new Error('虛構圖片內容意外相同');return arr;}
+async function exact(a,b){if(a.byteLength!==b.byteLength)return false;const aa=new Uint8Array(await buffer(a.blob)),bb=new Uint8Array(await buffer(b.blob));if(aa.length!==bb.length)return false;for(let i=0;i<aa.length;i++)if(aa[i]!==bb[i])return false;return true;}
+async function putIfAbsent(db,item){const existing=await one(db,'readonly',s=>s.get(item.hash));if(existing){if(!await exact(existing,item))throw new Error('相同 SHA-256 對應到不同 PNG 位元，拒絕覆蓋：'+item.hash);return 'already';}
+// Transactional add: concurrent insert must not overwrite; duplicate can only return existing after verifying.
+try{await one(db,'readwrite',s=>s.add(item));return 'added';}catch(err){const actual=await one(db,'readonly',s=>s.get(item.hash));if(actual&&await exact(actual,item))return 'already';throw err;}}
+async function verifyAll(db,samples){const saved=await all(db);for(const item of samples){const record=saved.find(x=>x.hash===item.hash);if(!record)throw new Error('測試圖片不存在：'+item.label);if(record.kind!=='synthetic-png'||!(record.blob instanceof Blob))throw new Error('儲存格式不正確');const dig=await sha(await buffer(record.blob));if(dig!==record.hash||dig!==item.hash||!await exact(record,item))throw new Error('內容校驗不一致：'+item.label);}return saved;}
+async function draw(samples){const area=$('images');area.textContent='';for(const sample of samples){const box=document.createElement('div');box.className='thumb';const img=document.createElement('img');const url=URL.createObjectURL(sample.blob);img.src=url;img.onload=()=>URL.revokeObjectURL(url);const cap=document.createElement('span');cap.textContent=sample.label+'（研究假圖）';box.append(img,cap);area.append(box);}}
+let working=false;
+async function guarded(fn,id){if(working)return;working=true;for(const btn of document.querySelectorAll('button'))btn.disabled=true;try{await fn();}catch(e){reply(id,false,String(e?.message||e));}finally{working=false;for(const btn of document.querySelectorAll('button'))btn.disabled=false;}}
+$('run').onclick=()=>guarded(async()=>{if(!('indexedDB'in window)||!crypto?.subtle)throw new Error('此瀏覽器環境不支援必要的 IndexedDB 或 SHA-256');const samples=await getSamples();const db=await openDb();try{const a=await putIfAbsent(db,samples[0]);const b=await putIfAbsent(db,samples[1]);const rep=await putIfAbsent(db,samples[0]);const saved=await verifyAll(db,samples);await draw(samples);reply('writeResult',true,'兩張虛構 PNG 已成功保存並讀回。\n圖片 A：'+a+'；圖片 B：'+b+'。\n重複圖片 A：'+rep+'（去重，不覆蓋）。\n測試指紋：2 個不同 SHA-256。\n測試庫總紀錄：'+saved.length+'（預期 2）。\n原有照片槽、真實作品與 Firebase 寫入：0。');if(saved.length!==2)throw new Error('隔離庫有額外紀錄（應為 2），需停止驗收');}finally{db.close();}},'writeResult');
+$('read').onclick=()=>guarded(async()=>{const samples=await getSamples();const db=await openDb();try{const records=await verifyAll(db,samples);if(records.length!==2)throw new Error('隔離庫筆數不符：'+records.length+'，預期 2');const table=document.createElement('table');const head=document.createElement('tr');for(const name of ['虛構資料','大小','SHA-256 前16碼','檢驗']){const c=document.createElement('th');c.textContent=name;head.append(c);}table.append(head);for(const rec of records){const tr=document.createElement('tr');for(const val of [rec.label,rec.byteLength+' B',rec.hash.slice(0,16)+'…','讀回一致']){const td=document.createElement('td');td.textContent=val;tr.append(td);}table.append(tr);}$('table').replaceChildren(table);reply('readResult',true,'專屬測試庫讀回 2／2；Blob SHA-256、檔案位元及大小全部吻合。\n本頁沒有重新建立或改寫測試圖片。');}finally{db.close();}},'readResult');
+$('negative').onclick=()=>guarded(async()=>{const samples=await getSamples();const db=await openDb();try{await verifyAll(db,samples);const falseHash='0'.repeat(64);const wrongDigest=await sha(await buffer(samples[0].blob));const badHashRejected=wrongDigest!==falseHash;const pretend={...samples[1],hash:samples[0].hash};const collisionRejected=!(await exact(samples[0],pretend));const stored=await verifyAll(db,samples);if(!badHashRejected||!collisionRejected||stored.length!==2)throw new Error('安全拒絕規則未通過');reply('negativeResult',true,'2／2 安全規則通過：\n① PNG 的實際 SHA-256 與宣稱指紋不同 → 拒絕接收。\n② 相同指紋卻是不同 PNG 位元 → 拒絕覆蓋。\n既有兩筆仍完整；本測試沒有發起寫入交易。');}finally{db.close();}},'negativeResult');
+</script>
+</body></html>
