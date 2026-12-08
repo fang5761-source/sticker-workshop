@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3E.4X｜增量同步本機唯讀預檢</title><style>body{margin:0;background:#f3f6f3;color:#264230;font:17px/1.7 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:20px auto;padding:16px}.card{background:white;border:1px solid #cbd8ce;border-radius:16px;padding:22px}button{font:inherit;border:1px solid #91b49a;border-radius:10px;background:#d9eddb;color:#1a4727;padding:10px 15px;margin:5px 6px 5px 0}button:disabled{opacity:.5}#status{border-radius:8px;padding:8px;background:#fff0d9}pre{font:13px/1.6 ui-monospace,monospace;background:#edf2ee;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}small{color:#66756a}</style></head><body><main><h2>3E.4X｜增量同步安全預檢</h2><div class="card"><p>沿用 3E.4Q 已通過的隔離資料庫，測試「沒有更新就不重傳」與「只有一筆素材改變就只挑出該筆」。<strong>不連線雲端、不寫入作品，也不改動隔離庫。</strong></p><p id="status" role="status">程式尚未啟動</p><button id="run">▶ 一鍵檢查增量辨識</button><button id="save" disabled>下載不含作品內容的報告</button><pre id="log">尚未開始。</pre><small>這不是正式增量同步上線；沒有測試衝突、刪除或雙裝置同時編輯。對素材的變更只在記憶體中模擬，絕不改變任何真實作品。本網頁程式可公開部署 GitHub Pages；私人封包不可公開。</small></div></main><script>(() => {
+'use strict';
+const DB='SW_3E4Q_IPAD_ISOLATED_V1', $=id=>document.getElementById(id), run=$('run'),save=$('save'),out=$('log'),status=$('status');
+const encoder=new TextEncoder();let report=null;
+function say(v){out.textContent+='\n'+v;out.scrollTop=out.scrollHeight}
+function hex(buffer){return Array.from(new Uint8Array(buffer),v=>v.toString(16).padStart(2,'0')).join('')}
+async function hash(bytes){return hex(await crypto.subtle.digest('SHA-256',bytes))}
+function openExisting(){return new Promise((resolve,reject)=>{let absent=false;let r=indexedDB.open(DB);r.onupgradeneeded=()=>{absent=true;r.transaction.abort()};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error(absent?'沒有找到 3E.4Q 隔離資料庫；請先確認本裝置已執行 3E.4Q':'無法開啟隔離資料庫'));r.onblocked=()=>reject(Error('隔離資料庫被其他分頁占用'))})}
+function req(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error('唯讀資料查詢失敗'))})}
+async function list(db){const tx=db.transaction('records','readonly');return req(tx.objectStore('records').getAllKeys())}
+async function get(db,key){const tx=db.transaction('records','readonly');return req(tx.objectStore('records').get(key))}
+function fail(s){throw Error(s)}
+async function inspect(){
+run.disabled=true;save.disabled=true;report=null;out.textContent='開始唯讀分析...';let db;
+try{
+ if(!isSecureContext||!crypto?.subtle)fail('請從 GitHub Pages 的 HTTPS 網址開啟');
+ db=await openExisting();if(!db.objectStoreNames.contains('records'))fail('找不到隔離資料 records 表');
+ const keys=await list(db);if(!keys.length||keys.length>2000)fail('隔離資料數量異常');
+ const seen=new Set(), baseline=[],counts={project:0,font:0,png:0};let bytes=0, changed=null;
+ for(let i=0;i<keys.length;i++){
+  const r=await get(db,keys[i]);if(!r||!['project','font','png'].includes(r.kind)||typeof r.sourceKey!=='string'||r.key!==r.kind+'\0'+r.sourceKey)fail('來源主鍵格式不正確');
+  if(seen.has(r.key))fail('偵測到重複主鍵');seen.add(r.key);
+  if(!(r.data instanceof ArrayBuffer)||r.data.byteLength!==r.bytes||typeof r.sha256!=='string')fail('隔離紀錄長度或格式不符');
+  const actual=await hash(r.data);if(actual!==r.sha256)fail('有紀錄與先前 SHA-256 不一致，安全停止');
+  baseline.push({key:r.key,hash:actual,bytes:r.bytes,kind:r.kind});counts[r.kind]++;bytes+=r.bytes;
+  if(!changed&&r.kind==='png'&&r.bytes>0)changed=r;
+  if(i%10===0){say('已核對 '+(i+1)+' / '+keys.length);await new Promise(ok=>setTimeout(ok,0))}
+ }
+ if(counts.project!==1||!changed)fail('缺少一筆作品或 PNG 測試素材');
+ // A new local manifest over the exact same data has zero changed records.
+ const current=baseline.map(r=>({...r}));const map=new Map(baseline.map(r=>[r.key,r]));
+ let changedReal=0,newReal=0,deletedReal=0;for(const r of current){const old=map.get(r.key);if(!old)newReal++;else if(old.hash!==r.hash)changedReal++}
+ const curKeys=new Set(current.map(r=>r.key));for(const k of map.keys())if(!curKeys.has(k))deletedReal++;
+ if(changedReal||newReal||deletedReal)fail('未變更資料卻被判為要重傳');
+ // Synthetic change: flip one byte in a private, temporary in-memory copy. No IndexedDB write.
+ const copy=new Uint8Array(changed.data.slice(0));const j=copy.length-1;copy[j]^=1;const altered=await hash(copy.buffer);
+ if(altered===changed.sha256)fail('模擬修改未造成指紋改變');
+ const simulated=current.map(r=>r.key===changed.key?{...r,hash:altered}:r);
+ const delta=simulated.filter(r=>!map.has(r.key)||map.get(r.key).hash!==r.hash);
+ if(delta.length!==1||delta[0].key!==changed.key)fail('增量選取不符合預期');
+ // Stable manifest digest based on sorted key/hash pairs, never export raw keys.
+ const fingerprint=await hash(encoder.encode(baseline.slice().sort((a,b)=>a.key.localeCompare(b.key)).map(r=>r.key+'\t'+r.hash).join('\n')));
+ report={stage:'3E.4X',status:'PASS_LOCAL_DELTA_PREFLIGHT_ONLY',source:'3E.4Q-isolated-indexeddb-readonly',recordCount:keys.length,recordTypes:counts,baselineBytes:bytes,baselineManifestSha256:fingerprint,unchangedComparison:{changed:changedReal,added:newReal,deleted:deletedReal,bytesToTransfer:0},syntheticOneRecordChange:{kind:'png',changedRecords:delta.length,unchangedRecords:keys.length-delta.length,estimatedPayloadBytes:delta[0].bytes,isolatedInMemoryOnly:true},verifiedRecordSha256:true,officialDatabaseRead:false,officialDatabaseModified:false,isolatedDatabaseModified:false,remoteUploaded:false,actualCloudIncrementalSyncTested:false,conflictHandlingTested:false,tombstoneHandlingTested:false,limits:['只在同一台裝置分析已還原的隔離紀錄；不是跨裝置或雲端同步驗收','修改測試只在記憶體中翻轉一筆 PNG 內容的1個位元組，沒有寫入資料庫','未測多筆新增、刪除、衝突或素材引用的跨版本變動','紀錄級 SHA-256 不能代替可編輯作品版本衝突保護','報告不包含素材主鍵、文字、照片或 PNG 原始內容']};
+ status.textContent='✅ 增量同步本機預檢通過（未連接雲端）';status.style.background='#e4f3e7';save.disabled=false;say('共 '+keys.length+' 筆，約 '+(bytes/1048576).toFixed(1)+' MiB；未變更→0 筆重傳；模擬改動一筆 PNG→僅選中 1 筆。');say('未上傳、未寫入正式或隔離資料庫。請下載 JSON 報告。');
+ }catch(e){status.textContent='❌ 安全停止：尚未通過';status.style.background='#ffe8e5';say(e.message||String(e))}finally{db?.close();run.disabled=false}
+}
+run.addEventListener('click',inspect);
+save.addEventListener('click',()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='SW_3E4X_不含作品內容的增量同步預檢報告.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)});
+status.textContent='✅ 程式已啟動，等待驗收';status.style.background='#e4f3e7';
+})();</script></body></html>
