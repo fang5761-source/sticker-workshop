@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6B-R2 雙裝置雲端假封包驗收</title><style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#284536;background:#f7faf6}*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:650px;margin:22px auto;padding:22px;background:white;border:1px solid #cbdacb;border-radius:19px}h1{font-size:23px;line-height:1.35}p,li{line-height:1.7}button{border:0;border-radius:10px;padding:13px 16px;background:#527d60;color:white;font-size:16px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:#e4efe6;color:#2d5c3a}#status{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;padding:14px;background:#edf4ed;border-radius:10px;min-height:85px}small{color:#627c69}code{overflow-wrap:anywhere}</style></head><body><main>
+<h1>🔐 SW3E6B-R2｜雙裝置假封包驗收</h1>
+<p>這是<strong>獨立驗收工具</strong>，不會讀取本機作品、圖片、字型或甜甜／捲捲資料。只在 SW3E6B 的私人信箱建立<strong>一份固定、極小的虛構測試封包</strong>。不刪除、不覆蓋既有雲端文件。</p>
+<p id="identity">正在核對 Firebase 登入…</p><div><button id="send" disabled>① 筆電：送出假封包並驗權</button><button class="secondary" id="receive" disabled>② iPad：接收並核對假封包</button></div>
+<div id="status" role="status">等待登入確認。請先在 SW3E6B-R1 同一裝置登入 Google；本測試頁沿用該 Firebase 登入身分。</div>
+<p><small>判定標準：筆電顯示「送出成功／其他帳號路徑拒絕」，iPad 顯示「接收成功／SHA-256 相符」。若跳出權限錯誤，停止即可；不需修改安全規則。兩裝置必須使用同一 Firebase 登入帳號。資料保存在 <code>sw3e6b_mailboxes</code> 的測試文件中，大小不到 1 KB。</small></p>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,setDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig,'stickerWorkshopAuthOnlyV1106');
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);let user=null,busy=false;
+const BASE='sw3e6b_mailboxes',ID='sw3e6b_synthetic_probe_v2';
+const message='SW3E6B-R2|TEST ONLY|NO PRIVATE STICKER CONTENT|2026-12-08';
+const bytes=new TextEncoder().encode(message);
+const sha=async input=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const payload64=btoa(String.fromCharCode(...bytes));
+const status=t=>$('status').textContent=t;
+function controls(){ $('send').disabled=busy||!user;$('receive').disabled=busy||!user }
+const metaRef=()=>doc(db,BASE,user.uid,'packets',ID);
+const chunkRef=()=>doc(db,BASE,user.uid,'packets',ID,'chunks','0000');
+function eq(obj,want){return Object.keys(want).every(k=>obj?.[k]===want[k]);}
+const expected=async()=>{let h=await sha(bytes);return{chunk:{index:0,sha256:h,byteLength:bytes.length,base64:payload64},metadata:{format:'SW3E6B_CLOUD_PACKET_V1',ownerUid:user.uid,packetId:ID,sha256:h,bytes:bytes.length,chunkCount:1,chunkSize:196608,projectCount:0,recordCount:0,originalFormat:'SW3E6B_SYNTHETIC_TEST_ONLY',createdAt:'2026-12-08T00:00:00.000Z'}}};
+async function denyOtherUid(){const another='test_other_user_123';if(user.uid===another)throw Error('測試帳號與模擬對象相同，停止');try{await getDocFromServer(doc(db,BASE,another,'packets',ID));throw Error('危險：其他帳號的路徑竟然可讀！請停止，不要上傳私人資料。')}catch(e){if(e.code==='permission-denied')return true;throw e}}
+async function work(fn){if(busy||!user)return;busy=true;controls();try{await fn()}catch(e){status('⚠ 驗收暫停：'+(e.code||e.message||String(e))+'\n沒有修改任何本機作品，也沒有解除私人上傳鎖。')}finally{busy=false;controls()}}
+$('send').onclick=()=>work(async()=>{status('正在以虛構資料檢查專用信箱…');let {chunk,metadata}=await expected();const [oldChunk,oldMeta]=await Promise.all([getDocFromServer(chunkRef()),getDocFromServer(metaRef())]);if(oldChunk.exists()&&!eq(oldChunk.data(),chunk))throw Error('雲端同名片段與預期不一致，禁止覆蓋');if(oldMeta.exists()&&!eq(oldMeta.data(),metadata))throw Error('雲端同名索引與預期不一致，禁止覆蓋');if(!oldChunk.exists())await setDoc(chunkRef(),chunk);if(!oldMeta.exists())await setDoc(metaRef(),metadata);const [c,m]=await Promise.all([getDocFromServer(chunkRef()),getDocFromServer(metaRef())]);if(!c.exists()||!m.exists()||!eq(c.data(),chunk)||!eq(m.data(),metadata))throw Error('雲端回讀與寫入資料不一致');await denyOtherUid();status('✅ 筆電送出成功：1 份極小假封包。\n✅ 雲端重新讀取一致，SHA-256 相符。\n✅ 用本人的真實登入身分測試其他帳號路徑：遭伺服器拒絕。\n下一步：iPad 開啟同一頁，按「② 接收」。');});
+$('receive').onclick=()=>work(async()=>{status('從 Firestore 伺服器讀取固定假封包…');const {chunk,metadata}=await expected();const [c,m]=await Promise.all([getDocFromServer(chunkRef()),getDocFromServer(metaRef())]);if(!c.exists()||!m.exists())throw Error('信箱沒有這份假封包，請先在筆電送出');if(!eq(c.data(),chunk)||!eq(m.data(),metadata))throw Error('雲端封包欄位或內容不一致');const raw=atob(c.data().base64),b=Uint8Array.from(raw,x=>x.charCodeAt(0));if(await sha(b)!==metadata.sha256||new TextDecoder().decode(b)!==message)throw Error('SHA-256 或原始文字驗證失敗');await denyOtherUid();status('✅ iPad 接收成功：1 份極小假封包。\n✅ SHA-256 驗證相符、內容完整。\n✅ 其他帳號路徑被伺服器拒絕。\n✅ 未寫入任何本機作品。\n本次雙裝置專用信箱通道驗收完成（仍未開放正式作品自動同步）。');});
+onAuthStateChanged(auth,u=>{user=u;$('identity').textContent=u?'✅ 已登入 Firebase：'+(u.email||'Google 帳號'):'⚠ 尚未登入 Firebase；請先於 SW3E6B-R1 登入';controls()},e=>{user=null;status('Firebase 登入狀態異常：'+(e.code||e.message||e));controls()});
+</script></body></html>
