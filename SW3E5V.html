@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3E.5V｜Firestore 伺服器未授權拒絕驗收</title><style>:root{font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;background:#f4f8f5;color:#254634}*{box-sizing:border-box}body{margin:0}main{max-width:820px;margin:22px auto 55px;padding:0 14px}section{background:white;border:1px solid #d8e5da;border-radius:15px;padding:19px;margin:13px 0}h1{font-size:24px;line-height:1.35}h2{font-size:19px}p{line-height:1.75}button{font:inherit;font-weight:650;background:#276e4b;color:white;border:1px solid #86ae93;border-radius:10px;padding:12px 15px;margin:5px 5px 5px 0;cursor:pointer}button.alt{background:#e8f2e9;color:#29583e}button:disabled{opacity:.43;cursor:not-allowed}.note{background:#fff1dc;padding:12px;border-radius:10px;line-height:1.7}.state{background:#edf5ee;padding:13px;border-radius:10px;line-height:1.7}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef5ef;padding:14px;border-radius:10px;font:13px/1.7 ui-monospace,monospace;max-height:38vh;overflow:auto}.muted{font-size:14px;color:#607466}@media(max-width:540px){section{padding:14px}h1{font-size:21px}button{width:100%;margin:5px 0}}</style></head><body><main>
+<h1>🔐 3E.5V｜Firebase 伺服器權限護欄驗收</h1><p>這次不測貼圖像素，只確認<strong>未登入的人能否繞過前端，直接讀寫 Firestore 虛構測試文件</strong>。</p>
+<section><h2>① 登入、執行伺服器規則檢查</h2><div class="state" id="auth">Firebase 初始化中…</div><button id="login">使用 Google 登入</button><button class="alt" id="logout" disabled>登出</button>
+<div class="note"><b>安全界線：</b>只讀取既有的 <code>_sticker_sync_gate_v49/{自己的 UID}</code> 虛構測試文件，並嘗試寫入獨立的 <code>sw3e5v</code> 假資料欄位。送出的匿名測試請求<strong>不附帶任何 Google 或 Firebase 登入憑證</strong>。若匿名寫入竟然成功，會立即用已登入帳號清理該欄位。若清理失敗，畫面會警示並提供重試。絕不碰正式作品庫。</div>
+<p><button id="test" disabled>① 一鍵檢查未授權讀取／寫入</button><button id="cleanup" class="alt" disabled>緊急清理本關測試欄位</button></p>
+<div class="state" id="status">等待登入。</div><button id="download" class="alt" disabled>⬇ ② 下載不含私人資料的 JSON 報告</button><pre id="log">尚未執行。</pre>
+</section><section><h2>本關的合格標準</h2><p class="muted">先確認已登入者能正常讀取自己的 V49 虛構文件；再對同一文件測試匿名讀取與限定欄位匿名寫入，兩者都必須收到伺服器 <code>PERMISSION_DENIED</code>。匿名讀取若被允許，工具不會顯示或下載文件內容。匿名寫入若被允許，會清除測試欄位並判定<strong>不能放行私人資料上雲</strong>。</p><p class="muted">本關檢查「匿名訪客」，不代表已測試另一個已登入帳號的越權讀寫、所有規則路徑或併發攻擊。後續仍需確認帳號隔離。</p></section>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,runTransaction,deleteField} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(config,'sw3e5v-verify'),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),F='sw3e5v',COL='_sticker_sync_gate_v49',TAG='SW3E5V_ANON_WRITE_PROBE_V1';let user=null,busy=false,report=null,cleanupNeeded=false,completed=false;
+function say(s){$('log').textContent+='\n'+s}function err(e){return e?.code||e?.message||String(e)}function fail(s){throw Error(s)}
+function ref(){if(!user)fail('請先登入');return doc(db,COL,user.uid)}
+function guard(d){if(!d||d.format!=='SW49_FIREBASE_CAS_FIXTURE_V1'||d.ownerUid!==user?.uid||d.work?.id!=='fictional-sticker-hello'||!Number.isSafeInteger(d.revision)||!Array.isArray(d.history))fail('既有 V49 虛構文件資料格式不符，拒絕繼續');return d}
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
+async function source(){const s=await getDocFromServer(ref());if(!s.exists())fail('V49 虛構測試文件不存在');return guard(s.data())}
+function controls(){$('login').disabled=busy||!!user;$('logout').disabled=busy||!user;$('test').disabled=busy||!user||completed||cleanupNeeded;$('cleanup').disabled=busy||!user;$('download').disabled=busy||!report}
+const api=()=>`https://firestore.googleapis.com/v1/projects/sticker-workshop/databases/(default)/documents/${COL}/${encodeURIComponent(user.uid)}`;
+async function anonymousRequest(method,body){const endpoint=method==='GET'?api()+'?key='+encodeURIComponent(config.apiKey):api()+'?updateMask.fieldPaths='+encodeURIComponent(F)+'&currentDocument.exists=true&key='+encodeURIComponent(config.apiKey);
+const opt={method,mode:'cors',credentials:'omit',cache:'no-store',headers:method==='PATCH'?{'Content-Type':'application/json'}:{},referrerPolicy:'no-referrer'};
+if(body)opt.body=JSON.stringify(body);
+const response=await fetch(endpoint,opt);let payload={};try{payload=await response.json()}catch{}
+return {httpStatus:response.status,success:response.ok,serverCode:typeof payload?.error?.status==='string'?payload.error.status:null};
+}
+async function cleanup(){let coreBefore=null;const snap=await source();coreBefore={revision:snap.revision,work:snap.work,history:snap.history};
+if(snap[F]!==undefined&&snap[F]?.tag!==TAG)fail('偵測到非本關資料欄位：停止，禁止刪除');
+if(snap[F]!==undefined){await runTransaction(db,async tx=>{const r=await tx.get(ref());if(!r.exists())fail('V49 文件遺失');const v=guard(r.data());if(v[F]!==undefined&&v[F]?.tag!==TAG)fail('未知資料，拒絕清理');if(v[F]!==undefined)tx.update(ref(),{[F]:deleteField()})})}
+const checked=await source();if(checked[F]!==undefined)fail('測試欄位尚未清除');
+if(canon(coreBefore)!==canon({revision:checked.revision,work:checked.work,history:checked.history}))fail('原有核心內容在清理期間變動，請人工檢查');
+cleanupNeeded=false;return true;
+}
+$('login').onclick=async()=>{if(busy||user)return;busy=true;controls();$('auth').textContent='正在開啟登入…';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('auth').textContent='登入失敗：'+err(e)}finally{busy=false;controls()}};
+$('logout').onclick=async()=>{if(busy)return;busy=true;controls();try{await signOut(auth)}finally{busy=false;controls()}};
+$('test').onclick=async()=>{if(busy||!user||completed)return;busy=true;controls();$('log').textContent='驗證已登入者的虛構文件，接著測試未登入的伺服器請求…';report=null;
+let anonymousRead=null,anonymousWrite=null,serverOwnerRead=false,fixtureCleaned=false,coreStable=null;try{
+const initial=await source();serverOwnerRead=true;if(initial[F]!==undefined)fail('本關測試欄位已存在。請先使用緊急清理按鈕，不直接覆寫');
+const originalCore={revision:initial.revision,work:initial.work,history:initial.history};
+anonymousRead=await anonymousRequest('GET');say('未登入讀取：'+(anonymousRead.serverCode||'HTTP '+anonymousRead.httpStatus));
+anonymousWrite=await anonymousRequest('PATCH',{fields:{[F]:{mapValue:{fields:{tag:{stringValue:TAG},note:{stringValue:'fictional-security-probe-only'}}}}}});say('未登入寫入：'+(anonymousWrite.serverCode||'HTTP '+anonymousWrite.httpStatus));
+cleanupNeeded=true;fixtureCleaned=await cleanup();const after=await source();coreStable=canon(originalCore)===canon({revision:after.revision,work:after.work,history:after.history});
+const readDenied=!anonymousRead.success&&anonymousRead.serverCode==='PERMISSION_DENIED';
+const writeDenied=!anonymousWrite.success&&anonymousWrite.serverCode==='PERMISSION_DENIED';
+const passed=readDenied&&writeDenied&&fixtureCleaned&&coreStable;
+report={stage:'3E.5V',status:passed?'PASS_ANONYMOUS_SERVER_RULES_DENY_GET_AND_UPDATE':'REVIEW_ANONYMOUS_ACCESS_OR_INCONCLUSIVE',source:'firestore-rest-unauthenticated-real-server',fixtureOnly:true,authenticatedOwnerReadSucceeded:serverOwnerRead,anonymousGetStatus:anonymousRead.serverCode||'HTTP_'+anonymousRead.httpStatus,anonymousGetDenied:readDenied,anonymousUpdateStatus:anonymousWrite.serverCode||'HTTP_'+anonymousWrite.httpStatus,anonymousUpdateDenied:writeDenied,fixtureFieldAbsentAfterTest:fixtureCleaned,originalV49CoreUnchanged:coreStable,officialDatabaseRead:false,officialDatabaseModified:false,privateMaterialUploaded:false,anonymousReadResponseDiscarded:true,crossAccountAuthorizationTested:false,allSecurityRulesPathsTested:false,serverRuleBypassForAnonymousTested:true,limits:['僅測試已存在 V49 虛構文件的匿名 get 與限定欄位 update','不代表已驗證另一個已登入使用者的跨帳號越權、全部規則路徑或 Firebase Admin 權限','本關若匿名 update 成功會用原登入帳號刪除 sw3e5v 測試欄位；沒有修改 V49 主 work/revision/history','不傳輸、下載、讀取任何真實貼圖、PNG 或字型']};
+completed=true;$('status').textContent=passed?'✅ 伺服器拒絕匿名讀取與寫入，測試欄位乾淨；可以下載報告。':'⚠ 匿名請求沒有得到完整的拒絕證明；尚不能放行私人素材上雲。請下載報告。';say('本關測試完成。'+(passed?'兩項匿名操作均遭伺服器拒絕。':'需檢查回報狀態。'));$('download').disabled=false;
+}catch(e){say('❌ '+err(e));$('status').textContent='⚠ 安全停止：'+err(e);cleanupNeeded=true;try{fixtureCleaned=await cleanup();say('✅ 已嘗試清理本關測試欄位，成功。');cleanupNeeded=false}catch(cleanE){say('⚠ 清理未完成：'+err(cleanE))}
+report={stage:'3E.5V',status:'FAIL_OR_INCOMPLETE',failureCode:err(e),anonymousGetStatus:anonymousRead?.serverCode||null,anonymousUpdateStatus:anonymousWrite?.serverCode||null,fixtureFieldAbsentAfterTest:fixtureCleaned,officialDatabaseModified:false,privateMaterialUploaded:false};$('download').disabled=false}
+finally{busy=false;controls()}};
+$('cleanup').onclick=async()=>{if(busy||!user)return;busy=true;controls();try{await cleanup();say('✅ sw3e5v 欄位不存在，原 V49 核心無變化。');$('status').textContent='✅ 本關測試欄位已清理。'}catch(e){say('❌ 清理停止：'+err(e));$('status').textContent='⚠ 請勿繼續操作：'+err(e)}finally{busy=false;controls()}};
+$('download').onclick=()=>{if(!report)return;const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.href=url;a.download='SW_3E5V_不含私人資料的Firebase伺服器權限驗收報告.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000)};
+onAuthStateChanged(auth,u=>{user=u;$('auth').textContent=u?'✅ 已登入，現在可執行伺服器權限測試。':'尚未登入，請使用 Google 登入。';controls()},e=>{$('auth').textContent='登入狀態發生錯誤：'+err(e);controls()});controls();
+</script></body></html>
