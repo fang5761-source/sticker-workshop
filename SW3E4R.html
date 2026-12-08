@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3E.4R｜iPad 畫布接軌預檢</title><style>body{margin:0;background:#f4f7f3;color:#233e2c;font:17px/1.65 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:760px;margin:20px auto;padding:16px}section{background:white;border:1px solid #ced9d0;border-radius:16px;padding:22px}button{font:inherit;margin:5px;padding:10px 16px;border:1px solid #96b99b;border-radius:10px;background:#d8edda;color:#1c4725}button:disabled{opacity:.45}#status{padding:10px;border-radius:9px;background:#fff0da}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf2ed;border-radius:10px;padding:14px;max-height:45vh;overflow:auto;font:14px/1.6 ui-monospace,monospace}small{color:#5f6f63}</style></head><body><main><h2>3E.4R｜iPad 畫布接軌預檢</h2><section><p>只讀取上一關的 <strong>3E.4Q 隔離資料庫</strong>，先確認作品、圖層、字型及 PNG 資料格式，供下一階段接上正式畫布引擎。<strong>本關不會顯示正式畫布，也不會判定畫布渲染成功。</strong></p><p id="status">⚠️ 尚未確認程式啟動</p><button id="run">▶ 一鍵檢查隔離作品繪圖前置資料</button><button id="save" disabled>下載不含作品內容的報告</button><pre id="log">尚未開始。</pre><small>不需要再次選擇私人 ZIP；不讀寫正式作品資料庫，不上傳私人內容，也不清除先前隔離資料。</small></section></main><script>(() => {
+'use strict';
+const DB='SW_3E4Q_IPAD_ISOLATED_V1', enc=new TextEncoder(),dec=new TextDecoder();
+const $=id=>document.getElementById(id),run=$('run'),save=$('save'),log=$('log'),status=$('status');
+let report=null;
+const say=s=>{log.textContent+='\n'+s;log.scrollTop=log.scrollHeight};
+function fail(s){throw new Error(s)}
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||Error('讀取失敗'))});
+function openExisting(){return new Promise((ok,no)=>{let created=false;const r=indexedDB.open(DB);r.onupgradeneeded=()=>{created=true;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(Error(created?'找不到 3E.4Q 隔離資料庫；請勿重新建立正式作品。':'無法唯讀開啟隔離資料庫'));r.onblocked=()=>no(Error('資料庫目前被另一分頁占用'))})}
+async function findRecords(db){if(!db.objectStoreNames.contains('records'))fail('隔離庫缺少 records 資料表');let tx=db.transaction('records','readonly'),store=tx.objectStore('records');let keys=await req(store.getAllKeys());if(keys.length>2000)fail('隔離資料筆數異常');return keys}
+async function check(){run.disabled=true;save.disabled=true;report=null;log.textContent='開始唯讀預檢…';let db;
+try{
+ if(!globalThis.isSecureContext||!crypto?.subtle)fail('請由 GitHub Pages HTTPS 開啟');
+ db=await openExisting();const keys=await findRecords(db);if(!keys.length)fail('隔離庫沒有紀錄');
+ const records=[],counts={project:0,font:0,png:0},sha={project:0,font:0,png:0};let work=null,project=null;
+ for(let i=0;i<keys.length;i++){
+  const r=await req(db.transaction('records','readonly').objectStore('records').get(keys[i]));
+  if(!r||!['project','font','png'].includes(r.kind)||typeof r.sourceKey!=='string'||r.key!==r.kind+'\0'+r.sourceKey)fail('隔離紀錄主鍵不符合預期');
+  if(!(r.data instanceof ArrayBuffer)||r.data.byteLength!==r.bytes)fail('隔離紀錄資料格式或容量不符');
+  const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',r.data)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(h!==r.sha256)fail('隔離紀錄雜湊不符（第 '+(i+1)+' 筆）');
+  counts[r.kind]++;sha[r.kind]++;
+  if(r.kind==='project'){if(project)fail('不支援多筆作品紀錄');project=JSON.parse(dec.decode(r.data));work=project?.work}
+  if(r.kind==='font'||r.kind==='png'){
+    // Test only JSON decoding and broad rendering prerequisites; no content is reported.
+    const item=JSON.parse(dec.decode(r.data));
+    const obj=item && typeof item==='object';
+    records.push({kind:r.kind,exists:obj,hasBinaryLike:obj&&Object.values(item).some(v=>typeof v==='string'&&(v.startsWith('data:')||v.length>512)),hasNested:Object.values(item||{}).some(v=>v&&typeof v==='object')});
+  }
+  if(i%10===0){say('已檢查 '+(i+1)+' / '+keys.length);await new Promise(ok=>setTimeout(ok,0))}
+ }
+ if(!project||!work||typeof work!=='object')fail('缺少可辨識的作品資料');
+ const edits=work.stickerEdits&&typeof work.stickerEdits==='object'?Object.values(work.stickerEdits):[];
+ const allLayers=[...(Array.isArray(work.extraLayers)?work.extraLayers:[]),...edits.flatMap(e=>Array.isArray(e?.extraLayers)?e.extraLayers:[])];
+ const imageKeyPresence=['photo','photoData','image','imageData','photoUrl','photoBase64','sourceImage','cutoutImage','removedBg','stickerImages'].filter(k=>k in work);
+ let referencedFonts=new Set(),referencedPngs=new Set();function add(o){if(!o||typeof o!=='object')return;if(typeof o.fontFamily==='string'&&o.fontFamily.startsWith('custom_'))referencedFonts.add(o.fontFamily);if(o.kind==='accent'&&o.accentType==='custom'&&typeof o.accentVariant==='string')referencedPngs.add(o.accentVariant)}
+ add({fontFamily:work.testFontFamily});allLayers.forEach(add);edits.forEach(e=>add({fontFamily:e?.testFontFamily}));for(const it of Object.values(work.batchTextStyleUndo?.items||{})){let f=it?.before?.testFontFamily;if(f?.had)add({fontFamily:f.value})}
+ const data={stage:'3E.4R',status:'PASS_RENDER_PREFLIGHT_ONLY',source:'3E.4Q-isolated-indexeddb-readonly',totalRecords:keys.length,recordTypes:counts,sha256ReadbackVerified:true,projectWorkObject:true,slotCount:Array.isArray(work.slots)?work.slots.length:(Number.isInteger(work.stickerCount)?work.stickerCount:null),editCount:edits.length,extraLayerCount:allLayers.length,layerKinds:{accent:allLayers.filter(x=>x?.kind==='accent').length,text:allLayers.filter(x=>x?.kind==='text').length,other:allLayers.filter(x=>x?.kind!=='accent'&&x?.kind!=='text').length},referencedFontCount:referencedFonts.size,referencedPngCount:referencedPngs.size,availableFontRecords:counts.font,availablePngRecords:counts.png,knownPhotoFieldCount:imageKeyPresence.length,materialRecordsDecodeAsJSON:records.every(x=>x.exists),materialRecordsWithLargeInlineFields:records.filter(x=>x.hasBinaryLike).length,officialDatabaseRead:false,officialDatabaseModified:false,isolatedDatabaseModified:false,remoteUploaded:false,canvasRendered:false,limits:['本關是繪圖接軌前置檢查，不是正式畫布顯示驗收','僅檢查已知圖層及素材引用欄位，不包含作品內容、台詞、素材 ID','正式繪圖需要使用經核對的原版 draw/preview 引擎，並建立隔離資料轉接器','未寫入也未清除 3E.4Q 隔離資料庫']};
+ if(counts.project!==1||counts.font!==referencedFonts.size||counts.png!==referencedPngs.size)data.status='REVIEW_RENDER_PREFLIGHT';
+ report=data;save.disabled=false;status.textContent=data.status==='PASS_RENDER_PREFLIGHT_ONLY'?'✅ 接軌預檢通過（尚未渲染畫布）':'⚠️ 接軌預檢需人工檢查';status.style.background='#e7f4eb';say('完成：'+keys.length+' 筆，字型 '+counts.font+'、PNG '+counts.png+'；讀回 SHA-256 通過。');say('這一關尚未測試正式畫布。請下載不含作品內容的診斷報告。');
+ }catch(e){status.textContent='❌ 預檢未通過';status.style.background='#ffebea';say('安全停止：'+(e?.message||e))}finally{db?.close();run.disabled=false}
+}
+run.addEventListener('click',check);
+save.addEventListener('click',()=>{if(!report)return;const b=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='SW_3E4R_不含作品內容的畫布接軌預檢報告.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)});
+status.textContent='✅ 檢查程式已啟動';status.style.background='#e7f4eb';
+})();</script></body></html>
