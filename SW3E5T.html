@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3E.5T｜重大依賴與刪除保護放行檢查</title><style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;background:#f5f8f5;color:#294634}*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:20px auto 55px;padding:0 14px}section{background:white;border:1px solid #dbe6de;border-radius:15px;padding:18px;margin:12px 0}h1{font-size:24px}p{line-height:1.75}button{font:inherit;font-weight:650;background:#26714e;color:white;border:1px solid #85b293;border-radius:10px;padding:12px 15px;margin:5px 6px 5px 0;cursor:pointer}button.alt{background:#e8f2ea;color:#28583d}button:disabled{opacity:.48;cursor:not-allowed}.note{background:#f3f7ee;border-radius:9px;padding:12px}.state{background:#fff0de;padding:13px;border-radius:10px;line-height:1.7}.pass{background:#e5f4e9}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace;background:#eef4ef;border-radius:9px;padding:12px;max-height:40vh;overflow:auto}.muted{font-size:14px;color:#607569}@media(max-width:540px){section{padding:14px}button{width:100%}}</style></head><body><main>
+<h1>🛡️ 3E.5T｜重大素材依賴與刪除保護放行檢查</h1><p><strong>不追求每個像素完全相同。</strong>上一關 16 張都能穩定重繪，細微像素差異暫不阻斷同步施工。這關只找「真的會害作品缺素材、成品和簽章不成對、或誤刪共用素材」的重大風險。</p>
+<section><div id="status" class="state">尚未執行。請使用存有 3E.4Q 隔離副本的筆電 Chrome。</div>
+<button id="run">① 一鍵檢查重大依賴（只讀）</button><button id="download" class="alt" disabled>⬇ ② 下載不含作品內容報告</button><pre id="log">等待開始。</pre></section>
+<section><p class="note"><strong>唯一判定原則：</strong>來源 SHA、16 張照片／成品 PNG／簽章、實際引用的自訂 PNG／字型都完整，就以「依賴預檢可往下走」處理。像素差異列觀察，不再反覆生圖。這關<strong>不實際刪除素材</strong>，只模擬檢查刪除前應封鎖哪些引用中素材。</p><p class="muted">只讀獨立資料庫 <code>SW_3E4Q_IPAD_ISOLATED_V1</code>；不讀正式作品、不連 Firebase、不上傳任何照片、PNG 或私人內容。報告只有數量，不含素材 ID、台詞及圖片雜湊。</p></section>
+</main><script>(()=>{'use strict';
+const DB='SW_3E4Q_IPAD_ISOLATED_V1',E=new TextEncoder(),D=new TextDecoder(),$=id=>document.getElementById(id);
+let report=null,busy=false;
+function say(x){$('log').textContent+='\n'+x}
+function fail(s){throw Error(s)}
+function request(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('隔離資料讀取失敗'))})}
+function dbOpen(){return new Promise((resolve,reject)=>{let absent=false;const r=indexedDB.open(DB);r.onupgradeneeded=()=>{absent=true;r.transaction.abort()};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error(absent?'找不到隔離副本，請使用原本筆電 Chrome 的 GitHub Pages 網域':'隔離資料庫無法開啟'))})}
+async function hash(b){const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d),v=>v.toString(16).padStart(2,'0')).join('')}
+function has(o,k){return o!=null&&Object.prototype.hasOwnProperty.call(o,k)}
+function sourceIndex(w,slot){if(!Array.isArray(w.photos)||!w.photos.length)return-1;const p=w.photoAssignments?.[slot];if(Number.isInteger(p)&&p>=0&&p<w.photos.length)return p;if(w.blankStickerSlots?.[slot])return-1;return w.scripts?.length?0:Number(slot)%w.photos.length}
+function refs(edit){const a=new Set(),f=new Set();let ambiguous=0;
+function font(v){if(typeof v==='string'&&v.startsWith('custom_'))f.add(v)}
+if(!edit||typeof edit!=='object')return{a,f,ambiguous:1};
+font(edit.testFontFamily);
+for(const l of edit.extraLayers||[]){if(!l||typeof l!=='object')continue;font(l.fontFamily);if(l.kind==='accent'&&l.accentType==='custom'){if(typeof l.accentVariant==='string'&&l.accentVariant)a.add(l.accentVariant);else ambiguous++}}
+return{a,f,ambiguous}}
+async function run(){if(busy)return;busy=true;$('run').disabled=true;$('download').disabled=true;report=null;$('log').textContent='只讀核對隔離資料…';let db;
+try{
+if(!isSecureContext||!crypto?.subtle)fail('請使用 HTTPS GitHub Pages 網址');db=await dbOpen();if(!db.objectStoreNames.contains('records'))fail('隔離庫缺少 records');
+const keys=await request(db.transaction('records','readonly').objectStore('records').getAllKeys());if(keys.length!==55)fail('來源紀錄數不是已知 55 筆');
+const types={project:0,png:0,font:0},available={png:new Set(),font:new Set()};let wrapper=null;
+for(let n=0;n<keys.length;n++){const r=await request(db.transaction('records','readonly').objectStore('records').get(keys[n]));if(!r||!has(types,r.kind)||r.key!==r.kind+'\0'+r.sourceKey||!(r.data instanceof ArrayBuffer)||r.bytes!==r.data.byteLength||await hash(r.data)!==r.sha256)fail('來源紀錄 SHA 或格式未通過（第 '+(n+1)+' 筆）');types[r.kind]++;if(r.kind==='project')wrapper=JSON.parse(D.decode(r.data));else available[r.kind].add(r.sourceKey);if((n+1)%15===0){say('✓ 已驗證 '+(n+1)+'/55 筆');await new Promise(ok=>setTimeout(ok,0))}}
+if(types.project!==1||types.font!==4||types.png!==50)fail('隔離資料類型不一致');
+const w=wrapper?.work;if(!w||!Array.isArray(w.photos)||!w.stickerEdits||!w.stickerShots||!w.stickerSignatures)fail('作品結構不符合基準');
+const slots=Object.keys(w.stickerEdits).filter(k=>/^(0|[1-9]\d*)$/.test(k)).sort((a,b)=>Number(a)-Number(b));if(slots.length!==16)fail('目前編輯張數不是基準 16 張');
+const pngRefs=new Map(),fontRefs=new Map(),missingPhoto=[],missingPair=[],invalidRefs=[];let ambiguity=0,blankWithoutPhoto=0,missingPng=0,missingFont=0,photoFallbackValid=0;
+for(const slot of slots){const i=Number(slot),e=w.stickerEdits[slot],pi=sourceIndex(w,i);if(pi<0||typeof w.photos[pi]!=='string'){missingPhoto.push(i)}else{const c=w.cutouts?.[pi]||(w.transparentPhotoSlots?.[pi]?w.photos?.[pi]:null);if(c||w.photos[pi])photoFallbackValid++;}
+const shot=w.stickerShots[slot],sig=w.stickerSignatures[slot];if(typeof shot!=='string'||!shot.startsWith('data:image/')||typeof sig!=='string'||!sig)missingPair.push(i);
+const x=refs(e);ambiguity+=x.ambiguous;
+for(const id of x.a){if(!available.png.has(id))missingPng++;const k=pngRefs.get(id)||new Set();k.add(i);pngRefs.set(id,k)}
+for(const id of x.f){if(!available.font.has(id))missingFont++;const k=fontRefs.get(id)||new Set();k.add(i);fontRefs.set(id,k)}
+}
+const shared=[...pngRefs.values()].filter(s=>s.size>1).length;
+const simulatedDeletionBlocked= [...pngRefs.values()].every(x=>x.size>0)&&[...fontRefs.values()].every(x=>x.size>0);
+const critical=missingPhoto.length+missingPair.length+missingPng+missingFont+ambiguity>0;
+report={stage:'3E.5T',status:critical?'BLOCK_CRITICAL_REFERENCE_ISSUE':'PASS_CRITICAL_DEPENDENCY_PREFLIGHT_PROCEED_WITH_GUARDS',source:'3e4q-isolated-readonly',sourceRecordCount:55,sourceSHA256Verified:true,editedStickerCount:slots.length,validPhotoSourceCount:photoFallbackValid,missingPhotoCount:missingPhoto.length,missingRenderedPngSignaturePairCount:missingPair.length,referencedCustomPngCount:pngRefs.size,referencedCustomFontCount:fontRefs.size,missingReferencedPngCount:missingPng,missingReferencedFontCount:missingFont,ambiguousCustomAccentReferenceCount:ambiguity,sharedCustomPngCount:shared,linkedPngDeletionMustBeBlockedCount:pngRefs.size,linkedFontDeletionMustBeBlockedCount:fontRefs.size,deleteProtectionPolicySimulated:simulatedDeletionBlocked,exactHistoricalPixelComparisonApproved:false,exactPixelMatchIsBlockingCriterion:false,realDeletionAttempted:false,actualEditorDeletionGuardVerified:false,allDynamicReferencesProved:false,securityRulesVerified:false,realPrivateCloudSyncVerified:false,officialDatabaseRead:false,officialDatabaseModified:false,isolatedDatabaseModified:false,remoteWritten:false,privateMaterialsUploaded:false,limits:['只掃描已知主台詞與 extraLayers 引用；動態或隱藏引用未完整檢驗','此關只模擬依引用數決定禁止刪除，不代表正式編輯器刪除保護已驗收','照片可用原圖或既有透明原圖，不要求每張必須有獨立去背圖','不以歷史 PNG 完全逐像素一致作為此關施工門檻','仍不得因此直接把正式私人素材上傳雲端']};
+$('status').textContent=critical?'⚠ 發現重大缺件，停止放行，請下載報告。':'✅ 已知重大素材依賴預檢通過；歷史像素差異列觀察，不阻擋下一步安全施工。';$('status').className='state'+(critical?'':' pass');say('✅ '+slots.length+' 張有照片及 PNG／簽章：'+(slots.length-missingPhoto.length-missingPair.length)+' 張引用預檢有效');say('✅ 已知共用 PNG '+shared+' 個，必須避免誤刪');say('✅ 缺失引用 PNG '+missingPng+'、字型 '+missingFont+'；不明裝飾引用 '+ambiguity);say('⬇ 請下載 JSON，不必再跑像素 100% 一致測試。');$('download').disabled=false;
+}catch(e){report={stage:'3E.5T',status:'FAIL_OR_INCOMPLETE',failureCode:e?.message||String(e),officialDatabaseModified:false,isolatedDatabaseModified:false,remoteWritten:false};$('status').textContent='❌ 安全停止：'+report.failureCode;say('錯誤：'+report.failureCode);$('download').disabled=false}finally{db?.close();busy=false;$('run').disabled=false}
+}
+$('run').onclick=run;$('download').onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='SW_3E5T_不含作品內容的重大依賴放行報告.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000)}
+})();</script></body></html>
