@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6E｜iPad 隔離安全還原驗收</title><style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#304d39;background:#f3f7f2}*{box-sizing:border-box}body{padding:20px;margin:0}main{max-width:790px;margin:20px auto;background:white;padding:clamp(17px,3vw,32px);border:1px solid #cddfd0;border-radius:18px}h1{font-size:24px}p{line-height:1.75}button{border:0;border-radius:12px;background:#507c60;color:#fff;font-size:16px;font-weight:700;padding:13px 17px;margin:6px 5px 6px 0;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.secondary{color:#385b43;background:#e8f2e9}#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef5ef;padding:15px;border-radius:12px;line-height:1.8;min-height:105px}.note{border-left:4px solid #cf9850;background:#fff8ea;padding:12px;border-radius:8px}a{color:#256a44;font-weight:700}small{color:#66796b;line-height:1.65;display:block}
+</style></head><body><main><h1>🧩 SW3E6E｜iPad 安全還原驗收</h1>
+<p>把 SW3E6D-R3 已收到的「雲端同步測試」作品，經過完整性驗證後，<strong>只還原到全新的 SW3E6E 隔離作品資料庫</strong>。正式作品、原來的隔離編輯器和原收件區都不改動。</p>
+<p class="note"><strong>重要：</strong>這是還原實驗，不是正式雙向同步。本版只接收已在 iPad 成功驗收的一套測試作品。如果已存在 SW3E6E 目標資料庫，立即停止，不覆蓋、不清除。</p>
+<p><button id="check">① 唯讀檢查安全收件區與目標資料庫</button><button id="restore" disabled>② 確認安全後還原到新隔離作品櫃</button></p>
+<div id="status" role="status">尚未執行。請先點「① 唯讀檢查」。</div>
+<p><a id="openEditor" href="SW3E6E_獨立隔離還原編輯器.html" style="display:none">③ 開啟 SW3E6E 獨立隔離編輯器，查看測試作品</a></p>
+<small>資料來源：SW3E6D_REAL_ISOLATED_SAFE_INBOX_V1／packets。目的地：SW3E6E_RECOVERED_EDITOR_Projects_V113。檢查來源 SHA-256、資料結構、只有一套含「測試」的作品。成功後新建資料庫並核對寫入，絕不對原本資料庫執行 put/delete/clear。</small>
+</main><script>
+(()=>{'use strict';
+const INBOX='SW3E6D_REAL_ISOLATED_SAFE_INBOX_V1',DST='SW3E6E_RECOVERED_EDITOR_Projects_V113';
+const $=id=>document.getElementById(id), text=new TextEncoder();
+let prepared=null,busy=false;
+const must=(ok,msg)=>{if(!ok)throw Error(msg)};
+const status=m=>{$('status').textContent=m};
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',text.encode(s)))].map(v=>v.toString(16).padStart(2,'0')).join('');
+const rq=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error||Error('資料庫操作失敗'))});
+async function names(){must(typeof indexedDB.databases==='function','目前瀏覽器無法安全確認資料庫名稱');return(await indexedDB.databases()).map(d=>d.name)}
+async function openExisting(name){must((await names()).includes(name),'找不到 '+name+'；請在同一台 iPad、同一個 Chrome 網站開啟');return new Promise((yes,no)=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>{r.transaction.abort();no(Error('來源資料庫版本不符'))};r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error||Error('無法開啟安全收件區'))})}
+function hasDanger(v){return /甜甜|捲捲/.test(JSON.stringify(v))}
+function cleanBase64(s){must(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'二進位編碼錯誤');const raw=atob(s);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+function decode(v,depth=0){must(depth<90,'資料層級過深');if(!v||typeof v!=='object')return v;
+ if(Array.isArray(v))return v.map(x=>decode(x,depth+1));
+ if(v.__swBinary){const b=cleanBase64(v.base64);must(b.length===v.bytes,'圖片或二進位尺寸不符');
+ if(v.__swBinary==='Blob')return new Blob([b],{type:String(v.type||'application/octet-stream')});
+ if(v.__swBinary==='ArrayBuffer')return b.buffer;
+ if(v.__swBinary==='TypedArray'){
+  const t=v.constructor;if(t==='Uint8Array')return b;if(t==='Uint8ClampedArray')return new Uint8ClampedArray(b.buffer);
+  throw Error('本輪不支援的 TypedArray 格式：'+t);
+ }throw Error('未知的二進位格式');}
+ const out=Object.create(null);for(const [k,x] of Object.entries(v)){must(!['__proto__','constructor','prototype'].includes(k),'不安全的欄位名稱');out[k]=decode(x,depth+1)}return out;
+}
+async function verify(rec){must(rec&&rec.source==='SW3E6D-real-isolated-test-only'&&rec.projectCount===1&&rec.verified!==false,'不是 SW3E6D 實際測試收件');
+ must(typeof rec.originalText==='string'&&rec.originalText.length<6*1048576,'收件資料缺漏或過大');
+ must(await hash(rec.originalText)===rec.sha256,'雲端原始備份 SHA-256 不符');
+ const o=JSON.parse(rec.originalText);must(o.format==='SW3E5Z_CORE_ISOLATED_PACKET_V1'&&o.appVersion==='SW3E5Z'&&o.restoreSupported===false&&o.remoteSynced===false,'來源封包安全標記不符');
+ const {sha256OfPayload,...payload}=o;must(await hash(JSON.stringify(payload))===sha256OfPayload&&sha256OfPayload===rec.innerSha,'內層 SHA-256 不符');
+ must(o.sources?.main==='SW3E5Z_ISOLATED_EDITOR_Projects_V113','來源不是隔離編輯器');
+ for(const k of ['work','projects','fonts','accents'])must(Array.isArray(o.data?.main?.[k]?.entries),'缺少 '+k+' 紀錄');
+ must(o.data.main.projects.entries.length===1&&o.data.main.fonts.entries.length===0&&o.data.main.accents.entries.length===0,'本輪僅允許一套無額外素材的測試作品');
+ const entry=o.data.main.projects.entries[0],project=decode(entry.value);
+ must(typeof project.id==='string'&&String(entry.key)===project.id&&typeof project.title==='string'&&project.title.includes('測試')&&project.work&&typeof project.work==='object','作品結構或名稱不正確');
+ must(!hasDanger(project),'發現正式作品名稱；拒絕還原');
+ // We only restore the saved project's work snapshot, never overwrite a pre-existing editor's current working draft.
+ const work=project.work;
+ must(work.photos&&Array.isArray(work.photos)&&work.photos.length>=1,'找不到測試圖片');
+ must(typeof work.projectTitle==='string' || typeof project.title==='string','缺少作品名稱');
+ return {rec,project,work};
+}
+function controls(){$('check').disabled=busy;$('restore').disabled=busy||!prepared}
+$('check').onclick=async()=>{busy=true;prepared=null;controls();$('openEditor').style.display='none';try{
+ must(!(await names()).includes(DST),'SW3E6E 目標資料庫已存在，為避免覆蓋任何資料而停止；可直接開啟既有隔離驗收編輯器檢查');
+ const db=await openExisting(INBOX);let records;try{must(db.objectStoreNames.contains('packets'),'缺少安全收件資料表');records=await rq(db.transaction('packets','readonly').objectStore('packets').getAll())}finally{db.close()}
+ must(records.length===1,'安全收件區共有 '+records.length+' 份封包，本輪要求恰好一份測試封包以避免誤選');
+ prepared=await verify(records[0]);
+ status('✅ 已驗證 iPad 安全收件區內的真實隔離測試作品。\n作品標題：'+prepared.project.title+'\n照片數：'+prepared.work.photos.length+'\n內外層 SHA-256 相符。\n✅ SW3E6E 新隔離資料庫尚不存在。\n\n可以按「② 確認安全後還原」。本輪只寫入新的 SW3E6E 資料庫。');
+ }catch(e){status('⚠ 安全停止：'+(e.message||String(e))+'\n沒有修改任何原有作品或收件資料。');if((await names()).includes(DST))$('openEditor').style.display='inline-block';}finally{busy=false;controls()}};
+$('restore').onclick=async()=>{if(!prepared||busy)return;busy=true;controls();let db=null;try{
+ must(!(await names()).includes(DST),'目標資料庫已存在，不得覆蓋');
+ // Revalidate everything immediately before commit; never trust a stale preflight result.
+ const item=await verify(prepared.rec);
+ must(!(await names()).includes(DST),'目標資料庫剛被建立，拒絕寫入');
+ const req=indexedDB.open(DST,3);
+ db=await new Promise((yes,no)=>{req.onupgradeneeded=()=>{
+ const d=req.result;if(d.objectStoreNames.length) {req.transaction.abort();return;}
+ d.createObjectStore('work');d.createObjectStore('projects',{keyPath:'id'});d.createObjectStore('fonts',{keyPath:'id'});d.createObjectStore('accents',{keyPath:'id'});
+ };req.onsuccess=()=>yes(req.result);req.onerror=()=>no(req.error||Error('新資料庫建立失敗'))});
+ await new Promise((yes,no)=>{const tx=db.transaction(['projects','work'],'readwrite');tx.objectStore('projects').add(item.project);tx.objectStore('work').add(item.work,'current');tx.oncomplete=yes;tx.onerror=()=>no(tx.error||Error('還原寫入失敗'));tx.onabort=()=>no(tx.error||Error('還原交易被取消'))});
+ const stored=await rq(db.transaction('projects','readonly').objectStore('projects').get(item.project.id));
+ must(stored?.title===item.project.title&&stored.work?.photos?.length===item.work.photos.length,'寫入後核對不符');
+ status('✅ 已成功建立全新的 SW3E6E 隔離作品資料庫。\n作品：'+stored.title+'\n照片數：'+stored.work.photos.length+'\n原本正式作品與 SW3E5Z 隔離資料庫均未寫入。\n\n下一步請按「③ 開啟 SW3E6E 獨立隔離編輯器」查看作品。');$('openEditor').style.display='inline-block';prepared=null;
+ }catch(e){status('⚠ 還原停止：'+(e.message||String(e))+'\n請勿重複點還原；原本作品沒有被修改。');}finally{db?.close();busy=false;controls()}};
+})();</script></body></html>
