@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3E.5R｜隔離作品原版畫布像素重繪</title><style>:root{font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;color:#284536;background:#f4f8f5}*{box-sizing:border-box}body{margin:0}main{max-width:890px;padding:0 14px;margin:20px auto 55px}section{background:white;border:1px solid #d9e6dc;border-radius:15px;padding:20px;margin:12px 0}h1{font-size:24px}p{line-height:1.75}button{font:inherit;padding:12px 15px;margin:5px 6px 5px 0;background:#287452;color:white;border:1px solid #8eaf98;border-radius:10px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.alt{background:#ecf5ef;color:#28563d}.state{background:#fff1db;padding:13px;border-radius:10px;line-height:1.7}.success{background:#e5f3e8}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace;background:#edf5ee;border-radius:10px;padding:12px;max-height:48vh;overflow:auto}.muted{color:#61786a;font-size:14px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e6eee8;padding:9px;text-align:left}@media(max-width:520px){h1{font-size:21px}section{padding:14px}button{width:100%}}</style></head><body><main><h1>🎨 3E.5R｜隔離作品真實畫布重繪與 PNG 像素檢查</h1><section><p>使用 <b>GitHub 上的原版編輯器繪圖程式</b>，在隔離沙盒裡重新繪製 16 張已編輯貼圖，再比較保存成品 PNG 的每一個像素。<b>正式作品不讀寫、不連 Firebase、不改任何資料庫。</b></p><div class="state" id="status">尚未開始。請在存有 3E.4Q 隔離資料的筆電 Chrome 開啟。</div><button id="run">① 一鍵執行沙盒重繪檢查</button><button id="download" class="alt" disabled>⬇ ② 下載不含作品內容的 JSON 報告</button><pre id="log">執行結果會顯示在這裡。</pre></section><section><h2>如何判斷結果</h2><table><tr><th>完全一致</th><td>原版繪圖程式成功重畫，像素與既存成品 PNG 一模一樣。</td></tr><tr><th>可重繪但有差異</th><td>不代表資料遺失；可能是字型、瀏覽器繪字、先前版本或圖層效果不同，需另行定位。</td></tr><tr><th>繪圖失敗</th><td>停止宣稱像素一致；保留錯誤類別供下一關修正。</td></tr></table><p class="muted">不會把照片、台詞、PNG、素材 ID、影像哈希或完整程式碼寫入報告。沙盒與正式網頁的 IndexedDB、localStorage 隔離，頁面中不提供儲存按鈕。若原始編輯器版本與儲存成品版本不同，像素差異需要保留為待查項。</p></section></main>
+<script>
+(()=>{'use strict';
+const DB='SW_3E4Q_IPAD_ISOLATED_V1',SOURCE='StickerWorkshop_V11_10_44a_iPad_版本顯示修正_隔離版.html',E=new TextEncoder(),D=new TextDecoder(),$=id=>document.getElementById(id);let report=null,busy=false,iframe=null;
+const fail=s=>{throw Error(s)};const say=s=>{$('log').textContent+='\n'+s};
+function req(r){return new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error||Error('讀取錯誤'))})}
+function existing(){return new Promise((yes,no)=>{const r=indexedDB.open(DB);let absent=false;r.onupgradeneeded=()=>{absent=true;r.transaction.abort()};r.onsuccess=()=>yes(r.result);r.onerror=()=>no(Error(absent?'找不到 3E.4Q 隔離庫':'隔離庫開啟失敗'))})}
+async function hash(b){const d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('')}
+async function loadRecords(){const db=await existing();try{if(!db.objectStoreNames.contains('records'))fail('隔離資料表缺少 records');const ks=await req(db.transaction('records','readonly').objectStore('records').getAllKeys());if(ks.length!==55)fail('來源不是已知 55 筆隔離副本');const items={project:null,png:new Map(),font:new Map()};for(let i=0;i<ks.length;i++){const r=await req(db.transaction('records','readonly').objectStore('records').get(ks[i]));if(!r||r.key!==r.kind+'\0'+r.sourceKey||!(r.data instanceof ArrayBuffer)||r.bytes!==r.data.byteLength||await hash(r.data)!==r.sha256)fail('第 '+(i+1)+' 筆 SHA-256 核對失敗');const v=JSON.parse(D.decode(r.data));if(r.kind==='project')items.project=v;else if(r.kind==='png'||r.kind==='font')items[r.kind].set(r.sourceKey,v);else fail('未知來源類別');if(i%14===13){say('✓ 已核對 '+(i+1)+'/55 筆');await new Promise(q=>setTimeout(q,0))}}if(items.png.size!==50||items.font.size!==4||!items.project?.work)fail('隔離資料筆數與格式不符');return items}finally{db.close()}}
+function parseScript(html){const start=html.indexOf('<script>');const end=html.indexOf('<'+'/script>',start);if(start<0||end<0||end-start<150000)fail('原版編輯器程式無法辨識，不執行');const code=html.slice(start+8,end);for(const k of ['async function drawTestSticker()','function cropLineCanvas(canvas)','function loadStickerEdit(i)','async function registerMyAccent(record)'])if(!code.includes(k))fail('原版缺少必要繪圖函式');return code}
+function usedIds(w){const png=new Set(),font=new Set();for(const e of Object.values(w.stickerEdits||{})){if(typeof e?.testFontFamily==='string'&&e.testFontFamily.startsWith('custom_'))font.add(e.testFontFamily);for(const l of e?.extraLayers||[]){if(l?.kind==='accent'&&l.accentType==='custom'&&l.accentVariant)png.add(l.accentVariant);if(typeof l?.fontFamily==='string'&&l.fontFamily.startsWith('custom_'))font.add(l.fontFamily)}}return{png,font}}
+function sandboxScript(){return String.raw`
+const __R='SW3E5R_REAL_RENDER_V1';
+window.addEventListener('message',async ev=>{
+ if(ev.data?.tag!==__R||ev.data.cmd!=='render')return;
+ const {work,assets}=ev.data;
+ const results=[],errors=[];
+ try{
+  if(!work?.stickerEdits||!work?.stickerShots||!Array.isArray(work.scripts))throw Error('作品繪圖必要欄位不存在');
+  state={...initial(),...work,page:'wizard',step:2,selectedLayer:'main'};
+  storageReady=false;storageDb=null;
+  for(const item of assets.png){try{await registerMyAccent(item)}catch(e){errors.push('CUSTOM_PNG_LOAD_FAILED')}}
+  for(const item of assets.font){try{if(item?.blob instanceof Blob)await registerCustomFont(item);else errors.push('CUSTOM_FONT_UNRESTORABLE')}catch(e){errors.push('CUSTOM_FONT_LOAD_FAILED')}}
+  const indices=Object.keys(work.stickerEdits).filter(x=>/^(0|[1-9]\d*)$/.test(x)).sort((a,b)=>Number(a)-Number(b));
+  for(const idx of indices){
+    let entry={slotOrdinal:results.length+1,rendered:false,pixelExact:false,differentPixels:null,totalPixels:null,fontStatus:'NOT_CHECKED',errorType:null};
+    try{
+      const i=Number(idx);state.testStickerIndex=i;loadStickerEdit(i);state.page='wizard';state.step=2;
+      const layers=allLayers(i);
+      try{await ensureStickerFonts(layers);entry.fontStatus='LOADED'}catch(e){entry.fontStatus='NOT_FULLY_LOADED'}
+      const success=await drawTestSticker();if(!success)throw Error('RENDER_RETURNED_FALSE');
+      const cropped=cropLineCanvas(document.getElementById('stickerCanvas'));
+      const shot=work.stickerShots[idx];if(typeof shot!=='string')throw Error('SAVED_PNG_MISSING');
+      const im=new Image();im.src=shot;await im.decode();
+      if(im.naturalWidth!==370||im.naturalHeight!==320)throw Error('SAVED_PNG_DIMENSION_MISMATCH');
+      const reference=document.createElement('canvas');reference.width=370;reference.height=320;reference.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0);
+      const a=cropped.getContext('2d',{willReadFrequently:true}).getImageData(0,0,370,320).data;
+      const b=reference.getContext('2d',{willReadFrequently:true}).getImageData(0,0,370,320).data;
+      let diff=0;for(let p=0;p<a.length;p+=4)if(a[p]!==b[p]||a[p+1]!==b[p+1]||a[p+2]!==b[p+2]||a[p+3]!==b[p+3])diff++;
+      entry.rendered=true;entry.pixelExact=diff===0;entry.differentPixels=diff;entry.totalPixels=370*320;
+    }catch(e){entry.errorType=(e?.name||'Error')+':'+String(e?.message||'').replace(/[\u4e00-\u9fff][^\s]*/g,'[detail]').slice(0,80)}
+    results.push(entry);window.parent.postMessage({tag:__R,type:'progress',done:results.length,total:indices.length},'*');
+  }
+  window.parent.postMessage({tag:__R,type:'complete',results,setupErrors:errors},'*');
+ }catch(e){window.parent.postMessage({tag:__R,type:'failure',errorType:e?.name||'Error'},'*')}
+});
+window.parent.postMessage({tag:__R,type:'ready'},'*');
+`}
+async function run(){if(busy)return;busy=true;report=null;$('run').disabled=true;$('download').disabled=true;$('log').textContent='正在讀取隔離副本及核對原版程式…';try{
+ if(!isSecureContext||!crypto?.subtle)fail('需要 GitHub Pages HTTPS 安全網址');const data=await loadRecords();say('✅ 55 筆隔離來源 SHA-256 全部一致');
+ const response=await fetch(SOURCE,{cache:'no-store',credentials:'omit'});if(!response.ok)fail('GitHub 上找不到原版編輯器，HTTP '+response.status);const editor=await response.text(),code=parseScript(editor);say('✅ 已讀取原版繪圖程式，準備於獨立沙盒執行');
+ const ids=usedIds(data.project.work);const png=[],font=[];let missingPng=0,missingFont=0;for(const id of ids.png){if(data.png.has(id))png.push(data.png.get(id));else missingPng++}for(const id of ids.font){if(data.font.has(id))font.push(data.font.get(id));else missingFont++}if(missingPng||missingFont)fail('已知素材有缺失，安全停止（報告不含素材名稱）');
+ const helper=sandboxScript();iframe=document.createElement('iframe');iframe.setAttribute('sandbox','allow-scripts');iframe.referrerPolicy='no-referrer';iframe.style.display='none';document.body.append(iframe);
+ // The iframe has an opaque unique origin, cannot access this page's IndexedDB, cookies or localStorage.
+ // External network is limited to the editor's public Google Fonts; no private content is sent.
+ const csp="default-src 'none'; img-src data:; font-src data: https://fonts.gstatic.com; style-src 'unsafe-inline' https://fonts.googleapis.com; script-src 'unsafe-inline'; connect-src https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'";
+ const doc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'"></head><body><canvas id="stickerCanvas" width="530" height="480"></canvas><script>'+code+'\n'+helper+'<'+ '/script></body></html>';
+ let finish,abort;const done=new Promise((yes,no)=>{finish=yes;abort=no});const handle=ev=>{if(ev.source!==iframe.contentWindow||ev.data?.tag!=='SW3E5R_REAL_RENDER_V1')return;const d=ev.data;if(d.type==='ready'){say('✅ 原版繪圖程式已在沙盒載入，開始逐張重繪');iframe.contentWindow.postMessage({tag:'SW3E5R_REAL_RENDER_V1',cmd:'render',work:data.project.work,assets:{png,font}},'*')}if(d.type==='progress')say('✓ 已重繪 '+d.done+'/'+d.total+' 張');if(d.type==='complete')finish(d);if(d.type==='failure')abort(Error('原版沙盒執行錯誤：'+d.errorType))};window.addEventListener('message',handle);iframe.srcdoc=doc;
+ const result=await Promise.race([done,new Promise((_,no)=>setTimeout(()=>no(Error('繪圖逾時：可能有字型載入或沙盒啟動問題')),180000))]);window.removeEventListener('message',handle);
+ const a=result.results,exact=a.filter(v=>v.pixelExact).length,different=a.filter(v=>v.rendered&&!v.pixelExact).length,failed=a.filter(v=>!v.rendered).length,fontsIncomplete=a.filter(v=>v.fontStatus!=='LOADED').length;
+ report={stage:'3E.5R',status:failed?'REVIEW_REAL_RENDER_FAILURE':different?'REVIEW_RENDER_PIXEL_DIFFERENCES':'PASS_REAL_EDITOR_PIXEL_EQUALITY_FOR_TESTED_STICKERS',source:'isolated-3e4q-readonly-plus-original-editor-sandbox',originalEditorFile:SOURCE,originalEditorByteLength:E.encode(editor).length,recordCount:55,sourceSHA256Verified:true,editedStickerCount:a.length,successfullyRerendered:exact+different,exactPixelMatches:exact,pixelDifferences:different,renderFailed:failed,fontNotFullyLoadedCount:fontsIncomplete,sourceAssetCount:{customPngNeeded:png.length,customFontNeeded:font.length},renderErrorsByType:[...new Set(a.map(v=>v.errorType).filter(Boolean))].map(x=>x.slice(0,80)),perSticker:a.map(x=>({ordinal:x.slotOrdinal,rendered:x.rendered,exact:x.pixelExact,differentPixels:x.differentPixels,fontStatus:x.fontStatus,errorType:x.errorType})),sandboxSetupWarningTypes:[...new Set(result.setupErrors||[])],realEditorDrawingFunctionInvoked:true,officialDatabaseRead:false,officialDatabaseModified:false,isolatedDatabaseModified:false,privateAssetsUploaded:false,firestoreWritten:false,serverSideRulesVerified:false,cloudSyncVerified:false,limits:['逐張以本工具執行時 GitHub 的原版編輯器渲染，可能與當初儲存成品的程式版本不同','中文字型可能受遠端字體載入及裝置差異影響，存在差異時不得視為資料遺失','畫布像素比對不等同完整同步、所有隱藏引用或 Firestore Security Rules 驗收','沙盒保留原繪圖演算法，但不包含完整編輯器 UI；資料只透過記憶體送到隔離沙盒，沒有傳到雲端','報告不包含作品台詞、圖片、字型、素材識別碼或其雜湊']};
+ $('status').textContent=failed?'⚠ 有貼圖無法重繪，請下載報告供排查':different?'⚠ 已執行原版重繪，但部分像素不同，請下載報告':'✅ 原版畫布重繪像素一致性通過，請下載報告';$('status').className='state'+(!failed&&!different?' success':'');say('📋 完全一致 '+exact+' 張；可重繪但有差異 '+different+' 張；重繪失敗 '+failed+' 張');say('⬇ 請下載 JSON 報告，不需截圖。');
+ }catch(e){report={stage:'3E.5R',status:'FAIL_OR_INCOMPLETE',errorType:e?.message||String(e),officialDatabaseModified:false,isolatedDatabaseModified:false,firestoreWritten:false};$('status').textContent='❌ 檢查停止：'+report.errorType;say(report.errorType)}finally{iframe?.remove();iframe=null;busy=false;$('run').disabled=false;$('download').disabled=false}}
+ $('run').onclick=run;$('download').onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='SW_3E5R_不含作品內容的真實畫布像素比對報告.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),12000)};
+})();
+</script></body></html>
