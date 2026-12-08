@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6C｜隔離分段格式雙裝置驗收</title><style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#294535;background:#f5f8f3}*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:740px;margin:26px auto;padding:22px;background:white;border:1px solid #cbdbca;border-radius:18px}h1{font-size:23px}p{line-height:1.75}button{border:0;border-radius:11px;padding:13px 17px;background:#537b60;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin:5px 8px 5px 0}button.alt{background:#e6f0e7;color:#355742}button:disabled{opacity:.48;cursor:not-allowed}#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4ed;border-radius:11px;padding:15px;min-height:120px;line-height:1.8}small{font-size:13px;color:#65816b;line-height:1.7;display:block;margin-top:13px}</style></head><body><main>
+<h1>🧩 SW3E6C｜真正分段格式・雙裝置驗收</h1>
+<p><strong>只用程式製造的虛構資料。</strong>自動產生與 SW3E6A 相同格式的雙層 SHA-256 隔離封包，超過一個 192 KiB 片段，筆電寫入專用 Firebase 信箱，再由 iPad 逐段驗證並保存到<strong>獨立測試收件區</strong>。不讀取任何正式或隔離作品庫，不上傳照片、字型、甜甜、捲捲，也不解除私人上傳安全鎖。</p>
+<p id="identity">正在確認 Firebase 登入…</p>
+<div><button id="send" disabled>① 筆電：產生並傳送雙片段假作品</button><button class="alt" id="receive" disabled>② iPad：接收、重組、存入安全測試區</button></div>
+<div id="status" role="status">確認登入後即可操作。使用與 SW3E6B-R1 相同的 Google 帳號。</div>
+<small>安全護欄：只接受本工具固定的虛構文字與驗收標記；讀回後核對每段、整份資料和內層備份的 SHA-256，再儲存。若雲端已存在同名且不同內容的文件則停止，不更新、不刪除。保留既有 SW3E6B-R2 假封包；本工具不寫入真正作品編輯庫。測試資料約 200 KiB，會佔少量 Firestore 免費額度。</small>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,setDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig,'stickerWorkshopAuthOnlyV1106');
+const auth=getAuth(app),fire=getFirestore(app),$=id=>document.getElementById(id);
+let user=null,busy=false;
+const BASE='sw3e6b_mailboxes',CHUNK_SIZE=192*1024,INNER='SW3E5Z_CORE_ISOLATED_PACKET_V1',FMT='SW3E6A_SEGMENTED_OFFLINE_V1';
+const DB='SW3E6C_SYNTHETIC_RECEIVE_ONLY_V1',STORE='receipts',FAKE_ID='synthetic_sw3e6c_two_chunks_v1';
+const textEncoder=new TextEncoder(),textDecoder=new TextDecoder('utf-8',{fatal:true});
+function must(cond,msg){if(!cond)throw Error(msg)}
+function show(v){$('status').textContent=v}
+function controls(){for(const id of ['send','receive'])$(id).disabled=busy||!user}
+function hex(b){return [...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('')}
+async function sha(b){return hex(await crypto.subtle.digest('SHA-256',b))}
+function b64(u){let result='';for(let i=0;i<u.length;i+=32768)result+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(result)}
+function from64(s){must(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'Base64 格式錯誤');return Uint8Array.from(atob(s),v=>v.charCodeAt(0))}
+function eq(o,w){return Object.keys(w).every(k=>o?.[k]===w[k])}
+// A real-format fixture whose every datum is fictional and independent of all IndexedDB projects.
+async function fixture(){
+ const jumbo='SW3E6C_TEST_ONLY_不是真實作品｜'+ 'A'.repeat(205000)+'｜END_SW3E6C';
+ const payload={format:INNER,appVersion:'SW3E5Z',createdAt:'2000-01-01T00:00:00.000Z',sources:{main:'SW3E5Z_ISOLATED_EDITOR_Projects_V113',phrase:'SW3E5Z_ISOLATED_EDITOR_SharedMaterials_V1'},data:{main:{work:{keyPath:null,entries:[{key:'synthetic_work',value:{onlyTest:true,description:'SW3E6C virtual fixture'}}]},projects:{keyPath:null,entries:[{key:'synthetic_project',value:{id:'synthetic_project',name:'測試專用假作品（非私人作品）',description:jumbo}}]},fonts:{keyPath:null,entries:[]},accents:{keyPath:null,entries:[]}},phrase:{phrases:{keyPath:null,entries:[]}}},restoreSupported:false,remoteSynced:false};
+ const sha256OfPayload=await sha(textEncoder.encode(JSON.stringify(payload)));
+ const orig={...payload,sha256OfPayload};const bytes=textEncoder.encode(JSON.stringify(orig));
+ must(bytes.length>CHUNK_SIZE&&bytes.length<2*CHUNK_SIZE,'預設假封包大小異常');
+ const chunks=[];for(let i=0,pos=0;pos<bytes.length;i++,pos+=CHUNK_SIZE){const slice=bytes.slice(pos,pos+CHUNK_SIZE);chunks.push({index:i,sha256:await sha(slice),byteLength:slice.length,base64:b64(slice)})}
+ return {format:FMT,originalFormat:INNER,origin:'isolated-local-export-only',bytes:bytes.length,sha256:await sha(bytes),chunkSize:CHUNK_SIZE,chunkCount:chunks.length,projectCount:1,recordCount:2,chunks};
+}
+function metaRef(){must(user,'尚未登入');return doc(fire,BASE,user.uid,'packets',FAKE_ID)}
+function chunkRef(i){must(user,'尚未登入');return doc(fire,BASE,user.uid,'packets',FAKE_ID,'chunks',String(i).padStart(4,'0'))}
+async function checkRemoteOtherAccount(){try{await getDocFromServer(doc(fire,BASE,'test_other_user_123','packets',FAKE_ID));throw Error('其他帳號路徑可讀，安全中止')}catch(e){if(e.code==='permission-denied')return;throw e}}
+async function verifyAndReassemble(pack){
+ must(pack.format===FMT&&pack.originalFormat===INNER&&pack.origin==='isolated-local-export-only','外層格式不正確');
+ must(pack.chunkSize===CHUNK_SIZE&&pack.chunkCount===2&&pack.chunks.length===2,'分段數或尺寸不符');
+ must(pack.bytes>CHUNK_SIZE&&pack.bytes<2*CHUNK_SIZE&&pack.projectCount===1&&pack.recordCount===2,'封包內容數量不符');
+ const out=new Uint8Array(pack.bytes);let offset=0;
+ for(let i=0;i<pack.chunks.length;i++){const c=pack.chunks[i];must(c.index===i,'片段順序異常');const b=from64(c.base64);must(b.length===c.byteLength&&await sha(b)===c.sha256,'第 '+(i+1)+' 段不完整');must(offset+b.length<=out.length,'片段長度超限');out.set(b,offset);offset+=b.length}
+ must(offset===pack.bytes&&await sha(out)===pack.sha256,'整份 SHA-256 不符合');
+ const orig=JSON.parse(textDecoder.decode(out));const {sha256OfPayload,...payload}=orig;
+ must(orig.format===INNER&&orig.restoreSupported===false&&orig.remoteSynced===false,'內層備份格式不符');
+ must(await sha(textEncoder.encode(JSON.stringify(payload)))===sha256OfPayload,'內層 SHA-256 不符合');
+ must(orig.data.main.projects.entries.length===1&&orig.data.main.work.entries.length===1&&orig.data.main.fonts.entries.length===0&&orig.data.main.accents.entries.length===0&&orig.data.phrase.phrases.entries.length===0,'測試資料結構不符合');
+ must(orig.data.main.projects.entries[0].value.description.startsWith('SW3E6C_TEST_ONLY_')&&orig.data.main.projects.entries[0].value.description.endsWith('｜END_SW3E6C'),'內容不是固定測試資料');
+ const expected=await fixture();must(expected.sha256===pack.sha256&&expected.bytes===pack.bytes,'非固定虛構封包，停止');
+ return {sha256OfPayload,projectCount:1,recordCount:2,bytes:pack.bytes};
+}
+function openInbox(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'sha256'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function req(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function receipt(meta){const db=await openInbox();try{let old=await req(db.transaction(STORE,'readonly').objectStore(STORE).get(meta.sha256));if(old)return '已存在';await new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).add({...meta,receivedAt:new Date().toISOString(),source:'SW3E6C-FIXTURE-ONLY'});tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)});return '已存入'}finally{db.close()}}
+async function run(fn){if(busy||!user)return;busy=true;controls();try{await fn()}catch(e){show('⚠ 已安全停止：'+(e.code||e.message||String(e))+'\n未修改任何正式或隔離作品。')}finally{busy=false;controls()}}
+$('send').onclick=()=>run(async()=>{
+ show('正在組成兩片真正 SW3E6A 格式的假封包…');const p=await fixture();await verifyAndReassemble(p);
+ const meta={format:'SW3E6B_CLOUD_PACKET_V1',ownerUid:user.uid,packetId:FAKE_ID,sha256:p.sha256,bytes:p.bytes,chunkCount:p.chunkCount,chunkSize:p.chunkSize,projectCount:p.projectCount,recordCount:p.recordCount,originalFormat:p.originalFormat,createdAt:'2026-12-08T00:00:00.000Z'};
+ const oldMeta=await getDocFromServer(metaRef());must(!oldMeta.exists()||eq(oldMeta.data(),meta),'雲端同名索引內容不同，禁止覆蓋');
+ for(let i=0;i<p.chunks.length;i++){const c=p.chunks[i];const old=await getDocFromServer(chunkRef(i));must(!old.exists()||eq(old.data(),c),'既有片段不同，禁止覆蓋');if(!old.exists())await setDoc(chunkRef(i),c)}
+ if(!oldMeta.exists())await setDoc(metaRef(),meta);
+ const check=await getDocFromServer(metaRef());must(check.exists()&&eq(check.data(),meta),'索引回讀失敗');await checkRemoteOtherAccount();
+ show('✅ 筆電送出成功：SW3E6A 真正分段格式的固定假作品。\n✅ 已建立 '+p.chunkCount+' 段（每段最多 192 KiB）。\n✅ 雲端索引回讀成功，其他帳號路徑拒絕。\n✅ 原始大小 '+p.bytes+' bytes，SHA-256：'+p.sha256.slice(0,16)+'…\n下一步：iPad 開啟同一頁按「② 接收」。');
+});
+$('receive').onclick=()=>run(async()=>{
+ show('從 Firebase 逐段下載，進行雙層完整性檢查…');const m=await getDocFromServer(metaRef());must(m.exists(),'沒有雲端封包，請先在筆電送出');const meta=m.data();must(meta.ownerUid===user.uid&&meta.packetId===FAKE_ID&&meta.format==='SW3E6B_CLOUD_PACKET_V1','雲端索引異常');
+ must(meta.chunkCount===2&&meta.chunkSize===CHUNK_SIZE,'段數或大小錯誤');let chunks=[];
+ for(let i=0;i<2;i++){const s=await getDocFromServer(chunkRef(i));must(s.exists(),'缺少第 '+(i+1)+' 段');chunks.push(s.data())}
+ const p={format:FMT,originalFormat:meta.originalFormat,origin:'isolated-local-export-only',bytes:meta.bytes,sha256:meta.sha256,chunkSize:meta.chunkSize,chunkCount:meta.chunkCount,projectCount:meta.projectCount,recordCount:meta.recordCount,chunks};
+ const out=await verifyAndReassemble(p);await checkRemoteOtherAccount();const saved=await receipt({sha256:p.sha256,innerSHA:out.sha256OfPayload,bytes:out.bytes,projectCount:out.projectCount,recordCount:out.recordCount});
+ show('✅ iPad 接收成功：'+p.chunkCount+' 段完整重組。\n✅ 各片段、完整原始資料、內層備份三層 SHA-256 全部吻合。\n✅ 固定虛構作品內容驗證通過。\n✅ 已'+saved+'獨立測試收件區。\n✅ 其他帳號路徑遭拒。\n✅ 完全沒有寫入正式或隔離作品庫。');
+});
+onAuthStateChanged(auth,u=>{user=u;$('identity').textContent=u?'✅ 已登入 Firebase：'+(u.email||'Google 帳號'):'⚠ 尚未登入；請先在 SW3E6B-R1 登入';controls()},e=>{user=null;show('登入異常：'+(e.code||e.message||e));controls()});
+</script></body></html>
