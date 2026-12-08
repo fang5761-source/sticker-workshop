@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3E.5K｜單張增量交易封包與回滾安全模擬</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#294534;background:#f4f7f3}*{box-sizing:border-box}
+body{margin:0}main{max-width:850px;margin:22px auto;padding:0 14px 38px}h1{font-size:24px}section{background:white;border:1px solid #d5e4d7;border-radius:17px;padding:22px}
+p{line-height:1.75}button{font:inherit;padding:12px 16px;border:1px solid #83ae94;border-radius:11px;background:#26734e;color:white;cursor:pointer;margin:6px 7px 6px 0}
+button.alt{background:#eef5f0;color:#24553a}button:disabled{opacity:.46;cursor:not-allowed}
+#status{border-radius:10px;background:#fff1d8;padding:13px;line-height:1.6}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef5f0;padding:14px;border-radius:10px;font:13px/1.72 ui-monospace,monospace;max-height:50vh;overflow:auto}
+small,.note{font-size:14px;color:#617567}strong{color:#236b47}@media(max-width:540px){section{padding:15px}h1{font-size:21px}}
+</style></head><body><main><h1>🔐 3E.5K｜單張增量交易封包與回滾安全模擬</h1><section>
+<p>從 <strong>3E.4Q 已驗收隔離資料庫</strong>唯讀讀取作品，在記憶體建立 109 片段候選、單張編輯變更，以及成品 PNG＋簽章配對交易。模擬版本相符提交、舊版拒絕、缺件拒絕及注入失敗回滾。</p>
+<div id="status" role="status">尚未執行。</div>
+<button id="run">▶ 一鍵驗證增量封包、版本衝突與回滾</button>
+<button id="download" class="alt" disabled>⬇ 下載不含作品內容的 JSON 報告</button>
+<pre id="log">尚未開始。</pre>
+<p class="note">本關<strong>完全不連線</strong>，也不會寫入 IndexedDB 或瀏覽器本機儲存。封包只存在記憶體；下載的是結果摘要，不含原照片、PNG、台詞、素材 ID、貼圖索引、來源主鍵或其 SHA-256。用於配對測試的 PNG 是內建測試像素，<strong>不是實際貼圖重繪結果</strong>。本關通過不等於 Firebase 原子交易或正式雲端同步通過。</p>
+</section></main>
+<script>
+(()=>{'use strict';
+const DB='SW_3E4Q_IPAD_ISOLATED_V1',E=new TextEncoder(),D=new TextDecoder(),$=id=>document.getElementById(id);
+const BASE=['scripts','stickerEdits','photoAssignments','blankStickerSlots','photos'];
+const TEST_PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==';
+let report=null;
+function say(s){$('log').textContent+='\n'+s}function fail(s){throw Error(s)}function has(o,k){return !!o&&Object.hasOwn(o,k)}
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||Error('隔離庫讀取失敗'))});
+function existing(){return new Promise((ok,no)=>{let absent=false;const r=indexedDB.open(DB);r.onupgradeneeded=()=>{absent=true;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(Error(absent?'找不到 3E.4Q 隔離庫，請使用相同的 GitHub Pages 網域與筆電 Chrome':'隔離庫開啟失敗'))})}
+async function hash(v){const b=await crypto.subtle.digest('SHA-256',typeof v==='string'?E.encode(v):v);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function bytes(v){return E.encode(JSON.stringify(v)).length}
+function container(v){return !!v&&typeof v==='object'&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype)}
+function cat(k){k=String(k).toLowerCase();if(/cutout|rembg|remove.?bg|background.?remov|mask/.test(k))return'cutout';if(/layer|sticker|edit|draw|canvas/.test(k))return'edit';if(/undo|history|backup|snapshot/.test(k))return'history';return'other'}
+function imageCount(v){const st=[v];let n=0,count=0;while(st.length){const x=st.pop();if(++n>120000)fail('圖片掃描達到安全上限');if(typeof x==='string'){if(/^data:image\/(?:png|jpeg|webp|gif)(?=;|,)/i.test(x))count++}else if(x&&typeof x==='object')for(const k of Object.keys(x))st.push(x[k])}return count}
+function split(w,selected){const core={},meta={},fragments=[],order=Object.keys(w);for(const [field,value] of Object.entries(w)){if(!selected.has(field)){core[field]=value;continue}if(!container(value))fail('預計拆分欄位型態不符');const keys=Object.keys(value);meta[field]={array:Array.isArray(value),length:Array.isArray(value)?value.length:null,keys};for(const key of keys)fragments.push({field,key,value:value[key]})}return{core,meta,fragments,order}}
+function rebuild(p,fragments=p.fragments){const map=new Map(Object.keys(p.meta).map(k=>[k,new Map()]));for(const frag of fragments){const group=map.get(frag.field);if(!group||group.has(frag.key))fail('片段不合法或重複');group.set(frag.key,frag.value)}const w={};for(const k of p.order){if(!has(p.meta,k)){if(!has(p.core,k))fail('共用核心缺失');w[k]=p.core[k];continue}const meta=p.meta[k],group=map.get(k);if(group.size!==meta.keys.length)fail('片段數量不符');const v=meta.array?new Array(meta.length):{};for(const key of meta.keys){if(!group.has(key))fail('片段缺失');v[key]=group.get(key)}w[k]=v}return w}
+function refs(edit){const png=new Set(),font=new Set(),missing={n:0};function addFont(v){if(typeof v==='string'&&v.startsWith('custom_'))font.add(v)}addFont(edit.testFontFamily);for(const l of edit.extraLayers||[]){if(!l)continue;addFont(l.fontFamily);if(l.kind==='accent'&&l.accentType==='custom'){if(typeof l.accentVariant==='string'&&l.accentVariant)png.add(l.accentVariant);else missing.n++}}return{png,font,invalid:missing.n}}
+function photoIndex(w,slot){const x=w.photoAssignments?.[slot];if(Number.isInteger(x)&&x>=0&&x<w.photos.length)return x;if(w.blankStickerSlots?.[slot])return-1;return w.scripts?.length?0:Number(slot)%w.photos.length}
+function matches(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i])}
+async function run(){report=null;$('run').disabled=true;$('download').disabled=true;$('log').textContent='開始唯讀核對…';let db;try{
+if(!isSecureContext||!crypto?.subtle)fail('請使用 GitHub Pages HTTPS 網址');
+db=await existing();if(!db.objectStoreNames.contains('records'))fail('找不到 records 表');
+const keys=await req(db.transaction('records','readonly').objectStore('records').getAllKeys());if(keys.length!==55)fail('隔離資料筆數與前次 55 筆不符；停止');
+const types={project:0,font:0,png:0};let project=null;const fonts=new Set(),pngs=new Set();
+for(let i=0;i<keys.length;i++){const row=await req(db.transaction('records','readonly').objectStore('records').get(keys[i]));if(!row||!has(types,row.kind)||typeof row.sourceKey!=='string'||row.key!==row.kind+'\0'+row.sourceKey||!(row.data instanceof ArrayBuffer)||row.bytes!==row.data.byteLength||await hash(row.data)!==row.sha256)fail('紀錄完整性驗證失敗');types[row.kind]++;if(row.kind==='project'){if(project)fail('資料中有多份作品');project=row}else if(row.kind==='font')fonts.add(row.sourceKey);else pngs.add(row.sourceKey);if(i%12===0){say('來源核對 '+(i+1)+' / '+keys.length);await new Promise(resolve=>setTimeout(resolve,0))}}
+if(types.project!==1||!project)fail('作品紀錄不符合前次條件');
+const wrapper=JSON.parse(D.decode(project.data)),w=wrapper?.work;if(!w||typeof w!=='object'||Array.isArray(w))fail('作品格式不符');
+for(const f of BASE)if(!has(w,f)||!container(w[f]))fail('必要欄位缺失：'+f);
+if(!Array.isArray(w.photos)||!Array.isArray(w.scripts))fail('照片／台詞格式不符');
+const ranked=Object.entries(w).filter(([k])=>!new Set([...BASE,'cutoutImages']).has(k)).map(([key,value])=>({key,value,category:cat(key),size:bytes(value)})).sort((a,b)=>b.size-a.size);
+if(ranked.length<4||ranked[0].category!=='cutout'||ranked[1].category!=='edit'||ranked[2].category!=='history'||imageCount(ranked[0].value)!==16||imageCount(ranked[1].value)!==16||!container(ranked[3].value))fail('大型欄位和 3E.5G/J 的已知結構不一致，停止');
+if(ranked[0].key!=='cutouts'||ranked[1].key!=='stickerShots')fail('去背／成品欄位和原版引擎不一致');
+const selected=new Set([...BASE,ranked[0].key,ranked[1].key,ranked[3].key]);const parts=split(w,selected);
+const originalJson=JSON.stringify(w),baseRebuild=rebuild(parts);
+if(originalJson!==JSON.stringify(baseRebuild)||JSON.stringify(wrapper)!==JSON.stringify({...wrapper,work:baseRebuild})||await hash(originalJson)!==await hash(JSON.stringify(baseRebuild)))fail('原始作品無損重組不成功');
+if(!has(parts.core,ranked[2].key)||parts.core[ranked[2].key]!==ranked[2].value)fail('歷史備份核心未保留');
+say('✓ 109 片段重組與來源完全相同');if(parts.fragments.length!==109)fail('片段數量不符合前次 109，停止');
+const slots=Number.isSafeInteger(w.stickerCount)&&w.stickerCount>0?w.stickerCount:Math.max(40,w.scripts.length);
+const candidates=Object.keys(w.stickerEdits).filter(k=>/^(0|[1-9]\d*)$/.test(k)&&Number(k)<slots&&has(w.stickerShots,k)&&has(w.stickerSignatures,k)&&photoIndex(w,k)>=0);
+const slot=candidates.find(k=>{const a=refs(w.stickerEdits[k]);return has(w.cutouts,String(photoIndex(w,k)))&&!a.invalid&&[...a.png].every(x=>pngs.has(x))&&[...a.font].every(x=>fonts.has(x))});
+if(slot===undefined)fail('找不到成品／簽章齊全且素材完整的編輯貼圖');
+const current=refs(w.stickerEdits[slot]);const photo=photoIndex(w,slot);
+const required={sourcePhoto:has(w.photos,String(photo)),cutout:has(w.cutouts,String(photo)),pngAssets:[...current.png].every(x=>pngs.has(x)),fontAssets:[...current.font].every(x=>fonts.has(x)),historyPreserved:has(parts.core,ranked[2].key)};
+if(Object.values(required).some(x=>!x))fail('此貼圖有必要引用缺失，安全停止');
+const editPart=parts.fragments.find(p=>p.field==='stickerEdits'&&p.key===slot),shotPart=parts.fragments.find(p=>p.field==='stickerShots'&&p.key===slot);
+if(!editPart||!shotPart||!has(w.stickerSignatures,slot))fail('缺少交易所需的單張編輯、成品或簽章');
+const initialSig=String(w.stickerSignatures[slot]);const newSig='SW_3E5K_SYNTHETIC_SIGNATURE_TEST_ONLY';
+if(initialSig===newSig||shotPart.value===TEST_PNG)fail('測試值碰巧與來源相同，停止');
+const newEdit={...editPart,value:{...editPart.value,__SW3E5K_SIMULATED_CHANGE_ONLY__:true}};
+const newShot={...shotPart,value:TEST_PNG};
+const patches=[newEdit,newShot,{field:'stickerSignatures',key:slot,value:newSig}];
+// stickerSignatures is in immutable core in previous 109-fragment split. Explicitly treat it
+// as a newly split, first-class CAS field so the three updates can be one atomic transaction.
+const extended=split(w,new Set([...selected,'stickerSignatures']));
+const editIdx=extended.fragments.findIndex(x=>x.field==='stickerEdits'&&x.key===slot),shotIdx=extended.fragments.findIndex(x=>x.field==='stickerShots'&&x.key===slot),sigIdx=extended.fragments.findIndex(x=>x.field==='stickerSignatures'&&x.key===slot);
+if(editIdx<0||shotIdx<0||sigIdx<0)fail('延伸簽章片段後找不到完整配對');
+const before=extended.fragments;const after=before.slice();after[editIdx]=newEdit;after[shotIdx]=newShot;after[sigIdx]={...before[sigIdx],value:newSig};
+const changed=after.filter((x,i)=>JSON.stringify(x)!==JSON.stringify(before[i]));
+if(changed.length!==3||changed.some(x=>!['stickerEdits','stickerShots','stickerSignatures'].includes(x.field)))fail('更新片段非預期的三筆');
+const afterWork=rebuild(extended,after),beforeWork=rebuild(extended);
+if(beforeWork.stickerShots[slot]===afterWork.stickerShots[slot]||beforeWork.stickerSignatures[slot]===afterWork.stickerSignatures[slot])fail('成品／簽章未一起變更');
+if(!afterWork.stickerShots[slot].startsWith('data:image/png;base64,')||afterWork.stickerSignatures[slot]!==newSig)fail('模擬成品格式或簽章不符');
+if(JSON.stringify(beforeWork)!==originalJson||afterWork.stickerEdits[slot].__SW3E5K_SIMULATED_CHANGE_ONLY__!==true)fail('模擬修改影響原稿');
+const changedFields=changed.map(x=>x.field).sort(),actualExpected=['stickerEdits','stickerShots','stickerSignatures'].sort();
+if(!matches(changedFields,actualExpected))fail('變更種類不符合要求');
+const dependencyRefs={png:current.png.size,font:current.font.size,photo:1,cutout:1};
+const payload={baseRevision:10,changes:changed,dependencyRefs,requiredPair:['stickerShots','stickerSignatures']};
+// Transaction verifies all dependencies and complete pair before doing any mutation.
+function commit(dbState,pkg,opt={}){
+ if(dbState.revision!==pkg.baseRevision)return{ok:false,reason:'STALE_REVISION',state:dbState};
+ const kinds=new Set(pkg.changes.map(x=>x.field));if(kinds.has('stickerShots')!==kinds.has('stickerSignatures'))return{ok:false,reason:'INCOMPLETE_PNG_SIGNATURE_PAIR',state:dbState};
+ if(!kinds.has('stickerEdits')||!kinds.has('stickerShots')||!kinds.has('stickerSignatures'))return{ok:false,reason:'INCOMPLETE_EDIT_TRANSACTION',state:dbState};
+ if(!Object.values(required).every(Boolean))return{ok:false,reason:'MISSING_DEPENDENCY',state:dbState};
+ const allowed=new Set(['stickerEdits','stickerShots','stickerSignatures']);
+ if(pkg.changes.length!==3||pkg.changes.some(x=>!allowed.has(x.field)||x.key!==slot))return{ok:false,reason:'UNEXPECTED_CHANGE',state:dbState};
+ // No intermediate state becomes visible: prepare fully, then publish one new object.
+ const next= dbState.fragments.slice();
+ for(const x of pkg.changes){const at=next.findIndex(y=>y.field===x.field&&y.key===x.key);if(at<0)return{ok:false,reason:'MISSING_TARGET',state:dbState};next[at]=x;}
+ if(opt.injectFailure)return{ok:false,reason:'INJECTED_BEFORE_PUBLISH_FAILURE',state:dbState};
+ const reconstructed=rebuild(extended,next);
+ if(!reconstructed.stickerShots?.[slot]||!reconstructed.stickerSignatures?.[slot])return{ok:false,reason:'INVALID_PAIR',state:dbState};
+ return{ok:true,reason:'COMMITTED',state:{revision:dbState.revision+1,fragments:next}};
+}
+const cloud={revision:10,fragments:before};
+const originalCloudJSON=JSON.stringify(cloud);
+const localDraft={revision:10,fragments:after};
+const draftIdentity=JSON.stringify(localDraft);
+const good=commit(cloud,payload);
+if(!good.ok||good.state.revision!==11||good.state.fragments.filter((x,i)=>JSON.stringify(x)!==JSON.stringify(cloud.fragments[i])).length!==3)fail('原子提交的記憶體模擬未通過');
+const stale=commit(good.state,payload);
+if(stale.ok||stale.reason!=='STALE_REVISION'||stale.state!==good.state)fail('過期版本沒有被正確拒絕');
+const broken=commit(cloud,{...payload,changes:payload.changes.filter(x=>x.field!=='stickerSignatures')});
+if(broken.ok||broken.reason!=='INCOMPLETE_PNG_SIGNATURE_PAIR'||broken.state!==cloud)fail('缺少簽章的封包未被拒絕');
+const injected=commit(cloud,payload,{injectFailure:true});
+if(injected.ok||injected.reason!=='INJECTED_BEFORE_PUBLISH_FAILURE'||injected.state!==cloud)fail('提交失敗沒有完整保留原狀');
+if(JSON.stringify(cloud)!==originalCloudJSON||JSON.stringify(localDraft)!==draftIdentity||JSON.stringify(rebuild(parts))!==originalJson)fail('原稿、草稿或 109 片段基準被修改');
+const changedBytes=changed.reduce((n,x)=>n+bytes(x),0);
+const extraMeta=before.length-parts.fragments.length;
+report={stage:'3E.5K',status:'PASS_MEMORY_ONLY_INCREMENTAL_TRANSACTION_PREFLIGHT',source:'3E.4Q-isolated-indexeddb-readonly',sourceRecordCount:keys.length,sourceTypes:types,sourceRecordsSha256Verified:true,originalFragmentCount:parts.fragments.length,extendedFragmentCount:extended.fragments.length,newSignatureFragmentCount:extraMeta,originalJsonRoundtripEqual:true,originalShaRoundtripEqual:true,historyKeptAtomic:true,selectedStickerConditions:{hasSourcePhoto:required.sourcePhoto,hasCutout:required.cutout,hasPngAndSignature:true,customPngDependenciesPresent:required.pngAssets,customFontDependenciesPresent:required.fontAssets,customPngDependencyCount:dependencyRefs.png,customFontDependencyCount:dependencyRefs.font},transaction:{baseRevision:10,committedRevision:good.state.revision,changedFragmentCount:changed.length,unchangedFragmentCount:before.length-changed.length,changedFieldKinds:['edit','renderedPng','renderedSignature'],estimatedInMemoryChangedJsonBytes:changedBytes,dependencyAssetRetransmittedCount:0,usesSyntheticTestPng:true,usesSyntheticTestSignature:true,pngAndSignatureCommittedTogether:true},negativeTests:{staleRevisionRejected:stale.reason==='STALE_REVISION',missingSignatureRejected:broken.reason==='INCOMPLETE_PNG_SIGNATURE_PAIR',injectedFailurePreservedOriginal:injected.state===cloud,localDraftPreserved:JSON.stringify(localDraft)===draftIdentity,original109FragmentsPreserved:JSON.stringify(rebuild(parts))===originalJson},officialDatabaseRead:false,officialDatabaseModified:false,isolatedDatabaseModified:false,privateMaterialUploaded:false,remoteWritten:false,realStickerRerenderTested:false,realCloudCasTested:false,serverSideSecurityRulesTested:false,actualIncrementalNetworkTransferTested:false,fullAssetReferenceGraphVerified:false,deleteSafetyReady:false,limits:['提交、版本衝突與回滾僅在記憶體進行，並非 Firebase 交易','為測試原子配對新增 stickerSignatures 的逐張片段；先前 109 片段數會相應增加','PNG 使用內建 1×1 測試像素，不是重新繪製的正式貼圖','僅以已知自訂素材引用做完整性檢查；不實際上傳素材，也不驗證所有動態依賴','估計封包大小為記憶體 JSON 片段序列化長度，不含網路協定、儲存索引或上傳成本','沒有讀寫正式作品，沒有上傳私人素材，報告不包含原始作品內容或任何來源主鍵']};
+$('download').disabled=false;$('status').textContent='✅ 記憶體增量封包、成品配對、過期拒絕與回滾預檢通過';$('status').style.background='#e6f4e9';
+say('✓ 已驗證來源 55 筆紀錄及原作品無損重組');say('✓ 擴充簽章片段；模擬只更新編輯、測試 PNG、簽章共 3 筆');say('✓ 成功提交一次；過期版本、缺少簽章、注入失敗皆安全拒絕');say('✓ 原稿與本機草稿保持不變；未連線雲端');
+say('請下載不含作品內容的 JSON 報告。');
+}catch(e){$('status').textContent='❌ 測試未通過，已安全停止';$('status').style.background='#ffe5e5';say('原因：'+(e?.message||e))}finally{db?.close();$('run').disabled=false}}
+$('run').onclick=run;$('download').onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='SW_3E5K_不含作品內容的增量交易預檢報告.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)};
+})();
+</script></body></html>
