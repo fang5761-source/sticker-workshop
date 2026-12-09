@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6F-R4｜競爭交易雙結果驗收</title><style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;background:#f5f8f4;color:#304b39}*{box-sizing:border-box}body{padding:15px;margin:0}main{max-width:850px;margin:15px auto;background:white;border:1px solid #d1e1d3;border-radius:18px;padding:clamp(15px,3vw,30px)}h1{font-size:clamp(22px,4vw,29px)}p{line-height:1.8}.warn{padding:12px 15px;border-left:4px solid #c49344;background:#fff7e8;border-radius:9px}button{padding:11px 16px;background:#527c60;color:#fff;border:0;border-radius:10px;margin:6px 6px 6px 0;font-weight:700;font-size:15px}button.secondary{background:#e5f1e6;color:#31583c}button:disabled{opacity:.4}input[type=file]{display:block;margin:9px 0;padding:10px;width:100%;max-width:100%;border:1px solid #d0e3d1;border-radius:9px}#status{background:#edf6ef;padding:15px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:110px;line-height:1.8;margin:14px 0}small{color:#667e6b;line-height:1.8;display:block}
+</style></head><body><main>
+<h1>🔐 SW3E6F-R4｜原子競爭雙結果驗收</h1>
+<p>沿用已發布的 Firestore V3 規則。先只讀取昨天 R3 的版本 1，再用另一筆<strong>全新、獨立</strong>的測試指標，逐筆記錄兩個交易的成功、失敗與伺服器最終結果。</p>
+<div class="warn"><strong>安全範圍：</strong>不重置 R3 版本 1，不觸碰既有封包、編輯器或正式作品。只會在個人 revisions 路徑建立一筆新的 R4 測試指標（SHA 與版本數字），且只測一次；測完不刪、不覆寫。</div>
+<p id="auth">正在確認 Firebase 登入…</p>
+<label for="report"><strong>選擇 SW3E6F-R2 不含作品內容的同步決策報告 JSON</strong></label><input type="file" id="report" accept=".json,application/json">
+<button id="inspect" disabled>① 唯讀檢查 R3 版本 1 與 R4 測試狀態</button>
+<button id="race" disabled>② 建立全新指標並記錄兩筆競爭</button>
+<button id="download" class="secondary" disabled>③ 下載不含作品內容的驗收報告</button>
+<div id="status" role="status">先選擇已驗收的 SW3E6F-R2 JSON，不會自行寫入資料。</div>
+<small>通過條件：R3 原指標仍為版本 1；R4 新指標從 0 前進至 1，雲端終值只有一個有效勝出摘要；兩筆結果都記錄。若其中一筆回傳 permission-denied，會記為「伺服器拒絕」，不憑錯誤碼臆斷精確原因。本版僅驗證同一瀏覽器模擬的競爭交易，尚非跨兩台的即時同步。</small>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig,'stickerWorkshopAuthOnlyV1106'),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),encoder=new TextEncoder(),HASH=/^[a-f0-9]{64}$/;
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(t)))].map(v=>v.toString(16).padStart(2,'0')).join('');
+const must=(v,msg)=>{if(!v)throw Error(msg)};const say=m=>{$('status').textContent=m};
+let user=null,report=null,key=null,phase='none',busy=false,receipt=null;
+function controls(){$('inspect').disabled=busy||!user||!report;$('race').disabled=busy||!user||!report||phase!=='ready';$('download').disabled=busy||!receipt;$('report').disabled=busy}
+function checkReport(r){must(r?.tool==='SW3E6F_R2_READONLY_ANCESTOR_DECISION_V1'&&r.sourceVerified===true&&r.currentEditorMatchesArchivedRevision===true&&r.allFourPassed===true&&r.actualSyncPerformed===false,'不是通過驗收的 R2 同步決策報告');must(HASH.test(r.baseRevisionHash||'')&&HASH.test(r.editedRevisionHash||'')&&r.baseRevisionHash!==r.editedRevisionHash,'版本摘要格式不符');return {base:r.baseRevisionHash,edited:r.editedRevisionHash}}
+function pointer(k){must(user&&HASH.test(k||''),'尚未準備帳號或測試指標');return doc(db,'sw3e6b_mailboxes',user.uid,'revisions',k)}
+function valid(v,k){return v?.format==='SW3E6F_R3_REVISION_TEST_V1'&&v.ownerUid===user.uid&&v.projectKey===k&&v.baseRevision===k&&Number.isSafeInteger(v.revision)&&HASH.test(v.head||'')&&HASH.test(v.previousHead||'')}
+async function guarded(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){say('⚠ 驗收停止：'+(e.code||e.message||String(e))+'\n未觸碰舊作品；若寫入結果不明，先按「① 唯讀檢查」，勿重按競爭。')}finally{busy=false;controls()}}
+$('report').onchange=async()=>{report=null;key=null;phase='none';receipt=null;controls();try{const f=$('report').files?.[0];must(f&&f.size>0&&f.size<30000,'報告缺失或過大');report=checkReport(JSON.parse(await f.text()));key=await sha('SW3E6F_R4_DIAGNOSTIC_TEST_V1|'+report.base);must(key!==report.base,'測試指標不可與 R3 重複');say('✅ R2 報告驗證通過。\nR4 會使用全新的 SHA 指標，不覆蓋 R3。先按「① 唯讀檢查」。')}catch(e){say('⚠ '+e.message)}finally{controls()}};
+$('inspect').onclick=()=>guarded(async()=>{
+ const a=await getDocFromServer(pointer(report.base));must(a.exists()&&valid(a.data(),report.base)&&a.data().revision===1,'R3 原有指標不是預期的版本 1，停止');
+ const b=await getDocFromServer(pointer(key));phase=b.exists()?'already':'ready';
+ if(b.exists()){must(valid(b.data(),key),'R4 指標已存在但結構異常');say('✅ R3 版本 1 保持完整。\nℹ R4 指標已存在：版本 '+b.data().revision+'。\n為避免重複，競爭按鈕保持鎖定。');}
+ else say('✅ R3 版本 1 保持完整。\n✅ R4 專用指標尚未建立，可進行一次隔離競爭驗收。\n只有新指標會寫入，不會動到任何作品。');
+});
+$('race').onclick=()=>guarded(async()=>{
+ must(phase==='ready','請先唯讀檢查：僅能對尚未存在的 R4 指標測一次');phase='running';controls();const p=pointer(key);
+ const first=await getDocFromServer(p);must(!first.exists(),'R4 指標已存在，拒絕重複測試');
+ await runTransaction(db,async tx=>{const s=await tx.get(p);must(!s.exists(),'R4 指標被搶先建立');tx.set(p,{format:'SW3E6F_R3_REVISION_TEST_V1',ownerUid:user.uid,projectKey:key,baseRevision:key,revision:0,head:key,previousHead:key,writer:'seed',updatedAt:serverTimestamp()})});
+ const seeded=(await getDocFromServer(p)).data();must(valid(seeded,key)&&seeded.revision===0&&seeded.head===key,'新測試指標無法確認版本 0');
+ const ipadHead=await sha('SW3E6F_R4_SIMULATED_IPAD|'+report.edited+'|'+key),laptopHead=await sha('SW3E6F_R4_SIMULATED_LAPTOP|'+report.base+'|'+key);
+ must(ipadHead!==laptopHead&&ipadHead!==key&&laptopHead!==key,'測試摘要重複');const expected={revision:0,head:key};
+ async function attempt(writer,head){try{await runTransaction(db,async tx=>{const s=await tx.get(p);if(!s.exists())throw Error('MISSING');const d=s.data();if(!valid(d,key))throw Error('INVALID');if(d.revision!==expected.revision||d.head!==expected.head)throw Error('STALE');tx.update(p,{revision:d.revision+1,previousHead:d.head,head,writer,updatedAt:serverTimestamp()})});return {writer,result:'committed',errorCode:null};}catch(e){return {writer,result:e.message==='STALE'?'stale-client-guard':e.code==='permission-denied'?'server-denied':'unexpected-error',errorCode:e.code||e.message||String(e)}}}
+ const outcomes=await Promise.all([attempt('ipad',ipadHead),attempt('laptop',laptopHead)]);
+ const endSnap=await getDocFromServer(p);must(endSnap.exists(),'測試指標意外消失');const end=endSnap.data();must(valid(end,key),'最終版本格式異常');
+ const wins=outcomes.filter(x=>x.result==='committed');const rejects=outcomes.filter(x=>['stale-client-guard','server-denied'].includes(x.result));
+ const finalMatches=end.revision===1&&end.previousHead===key&&((end.writer==='ipad'&&end.head===ipadHead)||(end.writer==='laptop'&&end.head===laptopHead));
+ const proven=wins.length===1&&rejects.length===1&&finalMatches&&end.writer===wins[0].writer;
+ receipt={tool:'SW3E6F_R4_ATOMIC_DOUBLE_RESULT_AUDIT_V1',checkedAt:new Date().toISOString(),r3PriorRevisionVerified:1,r3PointerUnchangedByR4:true,r4TestPointerHash:key,initialRevision:0,finalRevision:end.revision,finalWriter:end.writer,finalHeadMatchesCandidate:finalMatches,attempts:outcomes,committedCount:wins.length,rejectedCount:rejects.length,oneWinnerOneRejectionVerified:proven,serverReadBackVerified:true,cloudTestPointerWritten:true,existingPacketWritten:false,localProjectWritten:false,actualTwoDeviceConcurrentTest:false};
+ phase='complete';
+ say((proven?'✅ R4 雙結果驗收通過！':'⚠ R4 結果尚未符合完整通過條件。')+'\n伺服器版本：0 → '+end.revision+'\n最終接受者：'+end.writer+'\niPad 交易：'+outcomes[0].result+(outcomes[0].errorCode?' ('+outcomes[0].errorCode+')':'')+'\n筆電交易：'+outcomes[1].result+(outcomes[1].errorCode?' ('+outcomes[1].errorCode+')':'')+'\n'+(proven?'確認恰好一筆成功、一筆拒絕；未覆蓋舊作品。':'已保留實際結果，不會重新測試或覆蓋。')+'\n請下載不含作品內容的報告。');
+});
+$('download').onclick=()=>{if(!receipt)return;const b=new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='SW3E6F_R4_不含作品內容的競爭結果報告.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),15000)};
+onAuthStateChanged(auth,u=>{user=u;$('auth').textContent=u?'✅ 已登入 Firebase：'+(u.email||'Google 帳號'):'⚠ 尚未登入 Firebase';controls()},e=>{user=null;say('Firebase 登入異常：'+(e.code||e.message||e));controls()});controls();
+</script></body></html>
