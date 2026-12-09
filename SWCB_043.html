@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWCB 043｜正式作品唯讀備份前健檢</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}body{margin:0;background:#f7f5f0;color:#252c29;line-height:1.65}.wrap{max-width:720px;margin:32px auto;padding:0 18px 40px}header{background:#fff;border:1px solid #e7e4db;border-radius:20px;padding:26px;box-shadow:0 4px 20px #1d2d2210}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:20px 0 10px}.muted{color:#627069;font-size:14px}.note{background:#f0f5f0;border-left:4px solid #588772;padding:12px 15px;border-radius:6px;margin:16px 0}.warn{background:#fff5e4;border-left-color:#b97824}.btn{cursor:pointer;border:0;border-radius:10px;background:#3c6955;color:white;padding:13px 18px;font-weight:650;font-size:15px;margin-right:8px;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#e9edea;color:#294637}section{background:white;border:1px solid #e7e4db;border-radius:15px;padding:18px 22px;margin:14px 0}.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat div{background:#f5f7f5;border-radius:10px;padding:13px}.stat b{display:block;font-size:25px}.stat span{font-size:13px;color:#657169}.status{font-weight:700;word-wrap:break-word}pre{white-space:pre-wrap;word-break:break-word;max-height:310px;overflow:auto;background:#f4f6f4;border-radius:8px;padding:12px;font-size:12px}@media(max-width:480px){.stat{grid-template-columns:1fr 1fr}.wrap{margin:16px auto}header{padding:20px}}
+</style></head><body><main class="wrap"><header><div class="muted">CloudBridge 正式作品安全接軌｜V11.10.06 資料結構</div><h1>SWCB 043｜正式資料唯讀健檢</h1><p>只檢查這台筆電 Chrome 中的作品櫃、草稿、字型、PNG 裝飾及共用台詞是否存在、能否唯讀存取。</p>
+<div class="note">🔒 <b>不建立、不修改、不刪除任何資料庫紀錄。</b> 不連線 Firebase、不登入帳號、不上傳、也不把正式作品搬到測試區。</div>
+<div class="note warn"><b>重要：</b>這是「備份前健檢」，不是完整備份。檢查通過也不等於已取得可還原的完整備份。請保留先前的正式備份，暫時不要啟用正式作品雲端匯入。</div>
+<button class="btn" id="run">① 開始唯讀健檢</button><button class="btn secondary" id="download" disabled>② 下載 043 報告</button>
+<p id="status" class="status" aria-live="polite">尚未開始</p></header>
+<section><h2>資料盤點</h2><div class="stat"><div><b id="pCount">—</b><span>作品櫃</span></div><div><b id="wCount">—</b><span>工作資料紀錄</span></div><div><b id="fCount">—</b><span>自訂字型</span></div><div><b id="aCount">—</b><span>PNG 裝飾</span></div><div><b id="hCount">—</b><span>共用台詞</span></div><div><b id="draft">—</b><span>目前工作草稿</span></div></div></section>
+<section><h2>詳細結果</h2><pre id="result">按「開始唯讀健檢」後顯示。報告僅包含統計數量與檢查結果，不包含照片、台詞內容、作品名稱、素材或帳號資料。</pre></section>
+<p class="muted">使用方法：請在儲存真正作品的筆電 Chrome 上，直接雙擊這個 HTML。<b>不要上傳 GitHub Pages 執行 043。</b> 若網頁顯示找不到正式資料庫，請先停止並回報，不要按任何清除網站資料或重設儲存空間的選項。</p></main>
+<script>
+(()=>{'use strict';
+const $=x=>document.getElementById(x);let report=null;const DB1='StickerWorkshop_Projects_V113',DB2='StickerWorkshop_SharedMaterials_V1';
+function openExisting(name,expectedStores){return new Promise(async(resolve,reject)=>{
+ try{if(typeof indexedDB.databases!=='function')throw Error('這個瀏覽器不支援安全盤點資料庫清單');
+ const list=await indexedDB.databases();const info=list.find(x=>x.name===name);
+ if(!info)throw Error('未找到既有資料庫：'+name+'。已安全停止，未建立新資料庫。');
+ const req=indexedDB.open(name);let upgraded=false;
+ req.onupgradeneeded=()=>{upgraded=true;try{req.transaction.abort()}catch(_){};};
+ req.onblocked=()=>reject(Error('資料庫目前被其他分頁占用；請先關閉其他測試頁面。'));
+ req.onerror=()=>reject(Error(upgraded?'資料庫開啟需要升級；已停止，不進行升級':('開啟失敗：'+(req.error?.name||'unknown'))));
+ req.onsuccess=()=>{const db=req.result;try{for(const s of expectedStores){if(!db.objectStoreNames.contains(s))throw Error('資料庫缺少必要的 '+s+' 項目');}resolve({db,version:db.version});}catch(e){db.close();reject(e);}};
+ }catch(e){reject(e)}
+ });}
+function auditStore(db,store,checkDraft=false){return new Promise((resolve,reject)=>{try{const tx=db.transaction(store,'readonly');const obj=tx.objectStore(store);let count=null,hasCurrent=null;
+ const req=obj.count();req.onsuccess=()=>{count=req.result};req.onerror=()=>reject(Error('計數失敗：'+store));
+ if(checkDraft){const keyReq=obj.getKey('current');keyReq.onsuccess=()=>{hasCurrent=keyReq.result!==undefined};keyReq.onerror=()=>reject(Error('草稿查詢失敗'));}
+ tx.oncomplete=()=>resolve({count,hasCurrent});tx.onerror=()=>reject(Error('唯讀交易失敗：'+store));tx.onabort=()=>reject(Error('唯讀交易中止：'+store));
+ }catch(e){reject(e)}});}
+function download(data){const a=document.createElement('a'),blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob);a.href=url;a.download='SWCB_043_REPORT.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('download').onclick=()=>{if(report)download(report)};
+$('run').onclick=async()=>{let a=null,b=null;$('run').disabled=true;$('download').disabled=true;$('status').textContent='正在唯讀盤點，請勿關閉網頁……';
+ const r={format:'SWCB_043_FORMAL_READONLY_PREBACKUP_AUDIT_V1',motherSchemaVersion:'V11.10.06',pageProtocol:location.protocol,startedAt:new Date().toISOString(),readonlyTransactionsOnly:true,noFirestoreAccess:true,noFirebaseLogin:true,noCloudUpload:true,noCloudDownload:true,noFormalDataModificationAttempted:true,verifiedCompleteBackup:false,backupRestorationTestPerformed:false,formalDataReadOnlyOpened:false,mainDatabase:null,sharedDatabase:null,counts:null,baselineComparison:null,warnings:[],status:'NOT_RUN',displayedStatus:null};
+ try{
+ if(location.protocol!=='file:')throw Error('目前不是本機 file:// 頁面。正式資料在筆電本機，請下載 HTML 後由原本的 Chrome 雙擊開啟；請勿在 GitHub Pages 執行此測試。');
+ const d1=await openExisting(DB1,['work','projects','fonts','accents']);a=d1.db;
+ const [work,projects,fonts,accents]=await Promise.all(['work','projects','fonts','accents'].map(s=>auditStore(a,s,s==='work')));
+ const d2=await openExisting(DB2,['phrases']);b=d2.db;const phrases=await auditStore(b,'phrases');
+ const counts={projects:projects.count,work:work.count,fonts:fonts.count,accents:accents.count,phrases:phrases.count,currentDraftPresent:!!work.hasCurrent};
+ Object.assign(r,{formalDataReadOnlyOpened:true,mainDatabase:{name:DB1,version:d1.version,storesVerified:4},sharedDatabase:{name:DB2,version:d2.version,storesVerified:1},counts});
+ const baseline={projects:4,fonts:11,accents:80,phrases:17};const differences=Object.keys(baseline).filter(k=>counts[k]!==baseline[k]);r.baselineComparison={reference:'previous SWCB_022 on same laptop origin, not a mandatory count target',referenceCounts:baseline,countDifferences:differences};
+ if(differences.length)r.warnings.push('與較早 SWCB_022 數量不同：'+differences.join(', ')+'。可能為正常新增或移除，須人工核對。');
+ if(!counts.currentDraftPresent)r.warnings.push('沒有找到 work.current 草稿；請核對是否為使用正式作品的 Chrome 瀏覽環境。');
+ r.status=counts.projects>0&&counts.currentDraftPresent?'READONLY_INVENTORY_PASS':'READONLY_INVENTORY_REVIEW';
+ $('pCount').textContent=counts.projects;$('wCount').textContent=counts.work;$('fCount').textContent=counts.fonts;$('aCount').textContent=counts.accents;$('hCount').textContent=counts.phrases;$('draft').textContent=counts.currentDraftPresent?'有':'未找到';
+ }catch(e){r.status='READONLY_INVENTORY_ERROR';r.error=String(e?.message||e);r.warnings.push('健檢未完成；沒有嘗試變更正式資料。');}finally{try{a?.close()}catch(_){};try{b?.close()}catch(_){};r.completedAt=new Date().toISOString();r.displayedStatus=r.status==='READONLY_INVENTORY_PASS'?'PASS':r.status==='READONLY_INVENTORY_REVIEW'?'REVIEW':'ERROR';r.displayMatchesReport=true;report=r;$('result').textContent=JSON.stringify(r,null,2);$('status').textContent=r.displayedStatus+'｜'+(r.status==='READONLY_INVENTORY_PASS'?'正式資料唯讀盤點成功；但仍需完整備份驗證':r.status==='READONLY_INVENTORY_REVIEW'?'有項目待核對，請傳報告':'安全停止：'+(r.error||'檢查失敗'));$('download').disabled=false;$('run').disabled=false;}
+ };
+})();
+</script></body></html>
