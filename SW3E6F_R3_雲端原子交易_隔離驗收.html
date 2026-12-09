@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6F-R3｜隔離版本指標・原子交易驗收</title>
+<style>:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#304c39;background:#f4f8f3}*{box-sizing:border-box}body{margin:0;padding:15px}main{max-width:850px;margin:14px auto;padding:clamp(16px,3vw,27px);background:#fff;border:1px solid #d2e3d3;border-radius:17px}h1{font-size:clamp(22px,4vw,28px)}p{line-height:1.7}button{border:0;border-radius:10px;padding:12px 15px;background:#527b61;color:#fff;font-size:15px;font-weight:700;margin:6px 7px 6px 0}button.secondary{background:#e3f0e5;color:#365c42}button:disabled{opacity:.43}input[type=file]{display:block;margin:8px 0 12px;max-width:100%;width:100%;border:1px solid #d5e5d6;border-radius:9px;padding:10px}#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef6ee;padding:13px;border-radius:10px;line-height:1.7;margin-top:12px;min-height:100px}.warn{background:#fff8e9;border-left:4px solid #ce9d5b;border-radius:9px;padding:12px}small{display:block;color:#607566;line-height:1.7;margin:12px 0}code{overflow-wrap:anywhere}</style></head><body><main>
+<h1>🔐 SW3E6F-R3｜版本指標與原子交易</h1>
+<p>驗證兩個裝置若拿同一個舊版本嘗試更新，Firebase 只能接受其中一個版本，另一個必須被判定為過期。<strong>只傳送 SHA-256 摘要與測試標記，不傳送作品內容。</strong></p>
+<div class="warn">此工具必須搭配 <strong>SW3E6F-R3 整合規則 V3</strong>。在新規則正式驗證及發布前，<strong>不要執行建立或競爭測試</strong>。它使用全新的 revisions 路徑，不修改既有不可覆寫封包，也不存取甜甜、捲捲或測試編輯器。</div>
+<p id="auth">正在確認 Firebase 登入…</p>
+<label for="report"><strong>① 選擇昨天的 SW3E6F-R2「不含作品內容的同步決策報告」JSON</strong></label>
+<input id="report" type="file" accept=".json,application/json">
+<button id="inspect" disabled>① 唯讀確認版本指標狀態</button>
+<button id="init" disabled>② 建立隔離版本指標</button>
+<button id="race" disabled>③ 模擬兩台同基準競爭</button>
+<button id="download" disabled class="secondary">下載不含作品內容的驗收報告</button>
+<div id="status" role="status">尚未選擇報告。先不要點任何雲端寫入按鈕。</div>
+<small>成功條件：初始版本指標只建立一次；兩個交易使用相同預期版本，恰好一個被允許更新，另一個因版本過期而拒絕；版本號只前進 1；不覆蓋既有封包或本機作品。本輪不測真實兩台同時點擊，也不代表正式作品已自動同步。</small>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(firebaseConfig,'stickerWorkshopAuthOnlyV1106');const auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id),enc=new TextEncoder(),HASH=/^[a-f0-9]{64}$/;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)))].map(n=>n.toString(16).padStart(2,'0')).join('');
+let user=null,report=null,ref=null,busy=false,phase='none',receipt=null;
+const must=(v,msg)=>{if(!v)throw Error(msg)},say=t=>{$('status').textContent=t};
+function btns(){ $('inspect').disabled=busy||!user||!report; $('init').disabled=busy||!user||!report||phase!=='absent'; $('race').disabled=busy||!user||!report||phase!=='seeded'; $('download').disabled=busy||!receipt;}
+function checkReport(r){must(r&&r.tool==='SW3E6F_R2_READONLY_ANCESTOR_DECISION_V1'&&r.sourceVerified===true&&r.currentEditorMatchesArchivedRevision===true&&r.allFourPassed===true&&r.actualSyncPerformed===false,'請使用已通過 SW3E6F-R2 的正式驗收報告');must(HASH.test(r.baseRevisionHash||'')&&HASH.test(r.editedRevisionHash||'')&&r.baseRevisionHash!==r.editedRevisionHash,'基準與修改摘要異常');must(Array.isArray(r.scenarios)&&r.scenarios.length===4&&r.scenarios.every(s=>s.passed===true),'四種同步決策未全部通過');return {base:r.baseRevisionHash,edited:r.editedRevisionHash}}
+function path(){must(user&&report,'請先登入並選擇已驗證報告');return doc(db,'sw3e6b_mailboxes',user.uid,'revisions',report.base)}
+function validRemote(x){return x?.format==='SW3E6F_R3_REVISION_TEST_V1'&&x.ownerUid===user.uid&&x.projectKey===report.base&&x.baseRevision===report.base&&Number.isSafeInteger(x.revision)&&HASH.test(x.head)&&HASH.test(x.previousHead)}
+async function task(fn){if(busy)return;busy=true;btns();try{await fn()}catch(e){say('⚠ 安全停止：'+(e.code||e.message||String(e))+'\n舊作品與不可覆寫封包均未被本程式修改。')}finally{busy=false;btns()}}
+$('report').onchange=async()=>{report=null;ref=null;phase='none';receipt=null;btns();try{const f=$('report').files?.[0];must(f&&f.size<30000&&f.size>0,'報告不存在或過大');report=checkReport(JSON.parse(await f.text()));say('✅ 報告已驗證。共同基準摘要：'+report.base.slice(0,14)+'…\n尚未寫入任何資料。請先按「① 唯讀確認」。')}catch(e){say('⚠ '+e.message)}finally{btns()}};
+$('inspect').onclick=()=>task(async()=>{const snap=await getDocFromServer(path());if(!snap.exists()){phase='absent';say('✅ 伺服器已回覆：獨立版本指標尚未建立。\n若已發布並驗證 V3 規則，可以執行「② 建立隔離版本指標」。');return}const v=snap.data();must(validRemote(v),'現有指標格式不符，停止');phase=v.revision===0&&v.head===report.base?'seeded':'complete';say('✅ 指標讀取成功。\n版本號：'+v.revision+'\n狀態：'+(phase==='seeded'?'初始基準，可以執行競爭測試':'已經更新過，保留結果，不重置、不覆蓋'));});
+$('init').onclick=()=>task(async()=>{must(phase==='absent','必須先唯讀確認指標不存在');const p=path();await runTransaction(db,async tx=>{const s=await tx.get(p);must(!s.exists(),'指標已被建立，禁止覆蓋');tx.set(p,{format:'SW3E6F_R3_REVISION_TEST_V1',ownerUid:user.uid,projectKey:report.base,baseRevision:report.base,revision:0,head:report.base,previousHead:report.base,writer:'seed',updatedAt:serverTimestamp()})});const v=(await getDocFromServer(p)).data();must(validRemote(v)&&v.revision===0&&v.head===report.base,'初始版本回讀失敗');phase='seeded';say('✅ 獨立指標建立成功：版本 0。\n不含作品、照片或台詞。\n下一步可進行「③ 模擬兩台同基準競爭」。');});
+$('race').onclick=()=>task(async()=>{
+ must(phase==='seeded','測試指標未處於版本 0');const p=path(),start=await getDocFromServer(p),v=start.data();must(validRemote(v)&&v.revision===0&&v.head===report.base,'目前版本已改變，禁止重跑');
+ const expected={revision:v.revision,head:v.head},edited=report.edited,competing=await sha('SW3E6F_R3_SIMULATED_LAPTOP_ALTERNATIVE|'+report.base);must(edited!==competing&&competing!==report.base,'競爭摘要重複');
+ async function attempt(writer,head){try{const result=await runTransaction(db,async tx=>{const snap=await tx.get(p);if(!snap.exists())throw Error('MISSING');const d=snap.data();if(!validRemote(d))throw Error('INVALID');if(d.revision!==expected.revision||d.head!==expected.head)throw Error('STALE');tx.update(p,{revision:d.revision+1,previousHead:d.head,head,writer,updatedAt:serverTimestamp()});return 'committed'});return {writer,kind:result}}catch(e){if(e.message==='STALE')return{writer,kind:'stale'};throw e}}
+ const results=await Promise.allSettled([attempt('ipad',edited),attempt('laptop',competing)]);
+ const issues=results.filter(x=>x.status!=='fulfilled');if(issues.length)throw Error('某筆交易遇到非版本競爭錯誤：'+issues.map(x=>x.reason?.code||x.reason?.message).join(','));
+ const outcomes=results.map(x=>x.value);const wins=outcomes.filter(x=>x.kind==='committed'),stales=outcomes.filter(x=>x.kind==='stale');
+ const end=(await getDocFromServer(p)).data();must(validRemote(end)&&end.revision===1&&end.previousHead===report.base&&[edited,competing].includes(end.head),'伺服器指標沒有正確前進');must(wins.length===1&&stales.length===1&&wins[0].writer===end.writer,'不符合一勝一拒絕原子性結果');
+ phase='complete';receipt={tool:'SW3E6F_R3_ATOMIC_REVISION_TEST_V1',checkedAt:new Date().toISOString(),initialRevision:0,finalRevision:end.revision,baseHash:report.base,finalHeadHash:end.head,acceptedWriter:end.writer,staleRejected:true,committedCount:wins.length,staleCount:stales.length,serverReadBackVerified:true,cloudPointerWritten:true,cloudPacketWritten:false,localProjectWritten:false,realCrossDeviceConcurrentTest:false};
+ say('✅ 原子交易競爭驗收通過！\n✅ 同一個舊基準的兩次寫入：恰好 1 次成功、1 次因版本過期被拒絕。\n✅ 伺服器版本號：0 → 1（只前進一次）。\n✅ 原本封包與所有作品均未更改。\n\n可以下載不含作品內容的報告給小樂。');
+ });
+$('download').onclick=()=>{must(receipt,'尚未完成驗收');const blob=new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='SW3E6F_R3_不含作品內容的原子交易報告.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)};
+onAuthStateChanged(auth,u=>{user=u;$('auth').textContent=u?'✅ 已登入 Firebase，僅允許使用自己的測試指標':'⚠ 尚未登入；請先到 SW3E6B-R1 登入';btns()},e=>{user=null;say('登入異常：'+(e.code||e.message||String(e)));btns()});btns();
+</script></body></html>
