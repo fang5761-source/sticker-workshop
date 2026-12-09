@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6V｜真實 Firebase 雙裝置安全接力</title><style>
+:root{font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#294635;background:#f2f7f2}*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:770px;margin:auto;background:white;border:1px solid #cbdccc;border-radius:18px;padding:20px}h1{font-size:24px}h2{font-size:18px;margin-top:25px}p{line-height:1.65}.note{background:#fff4e5;border-left:4px solid #d59b4b;padding:12px;border-radius:7px}.ok{background:#eaf5ed;border-radius:12px;padding:12px}button{font:inherit;font-weight:650;background:#4f7f60;border:0;border-radius:10px;color:white;padding:12px 15px;cursor:pointer;margin:6px 8px 6px 0}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#e7f1e8;color:#315c40}input{padding:12px;width:100%;border-radius:9px;border:1px solid #a7c1ac;font:inherit}pre{background:#eef5ee;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;border-radius:9px}small{color:#607568}#log{max-height:260px;overflow:auto}#live{font-weight:700} .row{display:flex;flex-wrap:wrap;gap:6px}</style></head><body><main>
+<h1>☁️ SW3E6V｜真正 Firebase 雙裝置接力</h1>
+<p class="note"><strong>這是隔離測試，不是貼圖正式同步。</strong>只傳遞固定測試作品的簡短文字，不讀取、不修改甜甜、捲捲、任何貼圖編輯器、原本的 SW3E6B 信箱或版本保護庫。雲端僅寫入 <code>sw3e6m_test_sync</code> 的專用測試路徑。</p>
+<p id="auth">正在檢查 Google 登入…</p><button id="login" hidden>使用 Google 登入</button>
+<h2>① 雲端目前收到的測試內容</h2><p id="live" class="ok">尚未開始接收。</p><p id="digest"><small>等待版本資料。</small></p><button id="refresh" class="secondary" disabled>重新讀取雲端</button>
+<h2>② 在這台裝置送出一筆測試修改</h2><label for="device">這台裝置</label><select id="device" style="font:inherit;padding:11px;margin:7px 0 12px;width:100%;border-radius:9px;border:1px solid #a7c1ac"><option value="ipad">iPad</option><option value="laptop">筆電</option></select>
+<label for="message">測試文字（不是真正貼圖資料）</label><input id="message" maxlength="70" placeholder="例如：iPad 畫了兩筆" autocomplete="off"><div class="row"><button id="send" disabled>送出這次測試修改</button></div>
+<p><small>另一台裝置保持此頁開啟，應自動看到版本更新。兩端同時修改時，舊版本不會覆蓋新版本；若出現衝突，請按「重新讀取雲端」。</small></p><h2>運作訊息</h2><pre id="log">尚未執行任何雲端寫入。</pre>
+<p><small>技術限制：SW3E6V 僅驗證真實 Firebase 寫入、版本交易、即時接收與完整性；仍未與小工坊的 IndexedDB 半成品及自動儲存整合。當頁關閉後，再開仍可從雲端讀取測試訊息。</small></p>
+</main><script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import{getFirestore,doc,getDocFromServer,setDoc,runTransaction,onSnapshot}from'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const config={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const app=initializeApp(config,'stickerWorkshopAuthOnlyV1106'),auth=getAuth(app),db=getFirestore(app);
+const projectId='sw3e6m-isolated-relay-v1',BASE='sw3e6m_test_sync',MAX=196608,FMT='SW3E6L_EDITABLE_TEST_SNAPSHOT_V1';
+const $=id=>document.getElementById(id),encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+let user=null,head=null,busy=false,stop=null,seq=0;
+const must=(x,msg)=>{if(!x)throw Error(msg)};
+const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=20000)s+=String.fromCharCode(...bytes.subarray(i,i+20000));return btoa(s)};
+const un64=s=>{must(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'Base64 格式不合法');return Uint8Array.from(atob(s),x=>x.charCodeAt(0))};
+const say=s=>{$('log').textContent=`${new Date().toLocaleTimeString('zh-TW')}｜${s}\n`+$('log').textContent};
+const controls=()=>{$('send').disabled=busy||!user;$('refresh').disabled=busy||!user;$('login').disabled=busy};
+const path=()=>{must(user,'尚未登入');return[BASE,user.uid,'projects',projectId]};
+const headRef=()=>doc(db,...path(),'control','head');
+const packRef=id=>doc(db,...path(),'packets',id);
+const chunkRef=id=>doc(db,...path(),'packets',id,'chunks','00');
+function syncView(h){head=h;$('digest').textContent=h?`版本 ${h.revision}｜封包摘要 ${h.digest.slice(0,12)}…`:'雲端尚無測試版本';controls()}
+async function readHead(){const snap=await getDocFromServer(headRef());if(!snap.exists()){syncView(null);$('live').textContent='雲端尚無測試內容；請在其中一台裝置送出第一筆。';return}
+ const h=snap.data();must(h.format==='SW3E6M_TEST_HEAD_V1'&&h.ownerUid===user.uid&&h.projectId===projectId&&Number.isInteger(h.revision)&&/^[a-f0-9]{64}$/.test(h.digest)&&h.packetId===h.digest.slice(0,40),'雲端版本資料不符合預期');
+ const meta=await getDocFromServer(packRef(h.packetId));must(meta.exists()&&meta.data().sha256===h.digest&&meta.data().chunkCount===1&&meta.data().bytes<=MAX,'雲端封包資料異常');
+ const chunk=await getDocFromServer(chunkRef(h.packetId));must(chunk.exists(),'缺少測試分段');const c=chunk.data(),bytes=un64(c.base64);must(bytes.length===c.byteLength&&await sha(bytes)===c.sha256&&await sha(bytes)===h.digest&&bytes.length===meta.data().bytes,'測試資料 SHA-256 驗證失敗');
+ const payload=JSON.parse(decoder.decode(bytes));must(payload.format===FMT&&payload.projectId===projectId&&payload.title==='雲端同步測試'&&typeof payload.message==='string'&&payload.message.length<=70&&['ipad','laptop'].includes(payload.device),'測試內容格式異常');
+ syncView(h);$('live').textContent=`✅ 第 ${h.revision} 版｜${payload.device==='ipad'?'iPad':'筆電'}：${payload.message}`;say(`✅ 已從真實 Firebase 讀取第 ${h.revision} 版，整包與分段 SHA-256 驗證通過。`)}
+async function task(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){say('⚠ 安全停止：'+(e.code||e.message||String(e))+'。未修改任何貼圖編輯器。')}finally{busy=false;controls()}}
+$('refresh').onclick=()=>task(readHead);
+$('login').onclick=()=>task(async()=>{await signInWithPopup(auth,new GoogleAuthProvider())});
+$('send').onclick=()=>task(async()=>{must(user,'必須先登入');const message=$('message').value.trim(),device=$('device').value;must(message.length>0&&message.length<=70,'請輸入 1～70 字測試訊息');must(['ipad','laptop'].includes(device),'裝置選擇不正確');
+ // Validate the real cloud HEAD before a write. No automatic replacement if another device has already moved it.
+ const before=await getDocFromServer(headRef());const current=before.exists()?before.data():null;
+ must((current?current.revision:-1)===(head?head.revision:-1),'另一台裝置已更新，請先重新讀取。舊版本未寫入。');
+ const body={format:FMT,projectId,title:'雲端同步測試',message,device,createdAt:new Date().toISOString(),nonce:crypto.randomUUID()};const bytes=encoder.encode(JSON.stringify(body));must(bytes.length>0&&bytes.length<=MAX,'測試封包過大');const digest=await sha(bytes),id=digest.slice(0,40),section={index:0,sha256:digest,byteLength:bytes.length,base64:b64(bytes)};
+ const base=path();const meta={format:'SW3E6B_CLOUD_PACKET_V1',ownerUid:user.uid,packetId:id,sha256:digest,bytes:bytes.length,chunkCount:1,chunkSize:196608,projectCount:1,recordCount:1,originalFormat:FMT,createdAt:new Date().toISOString()};
+ // Immutable chunks are uploaded before metadata and HEAD, and never overwritten.
+ const cRef=doc(db,...base,'packets',id,'chunks','00'),pRef=doc(db,...base,'packets',id);
+ const already=await getDocFromServer(pRef);must(!already.exists(),'雲端已存在相同封包，安全停止');
+ await setDoc(cRef,section);await setDoc(pRef,meta);
+ // Transactions serialize HEAD changes and refuse stale-base updates, even with SDK transaction retries.
+ await runTransaction(db,async tx=>{const snap=await tx.get(headRef()),live=snap.exists()?snap.data():null;
+ must((live?live.revision:-1)===(current?current.revision:-1),'兩台同時修改；舊版本不能覆蓋，請重新讀取雲端');
+ const newHead={format:'SW3E6M_TEST_HEAD_V1',ownerUid:user.uid,projectId,revision:(live?.revision??-1)+1,digest,packetId:id};tx.set(headRef(),newHead)});
+ say('✅ 測試訊息已寫入 Firebase，版本安全前進；另一台開著此頁會自動接收。');await readHead()});
+onAuthStateChanged(auth,u=>{stop?.();stop=null;user=u;head=null;$('auth').textContent=u?'✅ 已登入 Google（使用原小工坊測試帳號）':'⚠ 尚未登入 Google，請按下方登入';$('login').hidden=!!u;controls();if(!u)return;
+ stop=onSnapshot(headRef(),()=>{const marker=++seq;readHead().catch(e=>{if(marker===seq)say('⚠ 讀取失敗：'+(e.code||e.message||String(e)))})},e=>say('⚠ Firebase 即時監聽失敗：'+(e.code||e.message||String(e))));},e=>{say('⚠ 登入狀態異常：'+(e.message||e));controls()});
+</script></body></html>
