@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6F-R2｜共同基準與同步決策唯讀驗收</title><style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#304d39;background:#f3f7f2}*{box-sizing:border-box}body{padding:16px;margin:0}main{max-width:830px;margin:15px auto;background:white;padding:clamp(18px,3vw,30px);border:1px solid #cbdcca;border-radius:18px}h1{font-size:clamp(21px,4vw,27px)}p{line-height:1.75}button{border:0;border-radius:11px;background:#527c62;color:white;font-weight:700;padding:13px 17px;font-size:15px;cursor:pointer;margin:6px 7px 7px 0}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{color:#355b43;background:#e6f0e6}#status{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;background:#eaf3ec;border:1px solid #d7e8da;border-radius:11px;padding:15px;min-height:130px}small{color:#617967;line-height:1.7;display:block}.warning{background:#fff7e9;border-left:4px solid #c99752;padding:11px;border-radius:9px}code{overflow-wrap:anywhere}
+
+.statusgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.kv{padding:12px;background:#f1f6f1;border-radius:10px;border:1px solid #dbe8dc}.kv strong{display:block;margin-bottom:5px}.kv small{overflow-wrap:anywhere} .checks{padding:0;list-style:none}.checks li{padding:9px 12px;border:1px solid #d9e5da;border-radius:10px;margin:8px 0;line-height:1.55}.pass{color:#236e42}.fail{color:#af4537}@media(max-width:550px){.statusgrid{grid-template-columns:1fr}}#reportState{color:#526f5d;font-size:13px}
+</style></head><body><main><h1>🧭 SW3E6F-R2｜共同基準・同步決策驗收</h1>
+<p>承接已實測保存的 <strong>SW3E6F-R1 雙版本保護庫</strong>。把「是不是同一版」、「只有哪一端修改」、「兩端各自修改」變成有明確結果的同步決策。這版<strong>只讀資料、只做模擬決策</strong>，不真正同步作品。</p>
+<p class="warning"><strong>安全界線：</strong>僅讀取已建立的 <code>SW3E6F_R1_CONFLICT_ARCHIVE_V1</code> 與 iPad 測試編輯器 <code>SW3E6E_RECOVERED_EDITOR_Projects_V113</code>。不讀正式甜甜、捲捲資料庫、不寫入 IndexedDB、不連接 Firebase。四種決策均只在記憶體模擬，不執行上傳或下載。</p>
+<button id="check">① 一鍵驗證四種同步決策</button><button id="export" class="secondary" disabled>② 下載不含作品內容的驗收報告</button>
+<div id="status" role="status">尚未檢查。請使用昨天成功保留兩份版本的同一台 iPad、同一個 Chrome 瀏覽器。</div>
+<div class="statusgrid" id="summary" hidden><div class="kv"><strong>共同基準</strong><small id="baseStatus"></small></div><div class="kv"><strong>目前 iPad 版本</strong><small id="currentStatus"></small></div></div>
+<ul id="results" class="checks"></ul><p id="reportState">只在驗收完成後才能下載報告。報告不含作品內容、圖片、文字或使用者 ID。</p>
+<small>決策規則：先驗證共同基準及兩端內容雜湊，再以基準與兩端版本比較。相同→跳過；本機獨改→允許進入待上傳流程；遠端獨改→允許進入待下載流程；兩端分岔→必須保留雙版並阻擋覆蓋。真正執行傳輸前，還須新增雲端原子版本指標／交易檢查及錯誤回復，此版不會假裝已完成。</small>
+</main><script>
+(()=>{'use strict';
+const ARCHIVE='SW3E6F_R1_CONFLICT_ARCHIVE_V1',EDITOR='SW3E6E_RECOVERED_EDITOR_Projects_V113';
+const $=id=>document.getElementById(id),enc=new TextEncoder();let report=null,busy=false;
+const must=(x,m)=>{if(!x)throw Error(m)},say=s=>{$('status').textContent=s};
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const hashText=s=>sha(enc.encode(s));
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||Error('IndexedDB 失敗'))});
+async function known(){must(typeof indexedDB.databases==='function','瀏覽器不支援確認資料庫名稱，停止');return (await indexedDB.databases()).map(d=>d.name)}
+async function openRead(name){must((await known()).includes(name),'缺少 '+name+'；請使用昨天驗收成功的 iPad Chrome');const r=indexedDB.open(name);r.onupgradeneeded=()=>r.transaction.abort();return rq(r)}
+function storeAll(db,name){must(db.objectStoreNames.contains(name),'找不到 '+name+' 資料表');return rq(db.transaction(name,'readonly').objectStore(name).getAll())}
+function b64(s){must(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'二進位資料格式不合法');return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
+async function norm(x,depth=0){must(depth<110,'資料結構過深');if(x==null||typeof x!=='object')return x;
+ if(x instanceof Blob)return {binary:'Blob',type:x.type,bytes:x.size,sha256:await sha(await x.arrayBuffer())};
+ if(x instanceof ArrayBuffer)return {binary:'ArrayBuffer',bytes:x.byteLength,sha256:await sha(x)};
+ if(ArrayBuffer.isView(x)){const b=new Uint8Array(x.buffer,x.byteOffset,x.byteLength);return {binary:x.constructor.name,bytes:b.byteLength,sha256:await sha(b)}}
+ if(x.__swBinary){const b=b64(x.base64);must(b.length===x.bytes,'二進位長度錯誤');return {binary:x.__swBinary==='TypedArray'?x.constructor:x.__swBinary,type:x.__swBinary==='Blob'?x.type:undefined,bytes:b.length,sha256:await sha(b)}}
+ if(Array.isArray(x)){let a=[];for(const el of x)a.push(await norm(el,depth+1));return a}
+ const out={};for(const k of Object.keys(x).sort()){must(!['__proto__','constructor','prototype'].includes(k),'偵測到不安全欄位');out[k]=await norm(x[k],depth+1)}return out}
+async function digest(x){return hashText(JSON.stringify(await norm(x)))}
+function decision(base,local,remote){must([base,local,remote].every(v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v)),'版本摘要格式錯誤');if(local===remote)return {action:'SKIP_IDENTICAL',label:'兩端相同：不傳輸',safe:true};if(remote===base&&local!==base)return {action:'ALLOW_LOCAL_AHEAD',label:'只有 iPad 改：允許進入待上傳',safe:true};if(local===base&&remote!==base)return {action:'ALLOW_REMOTE_AHEAD',label:'只有雲端改：允許進入待下載',safe:true};return {action:'BLOCK_CONFLICT_KEEP_BOTH',label:'兩端各自修改：阻止覆蓋、保留雙版',safe:true}}
+function controls(){$('check').disabled=busy;$('export').disabled=busy||!report}
+$('check').onclick=async()=>{if(busy)return;busy=true;report=null;controls();$('results').replaceChildren();$('summary').hidden=true;let db=null,editor=null;
+ try{say('正在唯讀檢查已保存的兩份測試作品…');db=await openRead(ARCHIVE);const records=await storeAll(db,'versions');must(records.length===2,'保護庫必須恰好保留兩份版本');const base=records.find(x=>x.versionId==='cloud-original'),edited=records.find(x=>x.versionId==='ipad-edited');must(base&&edited&&base.projectId===edited.projectId,'兩份版本身分不一致');
+ must(typeof base.originalBackupText==='string'&&base.project&&edited.project&&edited.work,'版本保護庫資料不完整');
+ const o=JSON.parse(base.originalBackupText);must(o.format==='SW3E5Z_CORE_ISOLATED_PACKET_V1'&&o.data?.main?.projects?.entries?.length===1,'來源不是已驗收的隔離測試封包');must(o.data.main.projects.entries[0].value?.title?.includes('測試'),'不是測試作品');must(o.data.main.projects.entries[0].value.id===base.projectId,'來源作品 ID 不符');
+ const {sha256OfPayload,...payload}=o;must(await hashText(JSON.stringify(payload))===sha256OfPayload,'來源內層完整性驗證失敗');
+ must(await digest(base.project)===base.projectDigest&&await digest(base.project.work)===base.workDigest,'原始版校驗不一致');must(await digest(edited.project)===edited.projectDigest&&await digest(edited.work)===edited.workDigest,'已編輯版校驗不一致');must(base.projectDigest!==edited.projectDigest||base.workDigest!==edited.workDigest,'兩版沒有差異，無法驗證分岔');
+ editor=await openRead(EDITOR);const all=await storeAll(editor,'projects');must(all.length===1&&all[0].id===base.projectId,'目前 iPad 作品已變更，停止');const work=await rq(editor.transaction('work','readonly').objectStore('work').get('current'));must(work,'目前編輯草稿不存在');must(await digest(all[0])===edited.projectDigest&&await digest(work)===edited.workDigest,'iPad 作品在 R1 保護後又修改，請勿用舊版當作最新版本');
+ // Hash a pair of verified component hashes so a version includes both persisted project and current work.
+ const B=await hashText(base.projectDigest+'|'+base.workDigest),E=await hashText(edited.projectDigest+'|'+edited.workDigest);
+ const F=await hashText('sw3e6f-r2-independent-remote-revision|'+B);must(B!==E&&B!==F&&E!==F,'測試摘要碰撞');
+ const scenarios=[{name:'① 兩端完全相同',local:B,remote:B,expected:'SKIP_IDENTICAL',real:false},{name:'② iPad 單邊修改（目前實際版本）',local:E,remote:B,expected:'ALLOW_LOCAL_AHEAD',real:true},{name:'③ 雲端單邊修改（模擬交換方向）',local:B,remote:E,expected:'ALLOW_REMOTE_AHEAD',real:false},{name:'④ iPad 與雲端同時分岔（模擬遠端另一份摘要）',local:E,remote:F,expected:'BLOCK_CONFLICT_KEEP_BOTH',real:false}];
+ const checks=[];for(const s of scenarios){const result=decision(B,s.local,s.remote);must(result.action===s.expected&&result.safe,'決策結果與預期不符：'+s.name);checks.push({scenario:s.name,action:result.action,passed:true,actualLocalRevision:s.real});const li=document.createElement('li');li.className='pass';li.textContent='✅ '+s.name+'：'+result.label+(s.real?'（已保存的真實差異）':'（在記憶體內模擬）');$('results').append(li)}
+ $('baseStatus').textContent='原始版已驗證，摘要前 12 碼：'+B.slice(0,12);$('currentStatus').textContent='iPad 已修改版已驗證，摘要前 12 碼：'+E.slice(0,12);$('summary').hidden=false;
+ report={tool:'SW3E6F_R2_READONLY_ANCESTOR_DECISION_V1',checkedAt:new Date().toISOString(),archive:'SW3E6F_R1_CONFLICT_ARCHIVE_V1',sourceVerified:true,currentEditorMatchesArchivedRevision:true,baseRevisionHash:B,editedRevisionHash:E,scenarios:checks,allFourPassed:true,decisionPolicy:'IF_IDENTICAL_SKIP_ELSE_FAST_FORWARD_ONE_SIDE_ELSE_KEEP_BOTH',sourceDataWritten:false,archiveWritten:false,cloudWritten:false,actualSyncPerformed:false};
+ say('✅ SW3E6F-R2：共同基準與兩份封存版本都已驗證。\n✅ iPad 目前編輯版本與昨天封存的修改版一致。\n✅ 四種同步決策全部通過（其中三種為記憶體模擬）。\n✅ 無資料寫入、無 Firebase 連線。\n\n重要：這證明決策邏輯可辨識差異；真正安全同步仍需雲端版本指標、原子交易與跨裝置衝突驗收。');
+ }catch(e){say('⚠ 安全停止：'+(e.message||String(e))+'\n沒有讀寫正式作品，也沒有修改雲端。')}finally{db?.close();editor?.close();busy=false;controls()}}
+$('export').onclick=()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SW3E6F_R2_不含作品內容的同步決策報告.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)};
+controls();})();
+</script></body></html>
