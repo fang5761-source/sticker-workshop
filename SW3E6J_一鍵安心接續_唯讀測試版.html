@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6J｜免選版本安全接續</title><style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#2d4a37;background:#f3f7f1}*{box-sizing:border-box}body{padding:18px;margin:0}main{margin:20px auto;max-width:760px;background:#fff;border:1px solid #d2dfd0;border-radius:19px;padding:clamp(18px,4vw,30px)}h1{font-size:clamp(22px,3vw,28px)}p{line-height:1.75}.muted{color:#68816b;font-size:14px}.notice{background:#fff5e8;border-left:4px solid #cc9956;padding:12px;border-radius:8px;line-height:1.7}.btn{border:none;border-radius:12px;padding:13px 16px;background:#548063;color:white;font:inherit;font-weight:750;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}a.pick{display:inline-block;text-decoration:none;border:1px solid #c4d7c4;background:#e8f2e9;color:#2f6044;font-weight:700;border-radius:12px;padding:12px 15px;margin:4px 9px 4px 0}.primary{background:#548063!important;color:white!important}#status{background:#edf5ed;padding:15px;border-radius:12px;white-space:pre-wrap;line-height:1.75;overflow-wrap:anywhere}#result[hidden]{display:none}.subtle{font-size:12px;color:#69806d;line-height:1.6}
+</style></head><body><main><h1>🧭 SW3E6J｜安心接續小工坊</h1><p>平常不必選「筆電版」或「iPad 版」。先確認兩個獨立測試作品櫃與受保護的共同基準，系統就會提供安全接續入口。</p><div class="notice"><b>本版安全範圍：</b>只讀取 SW3E6H 雙版本保護庫與 SW3E6I 兩套測試作品櫃。只推薦要開的版本，<b>不做雲端同步、不自動改寫或合併資料</b>。若任一作品版本已變更，就停下來讓妳選擇。</div><div class="actions"><button id="check" class="btn">① 筆電：一鍵檢查並找出安全接續版本</button></div><div id="status">尚未檢查。請在已驗收 SW3E6I 的筆電操作。</div><div id="result" hidden><h2>接著編輯</h2><div id="recommend"></div><div class="muted" id="why"></div></div><p class="subtle">這個入口是「自動選擇安全接續版本」的預備整合版，不是正式雙向自動同步；保護庫和兩套作品資料都不會被修改。即使忘記選版本，也不會刪除另一份。</p></main><script>
+(()=>{'use strict';
+const ARCHIVE='SW3E6H_SAFE_HANDOFF_V1';const ED={laptop:{db:'SW3E6I_LAPTOP_EDITOR_Projects_V113',url:'SW3E6I_LAPTOP_獨立編輯器.html',label:'筆電原始版'},ipad:{db:'SW3E6I_IPAD_EDITOR_Projects_V113',url:'SW3E6I_IPAD_獨立編輯器.html',label:'iPad 修改版'}};
+const $=id=>document.getElementById(id),enc=new TextEncoder();let busy=false;
+const fail=(v,m)=>{if(!v)throw Error(m)}, rq=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error||Error('IndexedDB 操作失敗'))});
+const hash=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('');const digest=s=>hash(enc.encode(s));
+async function exists(n){fail(typeof indexedDB.databases==='function','此瀏覽器無法安全檢查資料庫清單');return(await indexedDB.databases()).some(d=>d.name===n)}
+async function openRead(n){fail(await exists(n),'找不到 '+n+'；請用昨天驗收的筆電 Chrome');const r=indexedDB.open(n);r.onupgradeneeded=()=>r.transaction.abort();return rq(r)}
+async function get(db,store,key){fail(db.objectStoreNames.contains(store),'缺少資料表 '+store);return rq(db.transaction(store,'readonly').objectStore(store).get(key))}
+async function all(db,store){fail(db.objectStoreNames.contains(store),'缺少資料表 '+store);return rq(db.transaction(store,'readonly').objectStore(store).getAll())}
+function decode64(s){fail(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'二進位 Base64 格式錯誤');return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function norm(x,d=0){fail(d<110,'資料結構太深');if(x==null||typeof x!=='object')return x;
+ if(x instanceof Blob)return{binary:'Blob',type:x.type,bytes:x.size,sha256:await hash(await x.arrayBuffer())};
+ if(x instanceof ArrayBuffer)return{binary:'ArrayBuffer',bytes:x.byteLength,sha256:await hash(x)};
+ if(ArrayBuffer.isView(x)){const a=new Uint8Array(x.buffer,x.byteOffset,x.byteLength);return{binary:x.constructor.name,bytes:a.length,sha256:await hash(a)}}
+ if(x.__swBinary){const b=decode64(x.base64);fail(b.length===x.bytes,'二進位長度不符');return{binary:x.__swBinary==='TypedArray'?x.constructor:x.__swBinary,type:x.__swBinary==='Blob'?x.type:undefined,bytes:b.length,sha256:await hash(b)}}
+ if(Array.isArray(x)){const out=[];for(const i of x)out.push(await norm(i,d+1));return out}
+ const o={};for(const k of Object.keys(x).sort()){fail(!['__proto__','constructor','prototype'].includes(k),'保留欄位');o[k]=await norm(x[k],d+1)}return o}
+
+const objectDigest=async v=>digest(JSON.stringify(await norm(v)));
+async function readStatus(){let a;try{a=await openRead(ARCHIVE);const branches=await all(a,'branches');fail(branches.length===2,'雙版本保護庫不是兩份');const l=branches.find(v=>v.branchId==='laptop-original'),i=branches.find(v=>v.branchId==='ipad-return');fail(l&&i&&l.project?.id===i.project?.id&&l.project?.title==='雲端同步測試'&&i.project?.title==='雲端同步測試','保護庫不是指定的同一套測試作品');
+ const expected={laptop:l,ipad:i};for(const k of Object.keys(ED)){let db;try{db=await openRead(ED[k].db);const p=await all(db,'projects');fail(p.length===1&&p[0]?.id===expected[k].project.id,'作品櫃內容異常：'+ED[k].label);const w=await get(db,'work','current');fail(w&&typeof w==='object','草稿缺失：'+ED[k].label);const [ph,wh]=await Promise.all([objectDigest(p[0]),objectDigest(w)]);expected[k].currentProjectDigest=ph;expected[k].currentWorkDigest=wh;expected[k].unchanged=ph===expected[k].projectDigest&&wh===expected[k].workDigest;}finally{db?.close()}}
+ // The returned iPad branch is a verified edit of the original in this specific handoff chain.
+ // Never infer that relationship from a timestamp or just a differing SHA; it is grounded in SW3E6H's source provenance.
+ const safe=expected.laptop.unchanged&&expected.ipad.unchanged;
+ return {safe,expected};
+ }finally{a?.close()}}
+function renderLink(key,main){const a=document.createElement('a');a.className='pick'+(main?' primary':'');a.href=ED[key].url;a.textContent=(key==='ipad'?'📱 ':'💻 ')+('開啟'+ED[key].label+'編輯器');return a}
+$('check').addEventListener('click',async()=>{if(busy)return;busy=true;$('check').disabled=true;$('result').hidden=true;$('recommend').replaceChildren();$('status').textContent='正在唯讀核對雙版本與目前作品…';try{const v=await readStatus();const e=v.expected;
+ if(v.safe){
+  $('status').textContent=`✅ 兩套測試作品櫃與 SW3E6H 封存基準相符。
+✅ iPad 修改版是本輪已驗證的後續修改。
+✅ 可以直接開啟 iPad 修改版繼續做；筆電原始版保留不動。
+
+注意：這只代表目前這組已驗證的歷史版本，不表示 Firebase 已自動同步。`;
+  $('recommend').append(renderLink('ipad',true),renderLink('laptop',false));
+  $('why').textContent='推薦 iPad 修改版，是因為本輪明確驗證過從筆電原始版修改而來；不是因為 iPad 一定比較新。';
+ }else{
+  $('status').textContent=`⚠ 發現其中一個編輯器的內容已不同於封存基準。
+${e.laptop.unchanged?'✅':'⚠'} 筆電版：${e.laptop.unchanged?'與封存一致':'已有新修改'}
+${e.ipad.unchanged?'✅':'⚠'} iPad 版：${e.ipad.unchanged?'與封存一致':'已有新修改'}
+
+安全停止自動推薦：先保留兩份，沒有合併，也沒有覆蓋。`;
+  $('recommend').append(renderLink('laptop',false),renderLink('ipad',false));
+  $('why').textContent='請先選擇想檢視哪一份。本版沒有更新雲端，也不會自動替妳決定捨棄任何修改。';
+ }
+ $('result').hidden=false;
+ }catch(e){$('status').textContent=`⚠ 唯讀檢查停止：${e.message||String(e)}
+沒有修改任何作品、保護庫或 Firebase。`;
+ }finally{busy=false;$('check').disabled=false}});
+})();</script></body></html>
