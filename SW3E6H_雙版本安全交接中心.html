@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SW3E6H｜筆電雙版本安全交接中心</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;background:#f4f8f2;color:#2f4b39}*{box-sizing:border-box}body{margin:0;padding:12px}main{max-width:920px;margin:20px auto;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid #cbddce;border-radius:19px}h1{font-size:clamp(22px,3vw,29px)}p{line-height:1.8}button{font:inherit;border:0;border-radius:11px;background:#527c60;color:white;padding:12px 17px;font-weight:700;margin:5px 8px 7px 0;cursor:pointer}button.secondary{background:#e7f1e8;color:#34573d}button:disabled{opacity:.42;cursor:not-allowed}.warn{padding:12px 14px;background:#fff8e9;border-left:4px solid #c9964e;border-radius:9px}.status{background:#eaf3eb;padding:14px 16px;border-radius:11px;white-space:pre-wrap;line-height:1.85;overflow-wrap:anywhere;min-height:110px}small{color:#647a69;line-height:1.8;display:block}code{overflow-wrap:anywhere}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.step{padding:11px;border:1px solid #dce7da;border-radius:12px;background:#f7faf5;font-size:13px;text-align:center}@media(max-width:580px){.steps{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>🛡️ SW3E6H｜雙版本安全交接中心</h1>
+<p>這次把「筆電既有的測試作品」和「iPad 透過 Firebase 傳回、已驗證的修改版」在同一個畫面完成身分核對、差異判斷與雙版本保護。<strong>不用再重新匯出或傳送封包。</strong></p>
+<div class="warn"><strong>本階段安全界線：</strong>只接受同一套「雲端同步測試」作品。①唯讀檢查；②經確認後只新增到全新 <code>SW3E6H_SAFE_HANDOFF_V1</code> 保護庫，不能覆寫。正式貼圖資料庫、原隔離編輯器、Firebase、雲端 revisions 均不寫入。這還不是自動同步，也不會直接在筆電編輯器顯示 iPad 版。</div>
+<div class="steps"><div class="step">① 核對兩端作品與封包</div><div class="step">② 不覆寫保存兩版本</div><div class="step">③ 下載無內容報告</div></div>
+<button id="check">① 筆電：一鍵比對並預檢</button><button id="protect" disabled>② 確認保存雙版本</button><button id="receipt" class="secondary" disabled>③ 下載驗收報告</button>
+<div id="status" class="status" role="status">請使用昨天成功收到 iPad 修改版的同一台筆電、同一個 Chrome；先按①。操作不需要 Google 重新登入。</div>
+<small>原始資料來源：<code>SW3E5Z_ISOLATED_EDITOR_Projects_V113</code> 與 <code>SW3E6G_RETURN_SAFE_INBOX_V1</code>。驗證各自的作品 ID、SHA-256、圖片數與儲存草稿；先檢查新保護庫不存在，明確確認後才以 IndexedDB add() 原子新增兩份。驗收報告不含帳號、台詞、照片、原始檔及作品 ID。</small>
+</main><script>
+(()=>{'use strict';
+const EDITOR='SW3E5Z_ISOLATED_EDITOR_Projects_V113',INBOX='SW3E6G_RETURN_SAFE_INBOX_V1',ARCHIVE='SW3E6H_SAFE_HANDOFF_V1';
+const FMT='SW3E5Z_CORE_ISOLATED_PACKET_V1',MAX=4*1024*1024;
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
+let busy=false,pending=null,receipt=null;const fail=(ok,msg)=>{if(!ok)throw Error(msg)},show=s=>{$('status').textContent=s};
+const hash=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const digest=s=>hash(enc.encode(s));
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||Error('IndexedDB 操作失敗'))});
+function controls(){$('check').disabled=busy;$('protect').disabled=busy||!pending;$('receipt').disabled=busy||!receipt}
+async function exists(name){fail(typeof indexedDB.databases==='function','此瀏覽器不支援安全列舉資料庫');return (await indexedDB.databases()).some(x=>x.name===name)}
+async function openRead(name){fail(await exists(name),'找不到 '+name+'；請在昨天驗收的筆電 Chrome 操作');const r=indexedDB.open(name);r.onupgradeneeded=()=>r.transaction.abort();return rq(r)}
+async function all(db,store){fail(db.objectStoreNames.contains(store),'缺少資料表 '+store);return rq(db.transaction(store,'readonly').objectStore(store).getAll())}
+async function get(db,store,key){fail(db.objectStoreNames.contains(store),'缺少資料表 '+store);return rq(db.transaction(store,'readonly').objectStore(store).get(key))}
+function decode64(s){fail(typeof s==='string'&&s.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(s),'二進位 Base64 格式錯誤');return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function norm(x,d=0){fail(d<110,'資料結構太深');if(x==null||typeof x!=='object')return x;
+ if(x instanceof Blob)return{binary:'Blob',type:x.type,bytes:x.size,sha256:await hash(await x.arrayBuffer())};
+ if(x instanceof ArrayBuffer)return{binary:'ArrayBuffer',bytes:x.byteLength,sha256:await hash(x)};
+ if(ArrayBuffer.isView(x)){const a=new Uint8Array(x.buffer,x.byteOffset,x.byteLength);return{binary:x.constructor.name,bytes:a.length,sha256:await hash(a)}}
+ if(x.__swBinary){const b=decode64(x.base64);fail(b.length===x.bytes,'二進位長度不符');return{binary:x.__swBinary==='TypedArray'?x.constructor:x.__swBinary,type:x.__swBinary==='Blob'?x.type:undefined,bytes:b.length,sha256:await hash(b)}}
+ if(Array.isArray(x)){const out=[];for(const i of x)out.push(await norm(i,d+1));return out}
+ const o={};for(const k of Object.keys(x).sort()){fail(!['__proto__','constructor','prototype'].includes(k),'保留欄位');o[k]=await norm(x[k],d+1)}return o}
+const objectDigest=async x=>digest(JSON.stringify(await norm(x)));
+async function readPair(){let a,b;try{
+ a=await openRead(EDITOR);b=await openRead(INBOX);
+ const local=await all(a,'projects'),remote=await all(b,'packets');
+ fail(local.length===1,'筆電作品櫃不只一套測試作品，拒絕混入其他作品');
+ fail(remote.length===1,'iPad 回傳安全區不是恰好一份封包，拒絕自動選錯');
+ const l=local[0],r=remote[0];fail(l?.title==='雲端同步測試'&&typeof l.id==='string','本版只接受雲端同步測試作品');
+ fail(r?.source==='SW3E6G-ipad-return-immutable-cloud'&&typeof r.originalText==='string','回傳資料不是已驗收的 SW3E6G 封包');
+ const data=enc.encode(r.originalText);fail(data.byteLength>0&&data.byteLength<=MAX,'回傳原始資料過大或為空');
+ fail(await hash(data)===r.sha256&&/^[a-f0-9]{64}$/.test(r.sha256),'回傳封包 SHA-256 不相符');
+ const pack=JSON.parse(r.originalText);fail(pack?.format===FMT&&pack?.appVersion==='SW3E5Z'&&pack?.restoreSupported===false&&pack?.remoteSynced===false,'內層備份安全標記不符');
+ const {sha256OfPayload,...payload}=pack;fail(/^[a-f0-9]{64}$/.test(sha256OfPayload||'')&&await digest(JSON.stringify(payload))===sha256OfPayload,'內層 SHA-256 不符');
+ const main=pack.data?.main,ps=main?.projects?.entries;
+ fail(Array.isArray(ps)&&ps.length===1&&Array.isArray(main?.work?.entries)&&main.work.entries.length===1,'回傳包不是一套完整測試作品');
+ fail(Array.isArray(main.fonts?.entries)&&main.fonts.entries.length===0&&Array.isArray(main.accents?.entries)&&main.accents.entries.length===0,'回傳包含額外素材紀錄，本輪停止');
+ const rp=ps[0].value;fail(rp?.id===l.id&&rp?.title===l.title&&r.projectId===l.id,'雲端回傳與筆電不是同一套作品');
+ fail(Array.isArray(l.work?.photos)&&l.work.photos.length===1&&Array.isArray(rp.work?.photos)&&rp.work.photos.length===1,'測試作品圖片數量異常');
+ fail(!/甜甜|捲捲/.test(JSON.stringify(l))&&!/甜甜|捲捲/.test(r.originalText),'含正式作品標記，停止');
+ const localWork=await get(a,'work','current');fail(localWork&&typeof localWork==='object','筆電目前編輯草稿不存在');
+ const [localHash,remoteHash,localWorkHash,remoteWorkHash]=await Promise.all([objectDigest(l),objectDigest(rp),objectDigest(localWork),objectDigest(rp.work)]);
+ // The two branches must truly differ, otherwise don't create redundant archive.
+ fail(localHash!==remoteHash||localWorkHash!==remoteWorkHash,'兩端版本相同，無需雙版本保護');
+ fail(!(await exists(ARCHIVE)),'SW3E6H 保護庫已存在，拒絕覆蓋；請保留既有結果');
+ return{projectId:l.id,localProject:l,localWork,remoteProject:rp,remoteBackupText:r.originalText,returnPacketSha256:r.sha256,localHash,remoteHash,localWorkHash,remoteWorkHash};
+ }finally{a?.close();b?.close()}}
+async function guarded(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){show('⚠ 安全停止：'+(e.message||String(e))+'\n原隔離編輯器、正式作品及 Firebase 均未被本工具寫入。');pending=null}finally{busy=false;controls()}}
+$('check').onclick=()=>guarded(async()=>{pending=null;receipt=null;const p=await readPair();pending=p;show('✅ 筆電與 iPad 回傳封包已完整比對。\n✅ 測試作品 ID 相同，圖片各 1 張。\n✅ 回傳內、外兩層 SHA-256 相符。\n✅ 筆電版本與 iPad 修改版本確實不同。\n✅ SW3E6H 新保護庫尚不存在。\n\n目前只讀取，沒有寫入。\n可按②一次保存兩個不可覆寫分支。')});
+async function createArchive(){return new Promise((ok,no)=>{const req=indexedDB.open(ARCHIVE,1);req.onupgradeneeded=()=>{fail(req.result.objectStoreNames.length===0,'保護庫結構異常');req.result.createObjectStore('branches',{keyPath:'branchId'})};req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error||Error('保護庫建立失敗'));req.onblocked=()=>no(Error('其他分頁占用保護庫'))})}
+$('protect').onclick=()=>guarded(async()=>{const p=pending;fail(p,'請先比對');pending=null;
+ // Recheck sources immediately before preservation, don't trust stale in-memory snapshots.
+ const q=await readPair();fail(q.projectId===p.projectId&&q.localHash===p.localHash&&q.localWorkHash===p.localWorkHash&&q.remoteHash===p.remoteHash&&q.returnPacketSha256===p.returnPacketSha256,'比對後來源已有變動，停止');
+ let db;try{db=await createArchive();const rows=[{branchId:'laptop-original',projectId:p.projectId,project:p.localProject,work:p.localWork,projectDigest:p.localHash,workDigest:p.localWorkHash,source:'isolated-laptop-editor'},
+ {branchId:'ipad-return',projectId:p.projectId,project:p.remoteProject,originalBackupText:p.remoteBackupText,projectDigest:p.remoteHash,workDigest:p.remoteWorkHash,sourcePacketSha256:p.returnPacketSha256,source:'immutable-cloud-safe-inbox'}];
+ await new Promise((ok,no)=>{const tx=db.transaction('branches','readwrite');for(const row of rows)tx.objectStore('branches').add(row);tx.oncomplete=ok;tx.onerror=()=>no(tx.error||Error('保護庫新增失敗'));tx.onabort=()=>no(tx.error||Error('保護庫交易中止'))});
+ const items=await all(db,'branches');fail(items.length===2,'保存數量不符');const left=items.find(x=>x.branchId==='laptop-original'),right=items.find(x=>x.branchId==='ipad-return');
+ fail(left&&right&&left.projectId===right.projectId&&await objectDigest(left.project)===p.localHash&&await objectDigest(right.project)===p.remoteHash&&await objectDigest(left.work)===p.localWorkHash,'保護庫回讀摘要不相符');
+ // Explicitly prove same ID cannot be added a second time.
+ let blocked=false;try{await new Promise((ok,no)=>{const tx=db.transaction('branches','readwrite');tx.objectStore('branches').add({branchId:'laptop-original'});tx.oncomplete=ok;tx.onerror=()=>no(tx.error||Error('主鍵重複已阻止'));tx.onabort=()=>no(tx.error||Error('主鍵重複已阻止'))})}catch(e){if(e.name==='ConstraintError'||/主鍵重複|ConstraintError/.test(e.message||''))blocked=true;else throw e}fail(blocked,'重複新增保護尚未確認');
+ receipt={tool:'SW3E6H_SAFE_HANDOFF_GUARD_V1',checkedAt:new Date().toISOString(),branchCount:2,localVsRemoteDifferent:true,matchingProjectId:true,sourcePacketSha256Verified:true,innerPacketSha256Verified:true,localSnapshotVerified:true,archiveDb:ARCHIVE,archiveVerified:true,duplicateAddBlocked:true,originalEditorWritten:false,firebaseWritten:false,autoSyncEnabled:false};
+ show('✅ 兩份作品版本已保存到 SW3E6H 新保護庫。\n✅ 筆電原始版：摘要驗證通過。\n✅ iPad 修改版：摘要驗證通過。\n✅ 相同分支重複新增遭拒絕，沒有覆蓋。\n✅ 既有隔離編輯器與 Firebase 完全未寫入。\n\n請按③下載驗收報告；下一階段再安排安全切換到編輯器。');
+ }finally{db?.close()}});
+$('receipt').onclick=()=>{if(!receipt)return;const b=new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='SW3E6H_不含作品內容的交接驗收報告.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),12000)};
+controls();
+})();</script></body></html>
