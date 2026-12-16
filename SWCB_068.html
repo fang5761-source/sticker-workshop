@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWCB 068｜筆電與 iPad 雲端接力</title><style>
+:root{font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#234235;background:#f4f6f2}*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:850px;margin:auto;padding:24px;background:white;border-radius:18px;border:1px solid #dbe5dd}h1{font-size:25px;line-height:1.4}p{line-height:1.7}section{padding:14px 17px;border:1px solid #dce8df;border-radius:13px;margin:12px 0}button{font:600 16px system-ui;border:1px solid #88ad98;border-radius:9px;background:#e8f4ec;color:#215b3f;padding:11px 13px;cursor:pointer;margin:5px 4px 7px 0}button.primary{background:#276d4b;color:white}button:disabled{opacity:.45;cursor:not-allowed}pre{font:12px/1.6 ui-monospace,monospace;background:#f0f4f0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;max-height:300px;overflow:auto}.warn{color:#a84f25}.good{color:#28764d}.minor{color:#657669;font-size:14px}.step{font-weight:700;color:#345}#auth{font-weight:bold}
+</style></head><body><main>
+<h1>☁️ SWCB 068｜筆電 ↔ iPad 雙向接力</h1>
+<p>只使用一筆固定的<b>假作品</b>。筆電發布第 1 版，iPad 讀取並發布第 2 版，最後筆電驗證第 2 版、測試舊版不能覆蓋新版。資料只存在 <code>swcb068-v1</code> 專屬 R2 測試路徑。</p>
+<p>登入狀態：<span id="auth">檢查中…</span></p><p id="warning" class="warn" hidden>請從 GitHub Pages 的 HTTPS 網址開啟；本機檔案無法執行 Google 登入。</p>
+<button id="login">Google 登入</button><button id="refresh">更新雲端狀態</button>
+<section><div class="step">① 筆電操作</div><p>在筆電 Chrome 按下，建立假作品第 1 版。</p><button class="primary" id="laptop">① 筆電發布第 1 版</button></section>
+<section><div class="step">② iPad 操作</div><p>在 iPad Safari 開啟同一個網址、登入同一個 Google 帳號，按下這個按鈕。它會先讀取第 1 版，再發布第 2 版。</p><button class="primary" id="ipad">② iPad 接收並發布第 2 版</button></section>
+<section><div class="step">③ 回到筆電操作</div><p>筆電不需要重新整理本機存檔，直接按下：驗證雲端第 2 版，嘗試用舊版覆蓋（必須拒絕），最後清除假資料、產生報告。</p><button class="primary" id="verify">③ 筆電驗收接力並下載報告</button><button id="download" disabled>重新下載報告</button></section>
+<section><div class="step">測試狀態</div><p id="status">尚未開始。</p><pre id="details">等待操作。</pre></section>
+<section><p><b>失敗後清理：</b>如果流程中斷，可手動刪除 068 專屬假資料，重新由第一步開始；不會觸及正式作品。</p><button id="cleanup">清除 068 專屬假資料</button></section>
+<p class="minor">限制：用同一 Firebase 帳號在兩台真實裝置操作；這不是兩個不同帳號的存取隔離測試。裝置角色按鈕是操作流程提示，不是硬體安全認證。沒有讀寫正式小工坊 IndexedDB、字型、貼圖或「貼圖小工坊_備份044」。</p>
+</main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,getIdToken} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+const CFG={apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'};
+const ORIGIN='https://fang5761-source.github.io',W='https://sticker-r2-test.wpf610.workers.dev',KEY='SWCB068_LAPTOP_CHECKPOINT_V1';
+const $=id=>document.getElementById(id),enc=new TextEncoder();
+const MOCK={1:{format:'SWCB068_MOCK_V1',revision:1,workId:'mock-work-068',title:'雲端接力測試作品',edit:{caption:'筆電建立的第 1 版',layerX:20},source:'laptop'},2:{format:'SWCB068_MOCK_V1',revision:2,workId:'mock-work-068',title:'雲端接力測試作品',edit:{caption:'iPad 修改後的第 2 版',layerX:35},source:'ipad'}};
+const allowed=location.protocol==='https:'&&location.origin===ORIGIN;$('warning').hidden=allowed;
+const auth=getAuth(initializeApp(CFG));let user=null,busy=false,report=null;
+function errCheck(condition,message){if(!condition)throw new Error(message);}
+function msg(s){$('status').textContent=s;}
+function output(v){$('details').textContent=typeof v==='string'?v:JSON.stringify(v,null,2);}
+function controls(){for(const n of ['laptop','ipad','verify','cleanup','refresh'])$(n).disabled=!allowed||!user||busy;$('login').disabled=!allowed||!!user||busy;$('download').disabled=!report||busy;}
+async function sha(doc){let bytes=await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify(doc)));return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');}
+async function request(path,action,payload){let token=await getIdToken(user),headers={Authorization:'Bearer '+token};if(payload!==undefined)headers['Content-Type']='application/json';const u=W+path+(action?'?action='+action:'');const res=await fetch(u,{method:action?'POST':'GET',mode:'cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,body:payload===undefined?undefined:JSON.stringify(payload)});let data;try{data=await res.json();}catch{throw Error('RESPONSE_NOT_JSON HTTP '+res.status);}return{code:res.status,data};}
+function setBusy(v){busy=v;controls();}
+async function checkedState(rev){const r=await request('/relay-068');errCheck(r.code===200&&r.data.status==='STATE'&&r.data.revision===rev,'REMOTE_NOT_REV'+rev+': '+JSON.stringify(r.data));const hash=await sha(MOCK[rev]);errCheck(r.data.hash===hash&&JSON.stringify(r.data.document)===JSON.stringify(MOCK[rev]),'REMOTE_CONTENT_HASH_INVALID');if(rev===2)errCheck(r.data.parentHash===await sha(MOCK[1]),'PARENT_HASH_INVALID');return{hash,document:r.data.document};}
+function downloadReport(){if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SWCB_068_REPORT.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function run(handler){if(busy||!user||!allowed)return;setBusy(true);try{await handler();}catch(e){msg('未完成：'+e.message);output({error:String(e.message),note:'未通過的步驟不會標記 PASS；可以檢查網路後重試，必要時手動清除 068 假資料。'});}finally{setBusy(false);}}
+$('login').onclick=()=>run(async()=>{await signInWithPopup(auth,new GoogleAuthProvider());msg('Google 已登入。');});
+onAuthStateChanged(auth,u=>{user=u;$('auth').textContent=u?'已登入 ✓':'尚未登入';controls();});
+$('refresh').onclick=()=>run(async()=>{const r=await request('/relay-068');output(r.data);msg('雲端資料版本：'+(r.data.revision??'未知'));});
+$('laptop').onclick=()=>run(async()=>{
+ msg('筆電：檢查未登入是否拒絕…');const unauth=await fetch(W+'/relay-068',{mode:'cors',cache:'no-store'});errCheck(unauth.status===401,'UNAUTH_REQUEST_NOT_REJECTED');
+ msg('筆電：發布第 1 版…');const r=await request('/relay-068','start');errCheck(r.code===200&&r.data.status==='PUBLISHED'&&r.data.revision===1,'START_FAIL: '+JSON.stringify(r.data));
+ const check=await checkedState(1);localStorage.setItem(KEY,JSON.stringify({revision:1,hash:check.hash}));report=null;
+ output({laptopPublishedRevision:1,cloudHashVerified:true,unauthenticatedRejected:true,next:'在 iPad 開啟相同網址，按 ②。'});msg('筆電第 1 版已發布成功！現在換 iPad 按 ②。');
+});
+$('ipad').onclick=()=>run(async()=>{
+ msg('iPad：從 R2 取得筆電第 1 版…');const rev1=await checkedState(1);
+ msg('iPad：發布編輯後第 2 版…');const r=await request('/relay-068','reply',{seenRevision:1,seenHash:rev1.hash});errCheck(r.code===200&&r.data.status==='PUBLISHED'&&r.data.revision===2,'IPAD_PUBLISH_FAIL: '+JSON.stringify(r.data));const rev2=await checkedState(2);
+ output({ipadReceivedRevision:1,receivedHashVerified:true,ipadPublishedRevision:2,cloudHashVerified:rev2.hash===await sha(MOCK[2]),next:'回筆電按 ③。'});msg('iPad 已接收第 1 版並發布第 2 版！請回筆電按 ③。');
+});
+$('verify').onclick=()=>run(async()=>{
+ const checkpoint=JSON.parse(localStorage.getItem(KEY)||'null');errCheck(checkpoint?.revision===1&&checkpoint?.hash===await sha(MOCK[1]),'LAPTOP_CHECKPOINT_MISSING（請回原本發布第 1 版的筆電）');
+ msg('筆電：讀取 iPad 第 2 版…');const newVersion=await checkedState(2);
+ msg('筆電：模擬舊第 1 版企圖覆蓋…');const stale=await request('/relay-068','stale',{seenRevision:checkpoint.revision,seenHash:checkpoint.hash});errCheck(stale.code===409&&stale.data.status==='STALE_VERSION_REJECTED','STALE_WRITE_NOT_REJECTED: '+JSON.stringify(stale.data));
+ const verified=await checkedState(2);errCheck(verified.hash===newVersion.hash,'REV2_CHANGED_AFTER_STALE');
+ const draft={format:'SWCB_068_REAL_TWO_DEVICE_RELAY_V1',motherVersion:'V11.10.06',mode:'same-firebase-account-two-real-devices-fixed-mock-r2',formalProjectAccessed:false,formalDbModified:false,backupAccessed:false,firebaseWritten:false,noTokenInReport:true,checks:{noTokenRejected:true,laptopRevision1Published:true,ipadRevision1ReadAndRevision2Published:true,laptopRevision2Readback:true,staleRevision1Rejected:true,revision2Unchanged:true,cloudCleanup:false},status:'INCOMPLETE',warnings:['只證明同一 Firebase 帳號的固定假作品跨裝置接力；不代表正式作品已整合，也不是雙帳號權限驗證。']};
+ msg('筆電：清理 R2 專屬假資料…');const cleaned=await request('/relay-068','cleanup');const after=await request('/relay-068');errCheck(cleaned.code===200&&cleaned.data.status==='CLEANUP_PASS'&&after.data.status==='EMPTY','CLOUD_CLEANUP_FAIL');draft.checks.cloudCleanup=true;draft.status='TWO_DEVICE_FIXED_MOCK_RELAY_PASS';report=draft;localStorage.removeItem(KEY);output(draft);msg('068 雙裝置接力全部成功！報告已可下載。');downloadReport();
+});
+$('download').onclick=downloadReport;
+$('cleanup').onclick=()=>run(async()=>{const r=await request('/relay-068','cleanup');errCheck(r.code===200&&r.data.status==='CLEANUP_PASS','CLEANUP_FAIL');localStorage.removeItem(KEY);report=null;msg('068 專屬假資料已清除，可重新從筆電步驟 ① 開始。');output(r.data);});
+controls();
+</script></body></html>
