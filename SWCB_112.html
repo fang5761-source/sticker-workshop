@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWCB 112｜正式作品唯讀盤點</title>
+<style>
+:root{color-scheme:light;--g:#235f48;--bg:#f5f7f3;--line:#b9cfc1}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:17px/1.65 system-ui,sans-serif;color:#203a2e}main{max-width:840px;margin:28px auto;padding:18px}section{padding:24px;background:white;border:1px solid var(--line);border-radius:18px;margin-bottom:16px}h1{font-size:26px;line-height:1.35;margin:0 0 10px}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0 14px}.hint{color:#53695d;font-size:15px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{font:inherit;font-weight:650;border:1px solid #9dbca9;border-radius:12px;background:#eef7ef;color:var(--g);padding:15px 12px;text-align:center;cursor:pointer}button:hover{background:#e0f1e4}button:disabled{opacity:.5;cursor:default}#download{width:100%;background:var(--g);color:white;margin-top:16px}#status{padding:14px;border-left:5px solid #9dbca9;background:#f6f9f7;border-radius:8px;white-space:pre-wrap}#status[data-tone=ok]{border-color:#26845c}#status[data-tone=warn]{border-color:#bf8837}#status[data-tone=error]{border-color:#bd4b4b}.row{padding:10px 0;border-bottom:1px solid #e4ece6;overflow-wrap:anywhere}.row:last-child{border-bottom:0}#summary{white-space:pre-wrap}#issues{white-space:pre-wrap;color:#9a6325}.notice{color:#235f48;font-weight:600}@media(max-width:560px){main{margin:8px auto;padding:12px}section{padding:18px}.buttons{grid-template-columns:1fr}}
+</style></head><body><main>
+<section><h1>SWCB 112｜正式作品唯讀盤點</h1><p class="notice">160 關通過 · 這一版不修改或搬移任何資料。</p><p>讀取此瀏覽器中原本的正式作品櫃、尚未存進作品櫃的草稿、字型及 PNG 素材。報告只含作品名稱、數量、容量、識別碼與校驗摘要，不含貼圖圖檔、台詞或登入資訊。</p><p class="hint">先關閉其他小工坊編輯頁，避免盤點時同時修改作品。這個頁面不必登入，也不必部署 Worker。</p>
+<div class="buttons"><button id="laptop">161 筆電｜盤點正式資料</button><button id="ipad">162 iPad｜盤點正式資料</button></div></section>
+<section><h2>盤點結果</h2><div id="status" role="status">請按目前裝置對應的按鈕。</div><p id="summary"></p><div id="works"></div><p id="issues"></p><button id="download" disabled>下載本裝置盤點報告</button></section>
+</main><script>
+'use strict';
+const STICKER_FIELDS=['testPhotoX','testPhotoY','testPhotoScale','testPhotoRotation','testPhotoCornerRadius','testPhotoBrightness','testPhotoContrast','testPhotoSaturation','testPhotoOutlineWidth','testPhotoOutlineColor','testTextX','testTextY','testFontSize','testRotation','testLetterSpacing','testTextColor','testStrokeColor','testStrokeWidth','testCurve','testVertical','testFontFamily','testFontBoldness','testTextOpacity','testTextScaleX','testTextScaleY','testTextSkew','testCharLayout','testCharOffsets','testCharSource','testCharAngles','testCharAngleSource','testCharScales','testCharScaleSource','testCharRhythm','testCharRhythmStrength','testMainVisible','testMainGroupId','testMainGroupName','headSoftEnabled','headSoftSide','headSoftStart','headSoftWidth','cutoutEnabled'];
+const STICKER_DEFAULTS={testPhotoX:0,testPhotoY:0,testPhotoScale:100,testPhotoRotation:0,testPhotoCornerRadius:0,testPhotoBrightness:0,testPhotoContrast:0,testPhotoSaturation:0,testPhotoOutlineWidth:0,testPhotoOutlineColor:'#ffffff',testTextX:185,testTextY:45,testFontSize:40,testRotation:0,testLetterSpacing:0,testTextColor:'#a80b0b',testStrokeColor:'#ffffff',testStrokeWidth:8,testCurve:0,testVertical:false,testFontFamily:'rounded',testFontBoldness:0,testTextOpacity:100,testTextScaleX:100,testTextScaleY:100,testTextSkew:0,testCharLayout:'normal',testCharOffsets:[],testCharSource:'',testCharAngles:[],testCharAngleSource:'',testCharScales:[],testCharScaleSource:'',testCharRhythm:'none',testCharRhythmStrength:65,testMainVisible:true,testMainGroupId:null,testMainGroupName:null,headSoftEnabled:false,headSoftSide:'face',headSoftStart:58,headSoftWidth:38,cutoutEnabled:true};
+const PROJECT_DB='StickerWorkshop_Projects_V113',SHARED_DB='StickerWorkshop_SharedMaterials_V1';
+const FALLBACK='sticker-workshop-v113-fallback',OLD_FALLBACK='sticker-workshop-v9-demo-1';
+const UTF8=new TextEncoder(),el=id=>document.getElementById(id);
+const hex=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+const digest=async v=>hex(UTF8.encode(JSON.stringify(v)));
+const mb=n=>(n/1e6).toFixed(2)+' MB';
+const allowedImage=new Set(['png','jpeg','webp']);
+let report=null,busy=false;
+function status(message,tone=''){el('status').textContent=message;el('status').dataset.tone=tone;}
+function sortKeys(v){if(Array.isArray(v))return v.map(sortKeys);if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v).sort())if(v[k]!==undefined)o[k]=sortKeys(v[k]);return o;}return v;}
+function openExisting(name){return new Promise((resolve,reject)=>{
+ let absent=false;const req=indexedDB.open(name); // no requested version, never upgrade an existing database
+ req.onupgradeneeded=()=>{absent=true;req.transaction.abort();}; // abort creation of a non-existent database
+ req.onsuccess=()=>{if(absent){req.result.close();resolve(null);}else resolve(req.result);};
+ req.onerror=()=>absent?resolve(null):reject(req.error||Error('無法讀取本機資料庫'));
+ req.onblocked=()=>reject(Error('資料庫忙碌，請關閉其他小工坊頁面'));
+});}
+function readStores(db,names){return new Promise((resolve,reject)=>{
+ const present=names.filter(n=>db.objectStoreNames.contains(n)),result=Object.create(null);
+ if(!present.length){resolve(result);return;}
+ const tx=db.transaction(present,'readonly');
+ tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('本機資料讀取失敗'));tx.onabort=()=>reject(tx.error||Error('本機資料讀取中止'));
+ for(const n of present){
+  const store=tx.objectStore(n),a=store.getAll(),k=store.getAllKeys();
+  result[n]={keys:[],values:[]};a.onsuccess=()=>{result[n].values=a.result;};k.onsuccess=()=>{result[n].keys=k.result;};
+ }
+});}
+async function readExisting(name,names){
+ const db=await openExisting(name);if(!db)return {exists:false,version:null,stores:{}};
+ try{return {exists:true,version:db.version,stores:await readStores(db,names)};}finally{db.close();}
+}
+function valueAt(data,store,key){const s=data.stores[store];return s?s.values[s.keys.findIndex(x=>x===key)]:undefined;}
+function fallback(key,issues){
+ try{const raw=localStorage.getItem(key);if(raw===null)return null;return JSON.parse(raw);}catch{issues.add('本機舊備用資料無法解析');return null;}
+}
+function workLike(w){return w&&typeof w==='object'&&!Array.isArray(w)&&(!!w.name||!!w.photos?.length||!!w.scripts?.length);}
+function canonicalWork(w){
+ const exclude=new Set(['page','step','testStickerIndex','selectedLayer','extraLayers','layerOrder','characters','projects','selectedCharacter','__roundedDefaultUpgraded','scriptReviewIndex',...STICKER_FIELDS]);
+ const x=Object.create(null);
+ for(const k of Object.keys(w))if(!exclude.has(k))x[k]=w[k];
+ x.stickerEdits=structuredClone(w.stickerEdits||{});x.stickerShots=x.stickerShots||{};x.stickerSignatures=x.stickerSignatures||{};
+ for(let i=0;i<(w.scripts?.length||0);i++){
+  const v=x.stickerEdits[i]||{};
+  for(const k of STICKER_FIELDS)v[k]=v[k]??STICKER_DEFAULTS[k];
+  v.extraLayers=v.extraLayers||[];if(!v.layerOrder||v.layerOrder.length<2)delete v.layerOrder;
+  x.stickerEdits[i]=v;
+ }
+ if(x.scriptCandidates===undefined)x.scriptCandidates={};
+ return x;
+}
+async function analyze(data,shared,legacy,role){
+ const warnings=new Set(),assets=new Map(),dataCache=new Map(),fontIds=new Set(),accentIds=new Set(),rows=[];
+ const formalFonts=data.stores.fonts?.values||[],formalAccents=data.stores.accents?.values||[];
+ const fontSet=new Set(formalFonts.map(f=>f?.id)),accentSet=new Set(formalAccents.map(f=>f?.id));
+ function bytesOfData(v){const m=/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/i.exec(v);if(!m)throw Error('不支援的內嵌素材格式');return {type:m[1].toLowerCase(),bytes:Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))};}
+ async function record(bytes,kind,set){
+  const sha=await hex(bytes);const prior=assets.get(sha);
+  if(prior&&prior.kind!==kind)warnings.add('相同素材出現不同格式標記');
+  if(!prior)assets.set(sha,{sha,kind,bytes:bytes.byteLength});
+  if(set)set.add(sha);return sha;
+ }
+ async function walk(v,used=new Set(),refs=null,depth=0){
+  if(depth>100)throw Error('作品資料層級過深');
+  if(typeof v==='string'){
+   if(refs){if(/^custom_[a-f0-9]{18}$/.test(v))refs.fonts.add(v);if(/^my_png_[a-z0-9_]+$/i.test(v))refs.accents.add(v);}
+   if(/^data:/i.test(v)){
+    let item=dataCache.get(v);
+    if(!item){try{const a=bytesOfData(v),kind=a.type.startsWith('image/')?a.type.slice(6):a.type;
+      const sha=await record(a.bytes,kind);item={sha,kind,bytes:a.bytes.byteLength};dataCache.set(v,item);
+     }catch{warnings.add('發現未支援的內嵌素材');return {$unsupported:await hex(UTF8.encode(v))};}}
+    if(!allowedImage.has(item.kind))warnings.add('發現待適配的素材格式：'+item.kind);
+    if(item.bytes>8000000)warnings.add('有單張圖片超過目前試用版 8 MB 限制');
+    used.add(item.sha);return {$asset:item.sha,kind:item.kind};
+   }
+   if(/^blob:/i.test(v)){warnings.add('發現暫時性素材引用，正式接軌前需確認');return {$unsupported:await hex(UTF8.encode(v))};}
+   return v;
+  }
+  if(v instanceof Blob){const b=new Uint8Array(await v.arrayBuffer()),sha=await record(b,'blob',used);return {$asset:sha,kind:'blob'};}
+  if(Array.isArray(v)){const a=[];for(const x of v)a.push(await walk(x,used,refs,depth+1));return a;}
+  if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v).sort())if(v[k]!==undefined)o[k]=await walk(v[k],used,refs,depth+1);return o;}
+  return v;
+ }
+ async function summarize(w,id,title,source,updatedAt=null){
+  if(!workLike(w))return null;
+  const used=new Set(),refs={fonts:new Set(),accents:new Set()};
+  const compact=await walk(canonicalWork(w),used,refs),raw=await walk(w,used,refs);
+  refs.fonts.forEach(x=>fontIds.add(x));refs.accents.forEach(x=>accentIds.add(x));
+  const fingerprint=await digest(sortKeys(compact)),fullFingerprint=await digest(sortKeys(raw));
+  const pngCount=Object.values(w.stickerShots||{}).filter(s=>typeof s==='string'&&s.startsWith('data:image/png;base64,')).length;
+  const item={source,id:typeof id==='string'?id:null,title:String(title||w.projectTitle||w.name||'未命名').slice(0,120),updatedAt:Number.isFinite(updatedAt)?updatedAt:null,planned:Number(w.count)||0,scriptCount:Array.isArray(w.scripts)?w.scripts.length:0,savedPngCount:pngCount,photoCount:Array.isArray(w.photos)?w.photos.length:0,characterCount:Array.isArray(w.characters)?w.characters.length:0,fingerprint,fullFingerprint,assetShas:[...used].sort(),fontIds:[...refs.fonts].sort(),accentIds:[...refs.accents].sort()};
+  rows.push(item);return item;
+ }
+ const originals=data.stores.projects?.values||[];
+ const seen=new Set();
+ for(const row of originals){
+  if(!workLike(row?.work)){warnings.add('正式作品櫃中有未辨識的作品紀錄');continue;}
+  if(!row.id||row.id!==row.work.workId||seen.has(row.id))warnings.add('正式作品 ID 需要核對');
+  seen.add(row.id);await summarize(row.work,row.id,row.title,'cabinet',row.updatedAt);
+ }
+ const current=valueAt(data,'work','current');
+ const draft=await summarize(current,current?.workId,current?.projectTitle,'current');
+ if(draft){
+  const match=rows.find(r=>r.source==='cabinet'&&r.id&&r.id===draft.id);
+  draft.relation=!match?'UNSAVED_OR_OTHER':match.fingerprint===draft.fingerprint?'SAME_AS_CABINET':'DIFFERENT_FROM_CABINET';
+ }
+ if(Array.isArray(legacy.projects))for(const r of legacy.projects){if(workLike(r?.work))await summarize(r.work,r.id,r.title,'fallback-cabinet',r.updatedAt);}
+ for(const [source,w] of [['fallback-current',legacy.current],['legacy-current',legacy.old]])if(workLike(w))await summarize(w,w.workId,w.projectTitle,source);
+ const fonts=[];
+ for(const f of formalFonts){
+  if(!(f?.blob instanceof Blob)||!f.id){warnings.add('發現不完整的自訂字型紀錄');continue;}
+  const b=new Uint8Array(await f.blob.arrayBuffer()),sha=await record(b,'font');
+  fonts.push({id:f.id,sha,bytes:b.byteLength,referenced:fontIds.has(f.id)});
+  if(b.byteLength>35000000)warnings.add('有字型超過目前試用版 35 MB 限制');
+ }
+ const accents=[];
+ for(const a of formalAccents){
+  if(!a?.id||typeof a.source!=='string'){warnings.add('發現不完整的 PNG 裝飾紀錄');continue;}
+  let info;try{const p=bytesOfData(a.source),kind=p.type.slice(6);info={sha:await record(p.bytes,kind),bytes:p.bytes.byteLength,kind};}catch{warnings.add('發現無法讀取的 PNG 裝飾');continue;}
+  accents.push({id:a.id,...info,referenced:accentIds.has(a.id)});
+ }
+ const missingFonts=[...fontIds].filter(x=>!fontSet.has(x)),missingAccents=[...accentIds].filter(x=>!accentSet.has(x));
+ if(missingFonts.length)warnings.add('有作品引用的字型未出現在此裝置字型庫');
+ if(missingAccents.length)warnings.add('有作品引用的 PNG 裝飾未出現在此裝置素材庫');
+ const auxiliary=[];
+ const workStore=data.stores.work;
+ if(workStore)for(let i=0;i<workStore.keys.length;i++){
+  const k=workStore.keys[i];if(k==='current')continue;
+  const used=new Set(),v=await walk(workStore.values[i],used);
+  auxiliary.push({key:String(k),fingerprint:await digest(sortKeys(v)),assetShas:[...used].sort()});
+ }
+ const phraseRows=shared.stores.phrases?.values||[];
+ let phraseFingerprint=null;if(phraseRows.length)phraseFingerprint=await digest(sortKeys(phraseRows));
+ const auxFallback=[];
+ for(const [key,v] of Object.entries(legacy.auxiliary||{}))if(v!==null&&v!==undefined)auxFallback.push({key,fingerprint:await digest(sortKeys(await walk(v)))});
+ const all=[...assets.values()].sort((a,b)=>a.sha.localeCompare(b.sha)),assetBySha=new Map(all.map(a=>[a.sha,a]));
+ const primary=rows.filter(r=>r.source==='cabinet'||r.source==='current');
+ const references=new Set(primary.flatMap(r=>r.assetShas));
+ fonts.filter(f=>f.referenced).forEach(f=>references.add(f.sha));accents.filter(a=>a.referenced).forEach(a=>references.add(a.sha));
+ const sum=shas=>[...shas].reduce((n,x)=>n+(assetBySha.get(x)?.bytes||0),0);
+ const fallbackCount=rows.filter(r=>r.source.startsWith('fallback')||r.source==='legacy-current').length;
+ if(fallbackCount)warnings.add('另有舊備用資料，須分開核對，不能直接併入正式作品櫃');
+ if(draft?.relation==='DIFFERENT_FROM_CABINET'||draft?.relation==='UNSAVED_OR_OTHER')warnings.add('目前草稿與作品櫃不同，正式接軌須保留兩者');
+ if(originals.length>8||references.size>200||sum(references)>70000000)warnings.add('正式作品資料超過先前試用版容量，正式同步護欄需另行規劃');
+ return {format:'SWCB112_READONLY_INVENTORY_V1',role,createdAt:new Date().toISOString(),origin:location.origin,readOnly:true,networkWrites:0,formalDatabase:{exists:data.exists,version:data.version,stores:Object.keys(data.stores)},sharedDatabase:{exists:shared.exists,version:shared.version,stores:Object.keys(shared.stores)},counts:{cabinet:originals.length,recognizedCabinet:rows.filter(r=>r.source==='cabinet').length,currentDraft:draft?1:0,fallbackRecords:fallbackCount,fonts:formalFonts.length,accents:formalAccents.length,phrases:phraseRows.length,assets:all.length,totalAssetBytes:all.reduce((n,a)=>n+a.bytes,0),primaryAssetCount:references.size,primaryAssetBytes:sum(references)},works:rows,fonts,accents,assets:all,auxiliary,phraseFingerprint,auxFallback,missingFonts,missingAccents,warnings:[...warnings]};
+}
+function render(r){
+ const c=r.counts,gate=r.role==='laptop'?161:162;
+ el('summary').textContent='正式作品櫃：'+c.recognizedCabinet+' 份\n目前草稿：'+c.currentDraft+' 份\n自訂字型：'+c.fonts+' 款；PNG 裝飾：'+c.accents+' 款；收藏台詞：'+c.phrases+' 則\n素材去重後總量：'+mb(c.totalAssetBytes)+'，共 '+c.assets+' 個素材\n來源：'+r.origin;
+ const target=el('works');target.replaceChildren();
+ const labels={cabinet:'正式作品櫃',current:'目前草稿','fallback-cabinet':'舊備用作品','fallback-current':'舊備用草稿','legacy-current':'更舊備用草稿'};
+ for(const w of r.works){
+  const node=document.createElement('div');node.className='row';const title=document.createElement('strong');title.textContent=labels[w.source]+'｜'+w.title;node.append(title,document.createElement('br'),document.createTextNode('已存成品 '+w.savedPngCount+' 張／台詞 '+w.scriptCount+' 張'));target.append(node);
+ }
+ el('issues').textContent=r.warnings.length?'需核對事項（資料仍完全保留）：\n'+r.warnings.join('\n'):'';
+ const empty=!r.formalDatabase.exists||(!c.recognizedCabinet&&!c.currentDraft);
+ status(gate+' 盤點完成。'+(empty?'未發現此瀏覽器中有正式作品；若原本有作品，請回報，先不要搬移。':'已完成正式本機資料唯讀盤點。')+'\n請下載本裝置盤點報告給小樂。',empty||r.warnings.length?'warn':'ok');
+ el('download').disabled=false;
+}
+async function inventory(role){
+ if(busy)return;busy=true;report=null;el('download').disabled=true;el('laptop').disabled=el('ipad').disabled=true;el('summary').textContent='';el('works').replaceChildren();el('issues').textContent='';
+ try{
+  if(!crypto.subtle||location.origin!=='https://fang5761-source.github.io')throw Error('請使用部署後 GitHub Pages 網址開啟');
+  status('讀取正式資料庫中，請勿關閉頁面…');
+  const data=await readExisting(PROJECT_DB,['work','projects','fonts','accents']),shared=await readExisting(SHARED_DB,['phrases']);
+  const errors=new Set(),legacy={projects:fallback(FALLBACK+'-projects',errors),current:fallback(FALLBACK,errors),old:fallback(OLD_FALLBACK,errors),auxiliary:{}};
+  for(const key of [FALLBACK+'-phrase-library-v1','sticker-workshop-text-character-recipes-v1','sticker-color-palette-v1','sticker-workshop-font-prefs-11938'])legacy.auxiliary[key]=fallback(key,errors);
+  status('正在核對作品、素材及版本指紋，不會上傳資料…');
+  const result=await analyze(data,shared,legacy,role);result.warnings.push(...errors);
+  report=result;render(result);
+ }catch(e){status('盤點暫停：'+(e.message||String(e))+'。原本資料未修改。','error');}
+ finally{busy=false;el('laptop').disabled=el('ipad').disabled=false;}
+}
+function download(){
+ if(!report)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='SWCB_112_'+(report.role==='laptop'?'LAPTOP':'IPAD')+'_REPORT.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+el('laptop').addEventListener('click',()=>inventory('laptop'));el('ipad').addEventListener('click',()=>inventory('ipad'));el('download').addEventListener('click',download);
+
+</script></body></html>
