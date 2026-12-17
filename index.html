@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>貼圖小工坊 V11.9.99｜PNG選色不跳位</title>
+<title>貼圖小工坊 V11.10.07｜雲端同步</title>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./apple-touch-icon.png">
 <!-- 如選用線上字體，才動態請求 Google Fonts；預設不下載字型。 -->
 <style>
 :root{--ink:#34463b;--muted:#78847a;--sage:#688b76;--light:#e8f0e9;--cream:#faf8f1;--line:#e4e5dc;--peach:#f6e9dc}
@@ -823,6 +825,14 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
 .gallery-line-card p{font-size:12px;color:#718276;margin:8px 0;line-height:1.5}
 .gallery-line-card button{min-height:36px}
 @media(max-width:560px){.gallery-line-cover-grid{grid-template-columns:1fr}.gallery-line-cover-zone{padding:12px}}
+
+/* V11.10.05 — direct project sticker title editing; never changes PNG/text layers. */
+.editor-name-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1px solid #dfe8dc;background:#fffefa;border-radius:11px;padding:8px 11px;margin:8px 0 12px;min-height:45px}
+.editor-name-inline .editor-name-prefix{font-size:12px;color:#6a806e;white-space:nowrap}
+.editor-name-inline strong{font-size:15px;overflow-wrap:anywhere;min-width:0;flex:1}
+.editor-name-inline button{font-size:12px;padding:5px 9px}
+.editor-name-inline .editor-name-input{flex:1;min-width:110px;border:2px solid #6e9b79;border-radius:8px;background:white;color:#2f4e39;padding:6px 8px;font-size:15px}
+.editor-name-inline [hidden]{display:none!important}
 </style><style>
 /* V11.9.8: one-tap palette with actual illustrated thumbnails; old Unicode glyphs optional. */
 .accent-palette[hidden]{display:none!important}
@@ -1194,8 +1204,85 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
 #sticker-color-popover .palette-tip{font-size:11px;color:#6c806e;margin-top:8px}
 @media(max-width:390px){#sticker-color-popover{width:calc(100vw - 18px);padding:11px}.palette-trigger{font-size:11px;padding:6px 7px}}
 
+
+/* V11.10.06｜雲端入口僅登入與顯示狀態，絕不讀寫或同步正式作品 */
+.sw-version{font:700 12px/1.2 system-ui,sans-serif;background:#e9f0e8;color:#496653;border-radius:20px;padding:5px 9px;white-space:nowrap;letter-spacing:0}
+.sw-cloud-trigger{border:1px solid #d2dfd3;border-radius:9px;background:#f7fbf6;color:#3c6952;font:600 12px/1.35 inherit;padding:7px 9px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.sw-header-brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.sw-header-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sw-cloud-dialog{border:1px solid #d6e1d6;border-radius:16px;padding:17px 18px;background:#fffefa;max-width:390px;width:calc(100% - 20px);box-shadow:0 14px 45px #334d3929;color:#34463b}
+.sw-cloud-dialog::backdrop{background:#263c3288}
+.sw-cloud-dialog h2{font-size:19px;margin:0 0 8px}
+.sw-cloud-dialog p{font-size:13px;line-height:1.65;margin:8px 0;color:#5b6e60}
+.sw-cloud-dialog .sw-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.sw-cloud-dialog button{border-radius:9px;border:1px solid #bbd0be;background:#e9f2ea;padding:8px 12px;color:#355b44;font-size:13px;font-weight:650}
+.sw-cloud-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.sw-cloud-dialog #swCloudMessage{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#4f6556}
+@media(max-width:700px){header{flex-wrap:wrap}.brand{font-size:19px}.sw-cloud-trigger{max-width:180px}}
 </style></head><body>
-<header><div class="brand">🌿 貼圖小工坊</div><div style="display:flex;gap:8px;align-items:center"><span id="saveIndicator">準備載入</span></div></header>
+<style>
+.sw-cloud-trigger{max-width:none!important;font-size:14px!important;line-height:1.45!important;padding:9px 12px!important}
+.sw-cloud-trigger[data-tone=ok]{border-color:#a3c5af;color:#216644;background:#eef9ef}
+.sw-cloud-trigger[data-tone=error]{border-color:#e0b5b2;color:#9b4444;background:#fff4f2}
+#sw110Panel{width:min(560px,calc(100% - 22px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border:1px solid #a9c1af;border-radius:18px;color:#34463b;background:#fffefa;font:16px/1.6 system-ui,sans-serif}
+#sw110Panel::backdrop{background:#263c3288}
+#sw110Panel h2{font-size:22px;margin:0}
+#sw110Panel h3{font-size:17px;margin:0 0 8px}
+#sw110Panel p{margin:7px 0 10px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#sw110Panel .sw114-section{border-top:1px solid #e1e8df;margin-top:15px;padding-top:15px}
+#sw110Panel .sw114-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sw110Panel .sw114-info{color:#52685a;font-size:14px}
+#sw110Panel .sw114-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#sw110Panel button{border:1px solid #bdcebf;border-radius:10px;padding:9px 13px;color:#315b43;background:#eef5eb;font:inherit;font-weight:650;cursor:pointer}
+#sw110Panel button.sw114-main{color:white;background:#507c61;border-color:#507c61}
+#sw110Panel button:disabled{opacity:.5;cursor:not-allowed}
+#sw110Panel input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#507c61}
+#sw110Status{padding:12px;border-left:5px solid #9ab2a8;background:#f4f8f2;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#sw110Status[data-tone=ok]{border-color:#23855c}#sw110Status[data-tone=error]{border-color:#c54d52;background:#fff1ef}
+#sw110Panel details summary{cursor:pointer;color:#3c6952;font-weight:650}
+#sw110Panel details{margin-top:12px}
+@media(max-width:600px){#sw110Panel{padding:16px}.sw-cloud-trigger{font-size:13px!important;padding:8px 9px!important}}
+</style>
+<dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
+ <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
+ <p class="sw114-info">貼圖小工坊 V11.10.07 · SWCB 114</p>
+ <section class="sw114-section" aria-labelledby="sw114SyncTitle">
+  <h3 id="sw114SyncTitle">☁️ 雲端維護中心</h3>
+  <p id="sw110Auth" role="status">正在確認登入狀態…</p>
+  <div class="sw114-actions">
+   <button type="button" id="sw110Login" onclick="sw110Login()" disabled>Google 登入</button>
+   <button type="button" id="sw110Logout" onclick="sw110Logout()" hidden>登出</button>
+  </div>
+  <p><label><input type="checkbox" id="sw110Enable" onchange="sw110Enable(this.checked)"> 啟用雲端同步</label></p>
+  <div id="sw110Status" role="status" aria-live="polite">正在確認同步狀態…</div>
+  <p id="sw110Revision" class="sw114-info">雲端版本：尚未確認</p>
+  <p id="sw114LastSync" class="sw114-info">最後成功同步：尚未確認</p>
+  <p class="sw114-info">修改後按「儲存這張」或「存進作品櫃」才會交接到雲端。換裝置前請確認已同步。</p>
+  <div class="sw114-actions"><button type="button" class="sw114-main" onclick="sw114CheckSync()">立即檢查同步</button></div>
+ </section>
+ <section class="sw114-section" aria-labelledby="sw114StorageTitle">
+  <h3 id="sw114StorageTitle">儲存空間</h3>
+  <p id="sw110Quota">雲端素材預留：尚未確認</p>
+  <p class="sw114-info">包含歷次素材保留，作品櫃最多 12 份，當前素材上限 150 MB。暫不自動刪除雲端作品或歷次素材。</p>
+ </section>
+ <section class="sw114-section" aria-labelledby="sw114BackupTitle">
+  <h3 id="sw114BackupTitle">備份與資料保護</h3>
+  <p>從首頁或「我的貼圖作品」的「下載備份」保留 JSON 檔。舊作品可使用「匯入備份」加入，不會修改原始備份。</p>
+  <details id="sw114Recovery"><summary>同步遇到版本衝突時</summary>
+   <p class="sw114-info">平常不需要操作。若同步提示雲端版本已變更，可在確認保留本機舊資料後接收雲端最新版。</p>
+   <div class="sw114-actions"><button type="button" id="sw111Receive158" onclick="sw111Receive158()">安全接收雲端最新版</button><button type="button" onclick="sw111DownloadRecovery()">下載本機復原包</button></div>
+   <p id="sw111RecoveryInfo" role="status" class="sw114-info"></p>
+   <p class="sw114-info">復原包不是一般作品備份；請自行保留，不要直接匯入。</p>
+  </details>
+  <div class="sw114-actions"><button type="button" onclick="sw110Download()">下載同步診斷報告</button></div>
+ </section>
+ <div hidden><input type="file" id="sw111File" accept=".json,application/json"><span id="sw111Selected"></span><button type="button" id="sw111Import" disabled>匯入備份</button></div>
+</dialog>
+
+
+
+<header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.10.07｜SWCB 114</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><span id="saveIndicator">準備載入</span></div></header>
+
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
  <section class="phrase-dialog">
   <div class="phrase-head"><h2 id="phraseHeading">🗂️ 我的素材庫｜台詞抽屜</h2><button type="button" class="btn ghost" onclick="closePhraseDrawer()">✕ 關閉</button></div>
@@ -1356,6 +1443,12 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
  </div>
 </div>
 <script>
+const sw094Storage={
+ getItem(key){return window.localStorage.getItem('SWCB_FORMAL_V1__'+String(key));},
+ setItem(key,value){return window.localStorage.setItem('SWCB_FORMAL_V1__'+String(key),value);},
+ removeItem(key){return window.localStorage.removeItem('SWCB_FORMAL_V1__'+String(key));}
+};
+
 let geminiKey='';let aiBusy=false;
 const LEGACY_KEY='sticker-workshop-v9-demo-1';
 const KEY='sticker-workshop-v113-fallback';
@@ -1363,7 +1456,7 @@ let cutoutBusy=false; const cutoutSession=new Map();
 const MODEL='gemini-3.5-flash-lite';
 const sample=[['早安呀！','一早就想跟大家打招呼，精神滿滿。'],['真的假的？！','這消息也太突然，忍不住愣住。'],['好喔～','嘴上答應了，心裡還在慢慢消化。'],['謝謝你❤️','收到這份心意，真的好開心。'],['等等我！','先別走，我馬上就來。'],['累癱了…','今天的電量已經見底。'],['收到！','明白任務，準備行動。'],['晚安安','今天辛苦了，明天再聊。']];
 const initial=()=>({page:'home',step:0,mode:'photo',name:'',personality:'呆萌、愛撒嬌',theme:'日常通用',themeCustom:'',directorNote:'',count:8,photos:[],scripts:[],approved:false,characters:[],projects:[],selectedCharacter:null,projectTitle:'',photoNotes:'',photoNotesPhotoCount:0,intention:'讓對方一眼感受到我的心意',tone:'自然',voice:'融合（以發送者為主）',recipient:'不限對象',perVoices:{},photoAssignments:{},photoNotesPhotoCount:0,scriptReviewIndex:0,scriptCandidates:{},rerollTones:{},rerollHistory:{},stickerCustomTitles:{}});
-let state;try{state={...initial(),...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY)||'{}')}}catch{state=initial()}
+let state;try{state={...initial(),...JSON.parse(sw094Storage.getItem(KEY)||sw094Storage.getItem(LEGACY_KEY)||'{}')}}catch{state=initial()}
 function upgradeRoundedDefault(){
  const patch=view=>{if(!view||typeof view!=='object')return;
   if(!view.testFontFamily||view.testFontFamily==='bold')view.testFontFamily='rounded';
@@ -1395,13 +1488,13 @@ function loadStickerEdit(i){
  characterDragMode=false;activeCharacterDrag=null;selectedCharacterGlyph=null;
  const x=state.stickerEdits?.[i]||{};
  for(const k of STICKER_FIELDS)state[k]=x[k]??STICKER_DEFAULTS[k];
- state.extraLayers=JSON.parse(JSON.stringify(x.extraLayers||[]));state.layerOrder=Array.isArray(x.layerOrder)?x.layerOrder.slice():null;state.headSoftEnabled=false;state.selectedLayer='main';
+ state.extraLayers=JSON.parse(JSON.stringify(x.extraLayers||[]));state.layerOrder=Array.isArray(x.layerOrder)?x.layerOrder.slice():null;state.selectedLayer='main';
 }
 function snapshotWork(){
  const copy={...state}; delete copy.projects; // 舊版快照不再層層複製
  return JSON.parse(JSON.stringify(copy));
 }
-const STORAGE_DB='StickerWorkshop_Projects_V113';
+const STORAGE_DB='StickerWorkshop_Cloud_Projects_V1';
 let storageDb=null, storageReady=false, saveTimer=null, storageWrite=Promise.resolve(), fallbackWarned=false;
 const statusNode=()=>document.getElementById('saveIndicator');
 function storageStatus(message){const e=statusNode();if(e)e.textContent=message;}
@@ -1426,7 +1519,7 @@ function persistNow(){
  clearTimeout(saveTimer); const data=snapshotWork();
  storageWrite=storageWrite.catch(()=>{}).then(async()=>{
   if(storageDb){await dbPut('work','current',data);storageStatus('✓ 已自動保存');}
-  else{const serial=JSON.stringify(data);if(serial.length>3500000)throw Error('儲存空間有限，請下載作品備份');localStorage.setItem(KEY,serial);storageStatus('✓ 已保存（備用方式）');}
+  else{const serial=JSON.stringify(data);if(serial.length>3500000)throw Error('儲存空間有限，請下載作品備份');sw094Storage.setItem(KEY,serial);storageStatus('✓ 已保存（備用方式）');}
  });return storageWrite;
 }
 function workId(){if(!state.workId)state.workId='work-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);return state.workId;}
@@ -1458,11 +1551,12 @@ async function saveCurrentProject(silent=false){
  const record={id,title,updatedAt:Date.now(),work:snapshotWork()};
  try{
   if(storageDb){await dbPut('projects',record);await persistNow();}
-  else{const list=JSON.parse(localStorage.getItem(KEY+'-projects')||'[]');const at=list.findIndex(x=>x.id===id);if(at<0)list.push(record);else list[at]=record;localStorage.setItem(KEY+'-projects',JSON.stringify(list));await persistNow();}
+  else{const list=JSON.parse(sw094Storage.getItem(KEY+'-projects')||'[]');const at=list.findIndex(x=>x.id===id);if(at<0)list.push(record);else list[at]=record;sw094Storage.setItem(KEY+'-projects',JSON.stringify(list));await persistNow();}
+  try{await sw110Saved(record.work)}catch(e){sw110Status('本機已保存，雲端待辦建立失敗：'+e.message,'error');}
   if(!silent){storageStatus('✓ 已存進作品櫃');alert('已存好！之後可從「我的貼圖作品」繼續修改。');}return true;
  }catch(e){console.error(e);storageStatus('儲存失敗');if(!silent)alert('保存失敗，建議先「下載作品備份」。');return false;}
 }
-async function listSavedProjects(){return storageDb?(await dbAll('projects')).sort((a,b)=>b.updatedAt-a.updatedAt):JSON.parse(localStorage.getItem(KEY+'-projects')||'[]').sort((a,b)=>b.updatedAt-a.updatedAt);}
+async function listSavedProjects(){return storageDb?(await dbAll('projects')).sort((a,b)=>b.updatedAt-a.updatedAt):JSON.parse(sw094Storage.getItem(KEY+'-projects')||'[]').sort((a,b)=>b.updatedAt-a.updatedAt);}
 // 作品櫃封面直接引用既有的成品 PNG，不另存一份縮圖，不會增加作品儲存容量。
 // 優先使用最前面已保存的成品；尚未存成品的舊作品則顯示主角參考照。
 function safeCoverDataUrl(value){return typeof value==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(value)?value:'';}
@@ -1479,7 +1573,7 @@ function projectCard(item){
  const cover=projectCover(work);
  const viewAction=`openEnjoyGallery(decodeURIComponent('${encodeURIComponent(String(item.id))}'))`;
  const preview=cover?`<button type="button" class="cabinet-cover-button" onclick="${viewAction}" title="點圖片欣賞整套作品"><div class="cabinet-cover"><img class="cabinet-project-thumb" src="${cover.src}" alt="${esc(item.title)}的代表圖片" loading="lazy"></div></button><p class="cabinet-cover-note">${esc(cover.label)}</p>`:`<div class="cabinet-cover cabinet-no-cover"><span>🐾</span><small>尚無貼圖縮圖</small></div>`;
- return `<div class="project-tile cabinet-project">${preview}<h3>${esc(item.title)}</h3><p class="hint">${esc(work.name||'未命名')} · ${done}/${total} 張已保存</p><p class="hint">${esc(time)}</p><div class="row"><button type="button" class="btn cabinet-view-btn" onclick="${viewAction}" ${!done?'disabled title="先保存至少一張貼圖即可欣賞"':''}>👀 欣賞作品</button><button type="button" class="btn secondary" onclick="loadSavedProject('${esc(item.id)}')">繼續修改</button><button type="button" class="btn ghost" onclick="removeSavedProject('${esc(item.id)}')">刪除</button></div></div>`;
+ return `<div class="project-tile cabinet-project">${preview}<h3>${esc(item.title)}</h3><p class="hint">${esc(work.name||'未命名')} · ${done}/${total} 張已保存</p><p class="hint">${esc(time)}</p><div class="row"><button type="button" class="btn cabinet-view-btn" onclick="${viewAction}" ${!done?'disabled title="先保存至少一張貼圖即可欣賞"':''}>👀 欣賞作品</button><button type="button" class="btn secondary" onclick="loadSavedProject('${esc(item.id)}')">繼續修改</button></div></div>`;
 }
 async function renderProjectCabinet(){const el=document.getElementById('savedProjectsList');if(!el)return;try{const items=await listSavedProjects();if(!document.getElementById('savedProjectsList'))return;el.innerHTML=items.length?items.map(projectCard).join(''):'<div class="notice">作品櫃還是空的。做好一張後按「保存這張」，就能開始累積作品。</div>';}catch(e){el.textContent='作品清單暫時無法讀取。';}}
 // 只讀取 projects 裡的已保存 PNG；不切換 state、不呼叫 save()，也不進入編輯台。
@@ -1532,13 +1626,13 @@ document.addEventListener('keydown',function(e){
  else if(e.key==='ArrowRight'){e.preventDefault();moveEnjoyGallery(1);}
 });
 async function loadSavedProject(id){const items=await listSavedProjects();const record=items.find(x=>String(x.id)===id);if(!record)return alert('找不到這個作品');
- if(hasWork()&&workId()!==record.id)await saveCurrentProject(true);
+ if(hasWork()&&workId()===record.id){state.page='wizard';state.step=state.scripts?.length?2:0;render();return;}if(hasWork()&&workId()!==record.id){if(!await saveCurrentProject(true))return;}
  const previousCharacters=state.characters||[];
  state={...initial(),...record.work,characters:previousCharacters,projects:state.projects||[],workId:record.id,page:'wizard',step:record.work.scripts?.length?2:0};
  loadStickerEdit(state.testStickerIndex||0);await persistNow();render();window.scrollTo(0,0);
 }
-async function removeSavedProject(id){if(!confirm('確定刪除這份作品？刪除後不能還原。'))return;
- try{if(storageDb)await dbDelete('projects',id);else{const list=JSON.parse(localStorage.getItem(KEY+'-projects')||'[]').filter(x=>String(x.id)!==id);localStorage.setItem(KEY+'-projects',JSON.stringify(list));await persistNow();}await renderProjectCabinet();}catch(e){alert('刪除失敗：'+e.message);}
+async function removeSavedProject(id){alert('為避免跨裝置誤刪，這版暫不開放刪除雲端作品。');return;
+ try{if(storageDb)await dbDelete('projects',id);else{const list=JSON.parse(sw094Storage.getItem(KEY+'-projects')||'[]').filter(x=>String(x.id)!==id);sw094Storage.setItem(KEY+'-projects',JSON.stringify(list));await persistNow();}await renderProjectCabinet();}catch(e){alert('刪除失敗：'+e.message);}
 }
 async function downloadWorkBackup(){
  if(state.page==='wizard'&&state.step===2)captureStickerEdit();
@@ -1557,15 +1651,7 @@ async function downloadWorkBackup(){
  }
  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=`貼圖作品備份_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
-async function importWorkBackup(files){const f=files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='StickerWorkshopBackup'||!data.work||!Array.isArray(data.work.photos)||!Array.isArray(data.work.scripts))throw Error('這不是小工坊的作品備份');if(!confirm('匯入後會切換到備份作品。確定要繼續嗎？'))return;
- if(hasWork())await saveCurrentProject(true);
- if(Array.isArray(data.customFonts))for(const entry of data.customFonts)await restoreFontFromBackup(entry);
- await restoreMyAccentsFromBackup(data.customAccents);
- if(data.fontPreferences&&typeof data.fontPreferences==='object'&&!fontPrefs.order.length&&!fontPrefs.pinned.length&&!fontPrefs.hidden.length){fontPrefs={...loadFontPrefs(),...data.fontPreferences};saveFontPrefs();}
- const missingPNG=usedMyAccentIds(data.work).filter(id=>!customAccentLibrary.has(id));if(missingPNG.length)throw Error('備份缺少使用中的 PNG 裝飾，無法安全匯入');
- const needed=usedCustomFontIds(data.work).filter(id=>!customFontLibrary.has(id));
- if(needed.length)alert('這份備份缺少部分自訂字型，請先重新匯入原字型，否則無法正常重製 PNG。');
- const chars=state.characters||[];state={...initial(),...data.work,characters:chars,projects:state.projects||[],workId:'work-'+Date.now(),page:'wizard',step:data.work.scripts.length?2:0};loadStickerEdit(state.testStickerIndex||0);await persistNow();render();alert('已匯入，可以接著修改。');}catch(e){alert('匯入失敗：'+e.message);}finally{const input=document.getElementById('backupImport');if(input)input.value='';}}
+async function importWorkBackup(files){return sw113ToolbarImport(files); }
 function backupToolbar(){return `<div class="savebar"><button class="btn secondary" onclick="saveCurrentProject()">💾 存進作品櫃</button><button class="btn ghost" onclick="downloadWorkBackup()">⬇ 下載備份</button><button class="btn ghost" onclick="document.getElementById('backupImport').click()">⬆ 匯入備份</button><input type="file" id="backupImport" accept=".json,application/json" hidden onchange="importWorkBackup(this.files)"><span class="save-hint">自動保存目前進度。換電腦請用備份檔。</span></div>`;}
 
 let shippingEditReturn=false; // 暫時的返工路徑，不屬於作品資料
@@ -2634,7 +2720,7 @@ function cleanTextRecipeBook(items){
 async function loadTextRecipeBook(){
  try{
   let saved=storageDb?await dbGet('work',TEXT_RECIPE_DB_KEY):null;
-  if(!saved){try{saved=JSON.parse(localStorage.getItem(TEXT_RECIPE_FALLBACK_KEY)||'null')}catch{}}
+  if(!saved){try{saved=JSON.parse(sw094Storage.getItem(TEXT_RECIPE_FALLBACK_KEY)||'null')}catch{}}
   if(saved&&saved.format==='StickerTextRecipesV1')textRecipeBook=cleanTextRecipeBook(saved.recipes);
   else if(saved){textRecipeStoreError='配方庫格式不相容';console.warn('個性配方庫格式不相容，已停止寫入以保護舊資料');return;}
   textRecipeStoreError='';
@@ -2648,7 +2734,7 @@ async function commitTextRecipeBook(next){
   const payload={format:'StickerTextRecipesV1',version:1,recipes:safe};
   if(JSON.stringify(payload).length>130000)throw Error('配方庫已超出安全容量，請先匯出備份並整理');
   if(storageDb)await dbPut('work',TEXT_RECIPE_DB_KEY,payload);
-  else localStorage.setItem(TEXT_RECIPE_FALLBACK_KEY,JSON.stringify(payload));
+  else sw094Storage.setItem(TEXT_RECIPE_FALLBACK_KEY,JSON.stringify(payload));
   textRecipeBook=safe;return true;
  }catch(e){alert('個性配方沒有保存成功：'+e.message+'。目前的配方清單未變。');return false;}
  finally{textRecipeSaving=false;}
@@ -3493,7 +3579,42 @@ function studioCompactPropertyControls(l,range){
  return null;
 }
 
-function step2(){ensureLayers();const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const k=chosenPhoto(i);const l=layerProps();const layers=[{id:'main',kind:'text',text:state.scripts[i]?.[0]||''},...(state.extraLayers||[])];const range=(label,key,min,max,step=1,unit='')=>`<div class="field"><label>${label} <output id="layer-${key}">${l[key]}</output>${unit}</label><input id="control-${key}" type="range" min="${min}" max="${max}" step="${step}" value="${l[key]}" oninput="setLayerProp('${key}',Number(this.value));document.getElementById('layer-${key}').textContent=this.value"></div>`;return `<h2 class="section-title">貼圖編輯小舞台</h2>${shippingEditReturn?shippingEditHeader(i):''}${savedBanner()}${batchStyleUndoPanel(i)}<p class="lead">單擊選取、按住拖曳移動；雙擊文字或按「編輯文字」才會打字。</p>${state.scripts.length?`<div class="editor-layout"><div class="editor-tools"><div class="tool-shortcuts"><span>快速找</span><button type="button" onclick="openPhraseDrawer()">💬 台詞抽屜</button><button type="button" onclick="jumpEditorSection('photo')">🐶 主角</button><button type="button" onclick="jumpEditorSection('cutout')">✂️ 去背</button><button type="button" onclick="jumpEditorSection('text')">✍️ 文字</button><button type="button" onclick="jumpEditorSection('export')">⬇ 輸出</button></div><div class="tool-section tool-select"><div class="tool-select-title">🎬 這次要做哪張？</div><div class="field"><label>選擇貼圖</label><select onchange="chooseTestSticker(this.value)">${state.scripts.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>第 ${j+1} 張｜${esc(x[0])}</option>`).join('')}</select></div><div class="row" style="margin:8px 0">${shippingEditReturn?`<button class="btn secondary" onclick="saveThisSticker('shipping')">✓ 存好回出貨站</button>`:`<button class="btn secondary" onclick="saveThisSticker(false)">✓ 保存這張</button><button class="btn ghost" onclick="go('wizard',3)">▦ 整套總覽</button><button type="button" class="btn ghost" onclick="openDuplicateStickerDialog(${i})" title="複製照片、台詞、對話框和排版到另一張貼圖">⧉ 複製整張</button>`}</div><p class="hint">照片：${k<0?'未指定':`第 ${k+1} 張`}（可直接在下方替換本張照片）</p></div><details class="tool-section tool-photo" id="tool-photo" ${editorSections.photo?'open':''}><summary onclick="rememberEditorSection('photo',this)"><span>🐾 主角位置與大小</span><small>拖曳・縮放・置中</small></summary><div class="tool-content"><div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="selectPhotoLayer()">🐶 選取主角並移動</button><button class="btn ghost" onclick="resetPhotoPosition()">↺ 主角回舞台中央</button><button class="btn secondary" type="button" onclick="openStickerPhotoReplacement()">🔄 替換／匯入本張照片</button><button class="btn secondary" type="button" onclick="openExistingProjectPhotoImport()" ${state.photos.length>=MAX_PHOTOS?'disabled title="一般照片庫已滿 40 張；仍可替換本張照片"':''}>＋ 新增照片到本套素材庫</button><input id="replaceStickerPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onchange="replaceCurrentStickerPhoto(this.files);this.value=''" ><input id="editorNewPhotosInput" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden onchange="importExistingProjectPhotos(this.files);this.value=''" ></div><p class="hint" style="margin:3px 0 10px">「新增照片」不更換已選主角；「替換本張」會保留舊照片與去背結果，當次可按右側「↶ 上一步」找回。透明 PNG 也會保留透明背景。</p><details class="tool-nested" id="stickerPhotoLibraryDetails" ${stickerPhotoPickerOpen?'open':''} ontoggle="stickerPhotoPickerOpen=this.open;renderStickerPhotoLibrary()"><summary>📸 本套主角照片庫（${state.photos.length} 張）｜點照片用於本張</summary><div class="photo-thumbs" id="stickerPhotoLibraryGrid" style="padding:8px 0 2px"></div><p class="hint">只變更本張照片的指定，不修改原始素材；已完成成品需重新儲存。</p></details><div class="cutout-reuse"><label for="reuseCutoutSource">🐾 沿用其他貼圖的去背主角（不含文字）</label><div class="bar" style="gap:7px;flex-wrap:wrap;margin:6px 0"><select id="reuseCutoutSource" aria-label="選擇有去背成果的來源貼圖" style="flex:1;min-width:150px"><option value="">選擇來源張數…</option>${readyCutoutStickerOptions(i).map(x=>`<option value="${x.index}">第 ${x.index+1} 張｜已去背主角</option>`).join('')}</select><button type="button" class="btn secondary" onclick="reuseCutoutFromOtherSticker()" ${!readyCutoutStickerOptions(i).length?'disabled':''}>✓ 只帶入主角</button></div><p class="hint" style="margin:3px 0">貼圖台詞、對話框與其他圖層原封不動；複製後可單獨修毛邊。</p></div><div class="field"><label>主角大小微調 <output id="out-photo">${Math.round(Number(state.testPhotoScale??100))}</output>%（100% 為自動適配）</label><input id="photoScaleRange" type="range" min="30" max="250" step="5" value="${state.testPhotoScale??100}" onpointerdown="beginPhotoSizeEdit()" onfocus="beginPhotoSizeEdit()" onchange="endPhotoSizeEdit()" oninput="state.testPhotoScale=Number(this.value);document.getElementById('out-photo').textContent=this.value;save();drawTestSticker()"><button class="btn ghost" onclick="{const before=editorEditSnapshot();state.testPhotoScale=100;pushEditorUndo(before);save();render()}">↺ 恢復自動適配</button></div>${photoOutlineControls(k)}<div class="field"><label>照片四角修圓 <output id="photoCornerValue">${Number(state.testPhotoCornerRadius||0)}</output>%</label><input id="photoCornerSlider" type="range" min="0" max="45" step="1" value="${Number(state.testPhotoCornerRadius||0)}" onpointerdown="beginPhotoCornerEdit()" onfocus="beginPhotoCornerEdit()" onchange="endPhotoCornerEdit()" oninput="state.testPhotoCornerRadius=Number(this.value);document.getElementById('photoCornerValue').textContent=this.value;save();drawTestSticker()"><div class="bar" style="gap:8px;margin-top:5px;align-items:center"><span class="hint" style="font-size:12px">保留完整背景，只修圓相片邊角</span><button type="button" class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="resetPhotoCorners()">↺ 直角</button></div></div><div class="field" style="margin-top:10px"><label>主角照片美化</label><div class="bar" style="gap:8px;flex-wrap:wrap;margin:6px 0 8px"><button type="button" class="btn secondary" style="padding:6px 10px;font-size:12px" onclick="applyPhotoEnhancePreset('gentle')">✨ 提亮一點</button><button type="button" class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="resetPhotoEnhancements()">↺ 還原美化</button></div><div class="field" style="margin:0 0 8px"><label>亮度 <output id="photoBrightValue">${Number(state.testPhotoBrightness||0)}</output></label><input id="photoBrightSlider" type="range" min="-40" max="40" step="1" value="${Number(state.testPhotoBrightness||0)}" oninput="state.testPhotoBrightness=Number(this.value);document.getElementById('photoBrightValue').textContent=this.value;save();drawTestSticker()"></div><div class="field" style="margin:0 0 8px"><label>對比 <output id="photoContrastValue">${Number(state.testPhotoContrast||0)}</output></label><input id="photoContrastSlider" type="range" min="-30" max="30" step="1" value="${Number(state.testPhotoContrast||0)}" oninput="state.testPhotoContrast=Number(this.value);document.getElementById('photoContrastValue').textContent=this.value;save();drawTestSticker()"></div><div class="field" style="margin:0"><label>飽和 <output id="photoSaturationValue">${Number(state.testPhotoSaturation||0)}</output></label><input id="photoSaturationSlider" type="range" min="-40" max="40" step="1" value="${Number(state.testPhotoSaturation||0)}" oninput="state.testPhotoSaturation=Number(this.value);document.getElementById('photoSaturationValue').textContent=this.value;save();drawTestSticker()"><div class="bar" style="gap:8px;margin-top:5px;align-items:center"><span class="hint" style="font-size:12px">只影響目前這張貼圖的照片呈現，不會改原圖</span></div></div></div></div></details><details class="tool-section tool-cutout" id="tool-cutout" ${editorSections.cutout?'open':''}><summary onclick="rememberEditorSection('cutout',this)"><span>✂️ 去背與修補</span><small>AI 去背・擦除・還原</small></summary><div class="tool-content"><div class="tool-inner"><strong>照片 ${k<0?'未指定':k+1} · 原圖會保留</strong><div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="removeBgLocal()" ${k<0?'disabled':''}>✨ 本機 AI 去背</button><button id="switchOriginalBtn" class="btn ghost" type="button" onclick="switchCutoutView(false)" ${k<0||!getCutout(k)?'disabled':''}>↶ 一鍵回原圖</button><button id="switchCutoutBtn" class="btn ghost" type="button" onclick="switchCutoutView(true)" ${k<0||!getCutout(k)?'disabled':''}>↷ 看去背圖</button><button class="btn ghost" onclick="document.getElementById('cutoutUpload').click()" ${k<0?'disabled':''} title="將 PNG 視為目前原照片的去背成果，同一照片被其他貼圖共用時也可能受影響">匯入去背 PNG</button><button class="btn secondary" type="button" onclick="openStickerPhotoReplacement()" title="與主角設定中的『替換本張照片』相同，只影響目前這一張">🔄 換本張照片</button><input id="cutoutUpload" type="file" accept="image/png,image/webp" hidden onchange="importCutout(this.files)"></div><div class="bar" style="margin:10px 0"><button class="btn secondary" id="openMaskEditorBtn" onclick="openMaskEditor()" ${k<0?'disabled':''}>🖌️ 局部擦除／還原工作坊</button></div><p class="hint import-cutout-note">「匯入去背 PNG」適用原圖的透明去背版本（建議相同尺寸），共用照片的其他貼圖也可能受影響。只改目前這張，請用「換本張照片」。</p><p class="hint">不必先去背也能進入修補；只想讓照片四角圓潤，請使用上方的「照片四角修圓」。</p><div class="field"><label>照片呈現</label><select onchange="state.cutoutEnabled=this.value==='cut';save();drawTestSticker()"><option value="orig" ${!state.cutoutEnabled?'selected':''}>原始照片（含背景）</option><option value="cut" ${state.cutoutEnabled?'selected':''}>去背主角（透明背景）</option></select></div><p class="hint" id="cutoutStatus">${k<0?'請先指定照片':getCutout(k)?'✓ 這張照片已有去背結果，可切換比較':'尚未去背；原始照片也可以直接局部修補或保留背景做圓角'}</p><div class="bar"><button class="btn ghost" onclick="downloadCutout()" ${k<0?'disabled':''}>⬇ 單獨下載去背 PNG</button><button class="btn ghost" onclick="clearCutout()" ${k<0?'disabled':''}>清除這張去背結果</button></div></div></div></details><details class="tool-section tool-text" id="tool-text" ${editorSections.text?'open':''}><summary onclick="rememberEditorSection('text',this)"><span>✍️ 文字與裝飾</span><small>大小・弧度・顏色</small></summary><div class="tool-content"><div class="studio-layer-block"><div class="studio-block-head">① 選擇或新增圖層</div><div class="field"><label>目前圖層</label><select onchange="selectLayer(this.value)">${layers.map(x=>`<option value="${x.id}" ${state.selectedLayer===x.id?'selected':''}>${x.id==='main'?'主台詞':x.kind==='symbol'||x.kind==='accent'?'裝飾':x.kind==='bubble'?'對話框':'額外文字'}｜${esc(x.text)}</option>`).join('')}</select></div><div class="bar bubble-actions" style="flex-wrap:wrap"><button class="btn secondary" onclick="addBlankTextOnCanvas()">＋文字</button><button id="accentPaletteToggle" class="btn secondary ${accentPaletteOpen?'active-palette':''}" type="button" aria-expanded="${accentPaletteOpen}" aria-controls="accentPalette" onclick="toggleAccentPalette()">✿ ＋裝飾</button><button class="btn secondary" onclick="addLayer('bubble','好喔！')">💬 ＋對話框</button><button type="button" class="btn ghost" onclick="studioCopySelection()">⧉ 複製圖層</button><button type="button" class="btn ghost" onclick="studioPasteSelection()">▣ 貼上圖層</button><button class="btn ghost" onclick="deleteSelectedLayer()">🗑 刪除選取圖層</button>${state.testMainVisible===false?`<button class="btn secondary" type="button" onclick="showMainText()">↺ 顯示主台詞</button>`:''}</div>${accentPaletteMarkup()}</div><div class="studio-property-block"><div class="studio-block-head"><span>② 調整目前圖層</span><span class="studio-editing-name" id="studioEditingName">${l.id==='main'?'主台詞':l.kind==='accent'?'裝飾｜'+accentLabel(l):l.kind==='symbol'?'裝飾｜'+(l.text||'符號'):l.kind==='bubble'?'對話框｜'+(l.text||'無字'): '額外文字｜'+(l.text||'空白')}</span></div>${state.selectedLayer==='photo'?'<p class="hint">請點右側文字或裝飾，再調整它的透明度。</p>':`<div class="studio-opacity-row"><label for="control-opacity">圖層透明度 <strong><output id="layer-opacity">${normalizedLayerOpacity(l.opacity)}</output>%</strong></label><button type="button" class="studio-opacity-reset" onclick="resetLayerOpacity()">還原100%</button></div><input id="control-opacity" class="studio-opacity-slider" type="range" min="0" max="100" step="5" value="${normalizedLayerOpacity(l.opacity)}" aria-label="目前圖層透明度" oninput="setLayerProp('opacity',Number(this.value));document.getElementById('layer-opacity').textContent=this.value">`}${studioCompactPropertyControls(l,range)??`<div class="field" style="${l.kind==='accent'?'display:none':''}"><div class="phrase-inline-row"><label for="layerTextInput">${l.id==='main'?'貼圖台詞（直接修改）':l.kind==='symbol'||l.kind==='accent'?'裝飾符號':l.kind==='bubble'?'對話框裡的文字':'額外文字'}</label>${['text','bubble'].includes(l.kind)?'<button type="button" class="phrase-inline-button" onclick="openPhraseDrawer()" title="開啟台詞抽屜，一鍵套用到目前這段文字">💬 從台詞庫選</button>':''}</div><input id="layerTextInput" value="${esc(l.text)}" oninput="setLayerProp('text',this.value)" placeholder="輸入文字"></div><div class="field" style="${l.kind==='accent'?'display:none':''}"><label>文字排列</label><select id="textOrientation" onchange="setLayerProp('vertical',this.value==='vertical');render()"><option value="horizontal" ${!l.vertical?'selected':''}>橫式</option><option value="vertical" ${l.vertical?'selected':''}>直式（逐字由上到下）</option></select></div>${textShapePanel(l)}${charLayoutPanel(l)}${textRecipePanel(l)}<div class="field" style="${l.kind==='accent'?'display:none':''}"><label>字體</label><select id="stickerFontPicker" onchange="setLayerProp('fontFamily',this.value);refreshSelectedStickerFont()">${visibleStickerFontOptions(l.fontFamily||'rounded').map(f=>`<option value="${f.id}" ${(l.fontFamily||'rounded')===f.id?'selected':''}>${esc(f.label)}</option>`).join('')}</select><div id="stickerFontNotice" class="hint" style="font-size:12px;margin-top:4px">圓體、手寫體首次使用需要連網載入。</div><div class="font-import-line"><button type="button" class="btn ghost" onclick="document.getElementById('fontImportFile').click()">＋ 匯入字型</button><button type="button" class="btn ghost" onclick="openCustomFontManager()">管理字型</button><input hidden type="file" id="fontImportFile" accept=".ttf,.otf,.woff,.woff2" onchange="importCustomFont(this.files)"><span class="font-import-info">請選擇已確認授權的字型檔（保存於本機）</span></div></div>${['text','bubble'].includes(l.kind)?`<div class="field"><label>字體加粗效果 <output id="fontBoldnessValue">${Number(l.boldness??0).toFixed(1)}</output></label><input type="range" min="0" max="3" step="0.5" value="${Number(l.boldness??0)}" oninput="setLayerProp('boldness',Number(this.value));document.getElementById('fontBoldnessValue').textContent=Number(this.value).toFixed(1)"><div class="hint">0＝原字型；向右可少量模擬加粗，無法把原字型變細。</div></div>`:''}<div class="text-style-shortcuts"><button class="btn ghost" type="button" onclick="applyTextStylePreset('fill')">色字＋白框</button><button class="btn ghost" type="button" onclick="applyTextStylePreset('outline')">白字＋色框</button><button class="btn ghost" type="button" onclick="applyMainTextStyleToAll()">套用目前字型配色到整套</button></div>${bubbleControls(l)}${accentControls(l)}${l.kind==='bubble'?'':range('大小','size',12,l.kind==='accent'?(l.accentType==='custom'?450:160):90)}${l.kind==='bubble'||l.kind==='accent'?'':range('字距','spacing',-4,20)}${range(l.kind==='bubble'?'對話框旋轉':'旋轉','rotation',-180,180,1,'°')}${l.kind==='text'?'':(l.kind==='bubble'||l.kind==='accent'?'':range('文字彎度（0 為直線）','curve',-100,100)+`<div class="bar" style="gap:7px;flex-wrap:wrap;margin-bottom:8px"><button class="btn curve-preset ${Number(l.curve)===14?'secondary':'ghost'}" data-curve="14" aria-pressed="${Number(l.curve)===14}" onclick="setCurvePreset(14)">微彎</button><button class="btn curve-preset ${Number(l.curve)===0?'secondary':'ghost'}" data-curve="0" aria-pressed="${Number(l.curve)===0}" onclick="setCurvePreset(0)">拉直</button><button class="btn curve-preset ${Number(l.curve)===52?'secondary':'ghost'}" data-curve="52" aria-pressed="${Number(l.curve)===52}" onclick="setCurvePreset(52)">活潑彎</button></div>`)}<div class="twocol" style="${l.kind==='accent'&&l.accentType==='custom'?'display:none':''}"><div class="field"><label>${l.kind==='bubble'?'文字顏色':l.kind==='accent'?'裝飾顏色':'填色'}</label><input type="color" value="${l.color}" oninput="setLayerProp('color',this.value)" style="height:45px"></div><div class="field" style="${l.kind==='bubble'?'display:none':''}"><label>外框色</label><input type="color" value="${l.stroke}" oninput="setLayerProp('stroke',this.value)" style="height:45px"></div></div>${l.kind==='accent'&&l.accentType==='custom'?'':range(l.kind==='bubble'?'框線粗細':'外框粗細','strokeWidth',0,22)}`}</div></div></details><div id="tool-export" class="tool-section tool-export"><div class="tool-select-title">⬇ 完成這張</div><div class="tool-content"><div class="bar"><button class="btn secondary" onclick="resetTextPosition()">↺ 選取圖層置中</button>${shippingEditReturn?`<button class="btn" onclick="saveThisSticker('shipping')">✓ 存好並返回 LINE 出貨</button>`:`<button class="btn secondary" onclick="saveThisSticker(true)">✓ 存好並做下一張</button>`}<button class="btn" onclick="downloadTestPNG()" ${k<0?'disabled':''}>⬇ 下載這張 PNG</button></div><span id="stickerSavedHint" class="save-confirm-inline" role="status"></span></div></div></div><div class="editor-preview"><div class="bar stage-primarybar" style="gap:6px;align-items:center"><div class="bar" style="gap:5px;flex-wrap:wrap"><button class="btn stage-save-btn" id="stageSaveButton" type="button" onclick="saveThisSticker(${shippingEditReturn?"'shipping'":'false'})" ${k<0?'disabled':''}>💾 ${shippingEditReturn?'儲存並返回出貨':'儲存這張'}</button><button class="btn ghost" id="discardUnsavedStickerBtn" type="button" onclick="discardUnsavedStickerEdits()" ${savedStickerState(i)==='changed'&&state.stickerShots?.[i]&&state.stickerSignatures?.[i]?'':'hidden disabled'} title="只恢復這張最後正式儲存的文字、裝飾與編排，不影響其他貼圖" style="padding:7px 10px;font-size:13px">↶ 捨棄本張修改</button><button class="btn ghost" style="padding:7px 10px;font-size:13px" onclick="openMaskEditor()" ${k<0?'disabled':''}>🖌️ 去邊修補</button><button class="btn secondary" style="padding:7px 10px;font-size:13px" onclick="openStickerPreview()">📱 看手機預覽</button><button class="btn secondary stage-chat-size-btn" type="button" id="chatSizeToggleBtn" onclick="toggleChatSizePreview()" aria-pressed="false">📏 聊天室大小</button><button class="btn stage-review-btn" type="button" onclick="reviewFromEditor()">▦ 檢查成品</button></div></div><div class="stage-meta-row"><div id="stageSavedState" class="stage-save-status" role="status">${stickerSaveLabel(i)}</div><div class="stage-switchbar"><button class="btn ghost" type="button" onclick="editorStickerStep(-1)" ${i===0?'disabled':''}>← 上一張</button><span class="count">${i+1} / ${state.scripts.length}</span><button class="btn ghost" type="button" onclick="editorStickerStep(1)" ${i>=state.scripts.length-1?'disabled':''}>下一張 →</button></div></div><label style="display:flex;gap:7px;align-items:center;margin-bottom:8px"><input type="checkbox" checked onchange="window.showLineGuide=this.checked;drawSelection()"> 顯示 LINE 安全參考線</label><div class="layer-current layer-quick"><span id="layerCurrentLabel" role="button" tabindex="0" aria-expanded="false" title="點一下顯示完整選取資訊" onclick="toggleLayerCurrentLabel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLayerCurrentLabel(this)}">目前選取：${esc(l.id==='main'?'主台詞':l.text)}</span><div class="layer-quick-actions">${state.testMainVisible===false?`<button type="button" class="layer-quick-edit" onclick="showMainText()">↺ 顯示主台詞</button>`:''}<button type="button" class="layer-quick-edit" onclick="studioCopySelection()" title="複製選取主角或圖層，不帶其他圖層">⧉ 複製</button><button type="button" class="layer-quick-edit" onclick="studioPasteSelection()" title="貼上剛剛複製的主角或圖層">▣ 貼上</button>${uxCurrentAccentGroup().length>=2?`<button type="button" class="layer-quick-edit" onclick="uxCopyWholeAccentGroup()" title="複製目前整組裝飾的所有圖層">⧉ 複製整組</button><button type="button" class="layer-quick-edit" onclick="uxSaveAccentGroupToMyPNG()" title="合成透明 PNG 收藏到我的 PNG，不修改原群組">📥 整組收藏</button>`:''}<button type="button" class="layer-quick-edit layer-share-btn" onclick="openShareSelectedLayer()" title="單獨複製或下載目前選取的主角、文字、裝飾 PNG，不含其他圖層">📤 分享這層</button><button type="button" class="layer-quick-edit" onclick="focusLayerControls()">⚙ 調整參數</button><button type="button" class="layer-quick-edit" onclick="editSelectedTextExplicitly()" title="只有按此鈕或雙擊文字才進入打字模式">✍ 編輯文字</button><button type="button" class="layer-quick-edit" id="uxQuickFontBtn" onclick="focusSelectedFontPicker()" hidden title="前往目前文字的字型選單">🔤 字型</button><button type="button" class="layer-quick-edit" onclick="editorResetRotation()" title="照片、文字、對話框旋轉歸零">↺ 回正</button><button id="undoStickerEditBtn" class="undo-editor-btn" type="button" onclick="editorUndo()" title="上一步 Ctrl+Z">↶ 上一步</button><button id="redoStickerEditBtn" class="undo-editor-btn" type="button" onclick="editorRedo()" title="重做 Ctrl+Shift+Z">↷</button><button type="button" class="layer-quick-delete" onclick="deleteSelectedLayer()">🗑 刪除</button></div></div><div class="stage-inspectbar" role="group" aria-label="編輯背景（僅預覽）"><span class="hint" style="font-size:12px">背景檢查：</span><button class="btn ghost ${editorInspectBackground==='checker'?'inspect-active':''}" type="button" data-stage-bg="checker" aria-pressed="${editorInspectBackground==='checker'}" onclick="setEditorInspectBackground('checker')">▦ 透明格</button><button class="btn ghost ${editorInspectBackground==='black'?'inspect-active':''}" type="button" data-stage-bg="black" aria-pressed="${editorInspectBackground==='black'}" onclick="setEditorInspectBackground('black')">⬛ 黑底</button><button class="btn ghost ${editorInspectBackground==='white'?'inspect-active':''}" type="button" data-stage-bg="white" aria-pressed="${editorInspectBackground==='white'}" onclick="setEditorInspectBackground('white')">□ 白底</button><span class="hint" style="font-size:11px">不影響 PNG</span></div><div class="canvas-wrap inspect-${editorInspectBackground}"><canvas id="stickerCanvas" width="530" height="480" style="touch-action:none;cursor:grab"></canvas><canvas id="selectionCanvas" width="530" height="480"></canvas></div></div></div>`:'<div class="notice">請先到上一站產生並確認劇本。</div>'}<div class="actions"><button class="btn secondary" onclick="nav(-1)">← 上一步</button><button class="btn" onclick="nav(1)">下一步：檢查成品 →</button></div>`}
+function editorStickerNameInline(){
+ const i=Number(state.testStickerIndex||0);
+ const name=effectiveGalleryStickerTitle(i).text||'無字';
+ return `<div class="editor-name-inline" id="editorStickerNamePanel"><span class="editor-name-prefix">第 ${i+1} 張</span><strong id="editorStickerNameText" title="顯示在整套總覽的名稱">${esc(shortStickerTitle(name))}</strong><button type="button" class="btn ghost" onclick="editCurrentStickerName()" aria-label="修改本張貼圖標題">✏️ 改名</button></div>`;
+}
+let editorNameEdit=null;
+function editCurrentStickerName(){
+ const panel=document.getElementById('editorStickerNamePanel');if(!panel)return;
+ if(editorNameEdit){editorNameEdit.input.focus();return;}
+ const i=Number(state.testStickerIndex||0);
+ const shown=effectiveGalleryStickerTitle(i).text||'';
+ const custom=customStickerTitle(i);
+ const label=panel.querySelector('#editorStickerNameText');const button=panel.querySelector('button');
+ if(!label||!button)return;
+ const input=document.createElement('input');input.type='text';input.maxLength=120;input.className='editor-name-input';input.value=custom||shown;
+ input.setAttribute('aria-label','這張貼圖在總覽顯示的名稱');
+ input.title='Enter 儲存｜Esc 取消｜點外面儲存｜清空恢復自動名稱';
+ label.hidden=true;button.hidden=true;label.after(input);
+ editorNameEdit={i,input,label,button};
+ input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();finishCurrentStickerName(true);}else if(e.key==='Escape'){e.preventDefault();finishCurrentStickerName(false);}});
+ input.addEventListener('blur',()=>{if(editorNameEdit?.input===input)finishCurrentStickerName(true);});
+ input.focus();input.select();
+}
+function finishCurrentStickerName(commit){
+ const rec=editorNameEdit;if(!rec)return;
+ editorNameEdit=null;
+ const {i,input,label,button}=rec;const name=String(input.value||'').replace(/\s+/g,' ').trim();
+ input.remove();label.hidden=false;button.hidden=false;
+ if(!commit)return;
+ state.stickerCustomTitles=state.stickerCustomTitles||{};
+ const previous=customStickerTitle(i);
+ if(!name)delete state.stickerCustomTitles[i];else state.stickerCustomTitles[i]=name;
+ label.textContent=shortStickerTitle(effectiveGalleryStickerTitle(i).text);
+ if(previous!==name){save();showSaveToast(name?'✓ 已更新本張標題（總覽同步）':'✓ 已恢復自動標題');}
+}
+function step2(){ensureLayers();const i=Math.max(0,Math.min(state.testStickerIndex||0,state.scripts.length-1));const k=chosenPhoto(i);const l=layerProps();const layers=[{id:'main',kind:'text',text:state.scripts[i]?.[0]||''},...(state.extraLayers||[])];const range=(label,key,min,max,step=1,unit='')=>`<div class="field"><label>${label} <output id="layer-${key}">${l[key]}</output>${unit}</label><input id="control-${key}" type="range" min="${min}" max="${max}" step="${step}" value="${l[key]}" oninput="setLayerProp('${key}',Number(this.value));document.getElementById('layer-${key}').textContent=this.value"></div>`;return `<h2 class="section-title">貼圖編輯小舞台</h2>${editorStickerNameInline()}${shippingEditReturn?shippingEditHeader(i):''}${savedBanner()}${batchStyleUndoPanel(i)}<p class="lead">單擊選取、按住拖曳移動；雙擊文字或按「編輯文字」才會打字。</p>${state.scripts.length?`<div class="editor-layout"><div class="editor-tools"><div class="tool-shortcuts"><span>快速找</span><button type="button" onclick="openPhraseDrawer()">💬 台詞抽屜</button><button type="button" onclick="jumpEditorSection('photo')">🐶 主角</button><button type="button" onclick="jumpEditorSection('cutout')">✂️ 去背</button><button type="button" onclick="jumpEditorSection('text')">✍️ 文字</button><button type="button" onclick="jumpEditorSection('export')">⬇ 輸出</button></div><div class="tool-section tool-select"><div class="tool-select-title">🎬 這次要做哪張？</div><div class="field"><label>選擇貼圖</label><select onchange="chooseTestSticker(this.value)">${state.scripts.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>第 ${j+1} 張｜${esc(shortStickerTitle(effectiveGalleryStickerTitle(j).text))}</option>`).join('')}</select></div><div class="row" style="margin:8px 0">${shippingEditReturn?`<button class="btn secondary" onclick="saveThisSticker('shipping')">✓ 存好回出貨站</button>`:`<button class="btn secondary" onclick="saveThisSticker(false)">✓ 保存這張</button><button class="btn ghost" onclick="go('wizard',3)">▦ 整套總覽</button><button type="button" class="btn ghost" onclick="openDuplicateStickerDialog(${i})" title="複製照片、台詞、對話框和排版到另一張貼圖">⧉ 複製整張</button>`}</div><p class="hint">照片：${k<0?'未指定':`第 ${k+1} 張`}（可直接在下方替換本張照片）</p></div><details class="tool-section tool-photo" id="tool-photo" ${editorSections.photo?'open':''}><summary onclick="rememberEditorSection('photo',this)"><span>🐾 主角位置與大小</span><small>拖曳・縮放・置中</small></summary><div class="tool-content"><div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="selectPhotoLayer()">🐶 選取主角並移動</button><button class="btn ghost" onclick="resetPhotoPosition()">↺ 主角回舞台中央</button><button class="btn secondary" type="button" onclick="openStickerPhotoReplacement()">🔄 替換／匯入本張照片</button><button class="btn secondary" type="button" onclick="openExistingProjectPhotoImport()" ${state.photos.length>=MAX_PHOTOS?'disabled title="一般照片庫已滿 40 張；仍可替換本張照片"':''}>＋ 新增照片到本套素材庫</button><input id="replaceStickerPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onchange="replaceCurrentStickerPhoto(this.files);this.value=''" ><input id="editorNewPhotosInput" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden onchange="importExistingProjectPhotos(this.files);this.value=''" ></div><p class="hint" style="margin:3px 0 10px">「新增照片」不更換已選主角；「替換本張」會保留舊照片與去背結果，當次可按右側「↶ 上一步」找回。透明 PNG 也會保留透明背景。</p><details class="tool-nested" id="stickerPhotoLibraryDetails" ${stickerPhotoPickerOpen?'open':''} ontoggle="stickerPhotoPickerOpen=this.open;renderStickerPhotoLibrary()"><summary>📸 本套主角照片庫（${state.photos.length} 張）｜點照片用於本張</summary><div class="photo-thumbs" id="stickerPhotoLibraryGrid" style="padding:8px 0 2px"></div><p class="hint">只變更本張照片的指定，不修改原始素材；已完成成品需重新儲存。</p></details><div class="cutout-reuse"><label for="reuseCutoutSource">🐾 沿用其他貼圖的去背主角（不含文字）</label><div class="bar" style="gap:7px;flex-wrap:wrap;margin:6px 0"><select id="reuseCutoutSource" aria-label="選擇有去背成果的來源貼圖" style="flex:1;min-width:150px"><option value="">選擇來源張數…</option>${readyCutoutStickerOptions(i).map(x=>`<option value="${x.index}">第 ${x.index+1} 張｜已去背主角</option>`).join('')}</select><button type="button" class="btn secondary" onclick="reuseCutoutFromOtherSticker()" ${!readyCutoutStickerOptions(i).length?'disabled':''}>✓ 只帶入主角</button></div><p class="hint" style="margin:3px 0">貼圖台詞、對話框與其他圖層原封不動；複製後可單獨修毛邊。</p></div><div class="field"><label>主角大小微調 <output id="out-photo">${Math.round(Number(state.testPhotoScale??100))}</output>%（100% 為自動適配）</label><input id="photoScaleRange" type="range" min="30" max="250" step="5" value="${state.testPhotoScale??100}" onpointerdown="beginPhotoSizeEdit()" onfocus="beginPhotoSizeEdit()" onchange="endPhotoSizeEdit()" oninput="state.testPhotoScale=Number(this.value);document.getElementById('out-photo').textContent=this.value;save();drawTestSticker()"><button class="btn ghost" onclick="{const before=editorEditSnapshot();state.testPhotoScale=100;pushEditorUndo(before);save();render()}">↺ 恢復自動適配</button></div>${photoOutlineControls(k)}<div class="field"><label>照片四角修圓 <output id="photoCornerValue">${Number(state.testPhotoCornerRadius||0)}</output>%</label><input id="photoCornerSlider" type="range" min="0" max="45" step="1" value="${Number(state.testPhotoCornerRadius||0)}" onpointerdown="beginPhotoCornerEdit()" onfocus="beginPhotoCornerEdit()" onchange="endPhotoCornerEdit()" oninput="state.testPhotoCornerRadius=Number(this.value);document.getElementById('photoCornerValue').textContent=this.value;save();drawTestSticker()"><div class="bar" style="gap:8px;margin-top:5px;align-items:center"><span class="hint" style="font-size:12px">保留完整背景，只修圓相片邊角</span><button type="button" class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="resetPhotoCorners()">↺ 直角</button></div></div><div class="field" style="margin-top:10px"><label>主角照片美化</label><div class="bar" style="gap:8px;flex-wrap:wrap;margin:6px 0 8px"><button type="button" class="btn secondary" style="padding:6px 10px;font-size:12px" onclick="applyPhotoEnhancePreset('gentle')">✨ 提亮一點</button><button type="button" class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="resetPhotoEnhancements()">↺ 還原美化</button></div><div class="field" style="margin:0 0 8px"><label>亮度 <output id="photoBrightValue">${Number(state.testPhotoBrightness||0)}</output></label><input id="photoBrightSlider" type="range" min="-40" max="40" step="1" value="${Number(state.testPhotoBrightness||0)}" oninput="state.testPhotoBrightness=Number(this.value);document.getElementById('photoBrightValue').textContent=this.value;save();drawTestSticker()"></div><div class="field" style="margin:0 0 8px"><label>對比 <output id="photoContrastValue">${Number(state.testPhotoContrast||0)}</output></label><input id="photoContrastSlider" type="range" min="-30" max="30" step="1" value="${Number(state.testPhotoContrast||0)}" oninput="state.testPhotoContrast=Number(this.value);document.getElementById('photoContrastValue').textContent=this.value;save();drawTestSticker()"></div><div class="field" style="margin:0"><label>飽和 <output id="photoSaturationValue">${Number(state.testPhotoSaturation||0)}</output></label><input id="photoSaturationSlider" type="range" min="-40" max="40" step="1" value="${Number(state.testPhotoSaturation||0)}" oninput="state.testPhotoSaturation=Number(this.value);document.getElementById('photoSaturationValue').textContent=this.value;save();drawTestSticker()"><div class="bar" style="gap:8px;margin-top:5px;align-items:center"><span class="hint" style="font-size:12px">只影響目前這張貼圖的照片呈現，不會改原圖</span></div></div></div></div></details><details class="tool-section tool-cutout" id="tool-cutout" ${editorSections.cutout?'open':''}><summary onclick="rememberEditorSection('cutout',this)"><span>✂️ 去背與修補</span><small>AI 去背・擦除・還原</small></summary><div class="tool-content"><div class="tool-inner"><strong>照片 ${k<0?'未指定':k+1} · 原圖會保留</strong><div class="bar" style="flex-wrap:wrap"><button class="btn secondary" onclick="removeBgLocal()" ${k<0?'disabled':''}>✨ 本機 AI 去背</button><button id="switchOriginalBtn" class="btn ghost" type="button" onclick="switchCutoutView(false)" ${k<0||!getCutout(k)?'disabled':''}>↶ 一鍵回原圖</button><button id="switchCutoutBtn" class="btn ghost" type="button" onclick="switchCutoutView(true)" ${k<0||!getCutout(k)?'disabled':''}>↷ 看去背圖</button><button class="btn ghost" onclick="document.getElementById('cutoutUpload').click()" ${k<0?'disabled':''} title="將 PNG 視為目前原照片的去背成果，同一照片被其他貼圖共用時也可能受影響">匯入去背 PNG</button><button class="btn secondary" type="button" onclick="openStickerPhotoReplacement()" title="與主角設定中的『替換本張照片』相同，只影響目前這一張">🔄 換本張照片</button><input id="cutoutUpload" type="file" accept="image/png,image/webp" hidden onchange="importCutout(this.files)"></div><div class="bar" style="margin:10px 0"><button class="btn secondary" id="openMaskEditorBtn" onclick="openMaskEditor()" ${k<0?'disabled':''}>🖌️ 局部擦除／還原工作坊</button></div><p class="hint import-cutout-note">「匯入去背 PNG」適用原圖的透明去背版本（建議相同尺寸），共用照片的其他貼圖也可能受影響。只改目前這張，請用「換本張照片」。</p><p class="hint">不必先去背也能進入修補；只想讓照片四角圓潤，請使用上方的「照片四角修圓」。</p><div class="field"><label>照片呈現</label><select onchange="state.cutoutEnabled=this.value==='cut';save();drawTestSticker()"><option value="orig" ${!state.cutoutEnabled?'selected':''}>原始照片（含背景）</option><option value="cut" ${state.cutoutEnabled?'selected':''}>去背主角（透明背景）</option></select></div><p class="hint" id="cutoutStatus">${k<0?'請先指定照片':getCutout(k)?'✓ 這張照片已有去背結果，可切換比較':'尚未去背；原始照片也可以直接局部修補或保留背景做圓角'}</p><div class="bar"><button class="btn ghost" onclick="downloadCutout()" ${k<0?'disabled':''}>⬇ 單獨下載去背 PNG</button><button class="btn ghost" onclick="clearCutout()" ${k<0?'disabled':''}>清除這張去背結果</button></div></div></div></details><details class="tool-section tool-text" id="tool-text" ${editorSections.text?'open':''}><summary onclick="rememberEditorSection('text',this)"><span>✍️ 文字與裝飾</span><small>大小・弧度・顏色</small></summary><div class="tool-content"><div class="studio-layer-block"><div class="studio-block-head">① 選擇或新增圖層</div><div class="field"><label>目前圖層</label><select onchange="selectLayer(this.value)">${layers.map(x=>`<option value="${x.id}" ${state.selectedLayer===x.id?'selected':''}>${x.id==='main'?'主台詞':x.kind==='symbol'||x.kind==='accent'?'裝飾':x.kind==='bubble'?'對話框':'額外文字'}｜${esc(x.text)}</option>`).join('')}</select></div><div class="bar bubble-actions" style="flex-wrap:wrap"><button class="btn secondary" onclick="addBlankTextOnCanvas()">＋文字</button><button id="accentPaletteToggle" class="btn secondary ${accentPaletteOpen?'active-palette':''}" type="button" aria-expanded="${accentPaletteOpen}" aria-controls="accentPalette" onclick="toggleAccentPalette()">✿ ＋裝飾</button><button class="btn secondary" onclick="addLayer('bubble','好喔！')">💬 ＋對話框</button><button type="button" class="btn ghost" onclick="studioCopySelection()">⧉ 複製圖層</button><button type="button" class="btn ghost" onclick="studioPasteSelection()">▣ 貼上圖層</button><button class="btn ghost" onclick="deleteSelectedLayer()">🗑 刪除選取圖層</button>${state.testMainVisible===false?`<button class="btn secondary" type="button" onclick="showMainText()">↺ 顯示主台詞</button>`:''}</div>${accentPaletteMarkup()}</div><div class="studio-property-block"><div class="studio-block-head"><span>② 調整目前圖層</span><span class="studio-editing-name" id="studioEditingName">${l.id==='main'?'主台詞':l.kind==='accent'?'裝飾｜'+accentLabel(l):l.kind==='symbol'?'裝飾｜'+(l.text||'符號'):l.kind==='bubble'?'對話框｜'+(l.text||'無字'): '額外文字｜'+(l.text||'空白')}</span></div>${state.selectedLayer==='photo'?'<p class="hint">請點右側文字或裝飾，再調整它的透明度。</p>':`<div class="studio-opacity-row"><label for="control-opacity">圖層透明度 <strong><output id="layer-opacity">${normalizedLayerOpacity(l.opacity)}</output>%</strong></label><button type="button" class="studio-opacity-reset" onclick="resetLayerOpacity()">還原100%</button></div><input id="control-opacity" class="studio-opacity-slider" type="range" min="0" max="100" step="5" value="${normalizedLayerOpacity(l.opacity)}" aria-label="目前圖層透明度" oninput="setLayerProp('opacity',Number(this.value));document.getElementById('layer-opacity').textContent=this.value">`}${studioCompactPropertyControls(l,range)??`<div class="field" style="${l.kind==='accent'?'display:none':''}"><div class="phrase-inline-row"><label for="layerTextInput">${l.id==='main'?'貼圖台詞（直接修改）':l.kind==='symbol'||l.kind==='accent'?'裝飾符號':l.kind==='bubble'?'對話框裡的文字':'額外文字'}</label>${['text','bubble'].includes(l.kind)?'<button type="button" class="phrase-inline-button" onclick="openPhraseDrawer()" title="開啟台詞抽屜，一鍵套用到目前這段文字">💬 從台詞庫選</button>':''}</div><input id="layerTextInput" value="${esc(l.text)}" oninput="setLayerProp('text',this.value)" placeholder="輸入文字"></div><div class="field" style="${l.kind==='accent'?'display:none':''}"><label>文字排列</label><select id="textOrientation" onchange="setLayerProp('vertical',this.value==='vertical');render()"><option value="horizontal" ${!l.vertical?'selected':''}>橫式</option><option value="vertical" ${l.vertical?'selected':''}>直式（逐字由上到下）</option></select></div>${textShapePanel(l)}${charLayoutPanel(l)}${textRecipePanel(l)}<div class="field" style="${l.kind==='accent'?'display:none':''}"><label>字體</label><select id="stickerFontPicker" onchange="setLayerProp('fontFamily',this.value);refreshSelectedStickerFont()">${visibleStickerFontOptions(l.fontFamily||'rounded').map(f=>`<option value="${f.id}" ${(l.fontFamily||'rounded')===f.id?'selected':''}>${esc(f.label)}</option>`).join('')}</select><div id="stickerFontNotice" class="hint" style="font-size:12px;margin-top:4px">圓體、手寫體首次使用需要連網載入。</div><div class="font-import-line"><button type="button" class="btn ghost" onclick="document.getElementById('fontImportFile').click()">＋ 匯入字型</button><button type="button" class="btn ghost" onclick="openCustomFontManager()">管理字型</button><input hidden type="file" id="fontImportFile" accept=".ttf,.otf,.woff,.woff2" onchange="importCustomFont(this.files)"><span class="font-import-info">請選擇已確認授權的字型檔（保存於本機）</span></div></div>${['text','bubble'].includes(l.kind)?`<div class="field"><label>字體加粗效果 <output id="fontBoldnessValue">${Number(l.boldness??0).toFixed(1)}</output></label><input type="range" min="0" max="3" step="0.5" value="${Number(l.boldness??0)}" oninput="setLayerProp('boldness',Number(this.value));document.getElementById('fontBoldnessValue').textContent=Number(this.value).toFixed(1)"><div class="hint">0＝原字型；向右可少量模擬加粗，無法把原字型變細。</div></div>`:''}<div class="text-style-shortcuts"><button class="btn ghost" type="button" onclick="applyTextStylePreset('fill')">色字＋白框</button><button class="btn ghost" type="button" onclick="applyTextStylePreset('outline')">白字＋色框</button><button class="btn ghost" type="button" onclick="applyMainTextStyleToAll()">套用目前字型配色到整套</button></div>${bubbleControls(l)}${accentControls(l)}${l.kind==='bubble'?'':range('大小','size',12,l.kind==='accent'?(l.accentType==='custom'?450:160):90)}${l.kind==='bubble'||l.kind==='accent'?'':range('字距','spacing',-4,20)}${range(l.kind==='bubble'?'對話框旋轉':'旋轉','rotation',-180,180,1,'°')}${l.kind==='text'?'':(l.kind==='bubble'||l.kind==='accent'?'':range('文字彎度（0 為直線）','curve',-100,100)+`<div class="bar" style="gap:7px;flex-wrap:wrap;margin-bottom:8px"><button class="btn curve-preset ${Number(l.curve)===14?'secondary':'ghost'}" data-curve="14" aria-pressed="${Number(l.curve)===14}" onclick="setCurvePreset(14)">微彎</button><button class="btn curve-preset ${Number(l.curve)===0?'secondary':'ghost'}" data-curve="0" aria-pressed="${Number(l.curve)===0}" onclick="setCurvePreset(0)">拉直</button><button class="btn curve-preset ${Number(l.curve)===52?'secondary':'ghost'}" data-curve="52" aria-pressed="${Number(l.curve)===52}" onclick="setCurvePreset(52)">活潑彎</button></div>`)}<div class="twocol" style="${l.kind==='accent'&&l.accentType==='custom'?'display:none':''}"><div class="field"><label>${l.kind==='bubble'?'文字顏色':l.kind==='accent'?'裝飾顏色':'填色'}</label><input type="color" value="${l.color}" oninput="setLayerProp('color',this.value)" style="height:45px"></div><div class="field" style="${l.kind==='bubble'?'display:none':''}"><label>外框色</label><input type="color" value="${l.stroke}" oninput="setLayerProp('stroke',this.value)" style="height:45px"></div></div>${l.kind==='accent'&&l.accentType==='custom'?'':range(l.kind==='bubble'?'框線粗細':'外框粗細','strokeWidth',0,22)}`}</div></div></details><div id="tool-export" class="tool-section tool-export"><div class="tool-select-title">⬇ 完成這張</div><div class="tool-content"><div class="bar"><button class="btn secondary" onclick="resetTextPosition()">↺ 選取圖層置中</button>${shippingEditReturn?`<button class="btn" onclick="saveThisSticker('shipping')">✓ 存好並返回 LINE 出貨</button>`:`<button class="btn secondary" onclick="saveThisSticker(true)">✓ 存好並做下一張</button>`}<button class="btn" onclick="downloadTestPNG()" ${k<0?'disabled':''}>⬇ 下載這張 PNG</button></div><span id="stickerSavedHint" class="save-confirm-inline" role="status"></span></div></div></div><div class="editor-preview"><div class="bar stage-primarybar" style="gap:6px;align-items:center"><div class="bar" style="gap:5px;flex-wrap:wrap"><button class="btn stage-save-btn" id="stageSaveButton" type="button" onclick="saveThisSticker(${shippingEditReturn?"'shipping'":'false'})" ${k<0?'disabled':''}>💾 ${shippingEditReturn?'儲存並返回出貨':'儲存這張'}</button><button class="btn ghost" id="discardUnsavedStickerBtn" type="button" onclick="discardUnsavedStickerEdits()" ${savedStickerState(i)==='changed'&&state.stickerShots?.[i]&&state.stickerSignatures?.[i]?'':'hidden disabled'} title="只恢復這張最後正式儲存的文字、裝飾與編排，不影響其他貼圖" style="padding:7px 10px;font-size:13px">↶ 捨棄本張修改</button><button class="btn ghost" style="padding:7px 10px;font-size:13px" onclick="openMaskEditor()" ${k<0?'disabled':''}>🖌️ 去邊修補</button><button class="btn secondary" style="padding:7px 10px;font-size:13px" onclick="openStickerPreview()">📱 看手機預覽</button><button class="btn secondary stage-chat-size-btn" type="button" id="chatSizeToggleBtn" onclick="toggleChatSizePreview()" aria-pressed="false">📏 聊天室大小</button><button class="btn stage-review-btn" type="button" onclick="reviewFromEditor()">▦ 檢查成品</button></div></div><div class="stage-meta-row"><div id="stageSavedState" class="stage-save-status" role="status">${stickerSaveLabel(i)}</div><div class="stage-switchbar"><button class="btn ghost" type="button" onclick="editorStickerStep(-1)" ${i===0?'disabled':''}>← 上一張</button><span class="count">${i+1} / ${state.scripts.length}</span><button class="btn ghost" type="button" onclick="editorStickerStep(1)" ${i>=state.scripts.length-1?'disabled':''}>下一張 →</button></div></div><label style="display:flex;gap:7px;align-items:center;margin-bottom:8px"><input type="checkbox" checked onchange="window.showLineGuide=this.checked;drawSelection()"> 顯示 LINE 安全參考線</label><div class="layer-current layer-quick"><span id="layerCurrentLabel" role="button" tabindex="0" aria-expanded="false" title="點一下顯示完整選取資訊" onclick="toggleLayerCurrentLabel(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLayerCurrentLabel(this)}">目前選取：${esc(l.id==='main'?'主台詞':l.text)}</span><div class="layer-quick-actions">${state.testMainVisible===false?`<button type="button" class="layer-quick-edit" onclick="showMainText()">↺ 顯示主台詞</button>`:''}<button type="button" class="layer-quick-edit" onclick="studioCopySelection()" title="複製選取主角或圖層，不帶其他圖層">⧉ 複製</button><button type="button" class="layer-quick-edit" onclick="studioPasteSelection()" title="貼上剛剛複製的主角或圖層">▣ 貼上</button>${uxCurrentAccentGroup().length>=2?`<button type="button" class="layer-quick-edit" onclick="uxCopyWholeAccentGroup()" title="複製目前整組裝飾的所有圖層">⧉ 複製整組</button><button type="button" class="layer-quick-edit" onclick="uxSaveAccentGroupToMyPNG()" title="合成透明 PNG 收藏到我的 PNG，不修改原群組">📥 整組收藏</button>`:''}<button type="button" class="layer-quick-edit layer-share-btn" onclick="openShareSelectedLayer()" title="單獨複製或下載目前選取的主角、文字、裝飾 PNG，不含其他圖層">📤 分享這層</button><button type="button" class="layer-quick-edit" onclick="focusLayerControls()">⚙ 調整參數</button><button type="button" class="layer-quick-edit" onclick="editSelectedTextExplicitly()" title="只有按此鈕或雙擊文字才進入打字模式">✍ 編輯文字</button><button type="button" class="layer-quick-edit" id="uxQuickFontBtn" onclick="focusSelectedFontPicker()" hidden title="前往目前文字的字型選單">🔤 字型</button><button type="button" class="layer-quick-edit" onclick="editorResetRotation()" title="照片、文字、對話框旋轉歸零">↺ 回正</button><button id="undoStickerEditBtn" class="undo-editor-btn" type="button" onclick="editorUndo()" title="上一步 Ctrl+Z">↶ 上一步</button><button id="redoStickerEditBtn" class="undo-editor-btn" type="button" onclick="editorRedo()" title="重做 Ctrl+Shift+Z">↷</button><button type="button" class="layer-quick-delete" onclick="deleteSelectedLayer()">🗑 刪除</button></div></div><div class="stage-inspectbar" role="group" aria-label="編輯背景（僅預覽）"><span class="hint" style="font-size:12px">背景檢查：</span><button class="btn ghost ${editorInspectBackground==='checker'?'inspect-active':''}" type="button" data-stage-bg="checker" aria-pressed="${editorInspectBackground==='checker'}" onclick="setEditorInspectBackground('checker')">▦ 透明格</button><button class="btn ghost ${editorInspectBackground==='black'?'inspect-active':''}" type="button" data-stage-bg="black" aria-pressed="${editorInspectBackground==='black'}" onclick="setEditorInspectBackground('black')">⬛ 黑底</button><button class="btn ghost ${editorInspectBackground==='white'?'inspect-active':''}" type="button" data-stage-bg="white" aria-pressed="${editorInspectBackground==='white'}" onclick="setEditorInspectBackground('white')">□ 白底</button><span class="hint" style="font-size:11px">不影響 PNG</span></div><div class="canvas-wrap inspect-${editorInspectBackground}"><canvas id="stickerCanvas" width="530" height="480" style="touch-action:none;cursor:grab"></canvas><canvas id="selectionCanvas" width="530" height="480"></canvas></div></div></div>`:'<div class="notice">請先到上一站產生並確認劇本。</div>'}<div class="actions"><button class="btn secondary" onclick="nav(-1)">← 上一步</button><button class="btn" onclick="nav(1)">下一步：檢查成品 →</button></div>`}
 function renderStickerPhotoLibrary(){
  const details=document.getElementById('stickerPhotoLibraryDetails'),grid=document.getElementById('stickerPhotoLibraryGrid');
  if(!details||!grid||!details.open)return;
@@ -3568,9 +3689,9 @@ const customFontLibrary=new Map();
 const allStickerFontOptions=()=>[...STICKER_FONT_OPTIONS,...Array.from(customFontLibrary.values()).map(x=>({id:x.id,label:'自訂｜'+x.name,family:'"SW_'+x.id+'",sans-serif',weight:400,custom:true}))];
 // V11.9.38: presentation preferences only, never modify or discard imported fonts.
 const FONT_PREFS_KEY='sticker-workshop-font-prefs-11938';
-function loadFontPrefs(){try{const p=JSON.parse(localStorage.getItem(FONT_PREFS_KEY)||'{}');return {order:Array.isArray(p.order)?p.order.filter(x=>typeof x==='string'):[],pinned:Array.isArray(p.pinned)?p.pinned.filter(x=>typeof x==='string'):[],hidden:Array.isArray(p.hidden)?p.hidden.filter(x=>typeof x==='string'):[]};}catch{return {order:[],pinned:[],hidden:[]};}}
+function loadFontPrefs(){try{const p=JSON.parse(sw094Storage.getItem(FONT_PREFS_KEY)||'{}');return {order:Array.isArray(p.order)?p.order.filter(x=>typeof x==='string'):[],pinned:Array.isArray(p.pinned)?p.pinned.filter(x=>typeof x==='string'):[],hidden:Array.isArray(p.hidden)?p.hidden.filter(x=>typeof x==='string'):[]};}catch{return {order:[],pinned:[],hidden:[]};}}
 let fontPrefs=loadFontPrefs(),fontManagerTab='visible';
-function saveFontPrefs(){try{localStorage.setItem(FONT_PREFS_KEY,JSON.stringify(fontPrefs));}catch(e){console.warn('無法儲存字型排序',e);}}
+function saveFontPrefs(){try{sw094Storage.setItem(FONT_PREFS_KEY,JSON.stringify(fontPrefs));}catch(e){console.warn('無法儲存字型排序',e);}}
 function orderedFonts(){const fonts=allStickerFontOptions(),original=new Map(fonts.map((f,i)=>[f.id,i]));const order=new Map(fontPrefs.order.map((id,i)=>[id,i]));const pins=new Set(fontPrefs.pinned);
  return fonts.sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)) || (order.has(a.id)?order.get(a.id):10000+original.get(a.id))-(order.has(b.id)?order.get(b.id):10000+original.get(b.id)));
 }
@@ -6841,7 +6962,7 @@ window.addEventListener('scroll',scheduleStageFit,{passive:true});
 // V11.9.20: 小字試鏡只讀目前編輯畫布；使用獨立預覽偏好，不修改作品草稿與正式 PNG。
 const CHAT_PREVIEW_PREFS_KEY='StickerWorkshop_ChatPreview_V11920';
 function clamped(v,lo,hi,defaultValue){v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):defaultValue}
-function readChatPreviewPrefs(){try{const x=JSON.parse(localStorage.getItem(CHAT_PREVIEW_PREFS_KEY)||'{}');return x&&typeof x==='object'?x:{}}catch{return {}}}
+function readChatPreviewPrefs(){try{const x=JSON.parse(sw094Storage.getItem(CHAT_PREVIEW_PREFS_KEY)||'{}');return x&&typeof x==='object'?x:{}}catch{return {}}}
 const chatPreviewPrefs=readChatPreviewPrefs();
 let chatSizePreviewOpen=false,chatSizePreviewDark=chatPreviewPrefs.dark!==false,chatSizePreviewWidth=clamped(chatPreviewPrefs.manualWidth,110,340,160);
 let chatSizePreviewStrict=!!chatPreviewPrefs.strict,chatSizePreviewTimer=null;
@@ -6851,7 +6972,7 @@ let chatUseCalibrated=chatSizeCalibrated&&chatPreviewPrefs.manual!==true;
 let chatWindowX=Number.isFinite(Number(chatPreviewPrefs.x))?Number(chatPreviewPrefs.x):null;
 let chatWindowY=Number.isFinite(Number(chatPreviewPrefs.y))?Number(chatPreviewPrefs.y):null;
 let chatSizeDragState=null,chatRulerDragState=null,chatCalDraft=null;
-function saveChatPreviewPrefs(){try{localStorage.setItem(CHAT_PREVIEW_PREFS_KEY,JSON.stringify({dark:chatSizePreviewDark,manualWidth:chatSizePreviewWidth,strict:chatSizePreviewStrict,calibrated:chatSizeCalibrated,phoneWidth:chatCalPhoneWidth,stickerRatio:chatCalStickerRatio,manual:!chatUseCalibrated,x:chatWindowX,y:chatWindowY}))}catch(e){console.warn('試鏡偏好暫時無法保存',e)}}
+function saveChatPreviewPrefs(){try{sw094Storage.setItem(CHAT_PREVIEW_PREFS_KEY,JSON.stringify({dark:chatSizePreviewDark,manualWidth:chatSizePreviewWidth,strict:chatSizePreviewStrict,calibrated:chatSizeCalibrated,phoneWidth:chatCalPhoneWidth,stickerRatio:chatCalStickerRatio,manual:!chatUseCalibrated,x:chatWindowX,y:chatWindowY}))}catch(e){console.warn('試鏡偏好暫時無法保存',e)}}
 function chatStickerDisplayWidth(){return Math.round((chatUseCalibrated?chatCalPhoneWidth*chatCalStickerRatio:chatSizePreviewWidth)*(chatSizePreviewStrict?.78:1))}
 function positionChatPreviewPanel(forceDefault=false){
  const p=document.getElementById('chatSizePreview');if(!p||p.hidden)return;
@@ -7213,7 +7334,7 @@ function endUXLayerDrag(event,cancel=false){
 function openMyAccentGallery(view='all'){myAccentView=view==='favorites'?'favorites':'all';uxShowAccentGallery('mine');}
 function editorUXMode(){
  const l=state.selectedLayer==='photo'?null:allLayers(Number(state.testStickerIndex||0)).find(x=>x.id===state.selectedLayer);
- if(state.selectedLayer==='photo')return 'photo';
+ if(state.selectedLayer==='photo')return uxEditorOverride||'photo';
  if(l){if(l.kind==='accent'||l.kind==='symbol')return 'accent';if(l.kind==='bubble')return 'bubble';}
  return uxEditorOverride||'text';
 }
@@ -7392,18 +7513,19 @@ function applyEditorUX(shouldScroll=false){
 function editorUXSelectLayer(id){uxEditorOverride=null;uxAccentView='edit';if(id==='photo'){selectPhotoLayer();applyEditorUX();return;}selectLayer(id);}
 function editorUXSelectMode(kind){
  if(kind==='photo'){uxEditorOverride=null;selectPhotoLayer();applyEditorUX();return;}
- if(kind==='accent'){uxShowAccentGallery('all',true);return;}
+ if(kind==='accent'){uxShowAccentGallery('mine',true);return;}
  const items=allLayers(Number(state.testStickerIndex||0));
- const group=items.filter(x=>kind==='text'?x.kind==='text':kind==='accent'?['accent','symbol'].includes(x.kind):x.kind==='bubble');
+ const group=items.filter(x=>kind==='text'?x.kind==='text':x.kind==='bubble');
  const selected=group.find(x=>x.id===state.selectedLayer)||group[group.length-1];
  if(selected){uxEditorOverride=null;selectLayer(selected.id);return;}
+ // If no bubble exists yet, keep the 'add bubble' context visible even when photo is selected.
  uxEditorOverride=kind;applyEditorUX();
 }
 function editorUXCloseAccentGallery(){uxEditSelectedAccent();}
 function editorUXAdd(kind){
  if(kind==='text'){uxEditorOverride=null;addBlankTextOnCanvas();return;}
  if(kind==='bubble'){uxEditorOverride=null;addLayer('bubble','好喔！');return;}
-  uxShowAccentGallery('all');
+  uxShowAccentGallery('mine');
  }
 
 function render(){if(state.page==='wizard'&&state.step===2)captureUXPanelState();document.body.classList.remove('ux-editor');if(galleryReorderState.tile)resetGalleryReorderVisuals();if(inlineTextEdit)endInlineTextEdit();el.innerHTML=state.page==='home'?home()+backupToolbar():state.page==='characters'?characters():state.page==='projects'?projects():(`<div class="bar"><span class="hint">進度自動保存，重要作品記得下載備份</span><button class="btn ghost" onclick="go('home')">⌂ 回首頁</button></div>`+backupToolbar()+steps()+`<div class="card">${[step0,step1,step2,step3,step4][state.step]()}</div>`);if(state.page==='wizard'&&state.step===2){mountEditorUX();requestAnimationFrame(paletteInitEditor);requestAnimationFrame(drawTestSticker);requestAnimationFrame(refreshStageSaveState);requestAnimationFrame(refreshEditorUndoButtons);requestAnimationFrame(scheduleStageFit);requestAnimationFrame(restoreUXPanelState);const current=allLayers(Number(state.testStickerIndex||0));if(current.some(l=>l.kind!=='symbol'&&['rounded','hand'].includes(l.fontFamily)))refreshSelectedStickerFont();}if(state.page==='wizard'&&state.step===2&&accentPaletteOpen)requestAnimationFrame(()=>{drawAccentPalettePreviews();if(accentPaletteFilter==='mine')renderMyAccentTiles()});if(state.page==='wizard'&&state.step===3){gallerySortStatus('目前順序就是正式輸出順序。');requestAnimationFrame(refreshGalleryLineCoverCards);}if(state.page==='projects')renderProjectCabinet();if(state.page==='wizard'&&state.step===4)requestAnimationFrame(refreshShippingCovers);refreshChatSizePreviewPanel();}
@@ -7598,7 +7720,7 @@ function deleteProject(i){go('projects')}
 
 // ===== V11.9.12 共用素材庫：只啟用台詞抽屜；其餘抽屜保留未來架構 =====
 const MATERIAL_SHELF_TYPES=['phrases','decorations','images','textStyles','specialStickers'];
-const PHRASE_DB='StickerWorkshop_SharedMaterials_V1', PHRASE_FALLBACK=KEY+'-phrase-library-v1';
+const PHRASE_DB='StickerWorkshop_Cloud_Shared_V1', PHRASE_FALLBACK=KEY+'-phrase-library-v1';
 let phraseDb=null,phraseItems=new Map(),phraseReady=false,phraseQueue=Promise.resolve(),phraseRowsVisible=[];
 const phraseKey=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('zh-TW');
 const phraseText=s=>String(s??'').trim().replace(/\s+/g,' ').slice(0,120);
@@ -7612,18 +7734,18 @@ async function initPhraseLibrary(){
   const rows=await new Promise((resolve,reject)=>{const req=phraseDb.transaction('phrases','readonly').objectStore('phrases').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});
   phraseItems=new Map(rows.filter(x=>x&&x.key&&x.text).map(x=>[x.key,x]));
  }catch(err){console.warn('台詞庫改用本機備用保存:',err);phraseDb=null;
-  try{const rows=JSON.parse(localStorage.getItem(PHRASE_FALLBACK)||'[]');phraseItems=new Map(rows.filter(x=>x?.key&&x?.text).map(x=>[x.key,x]));}
+  try{const rows=JSON.parse(sw094Storage.getItem(PHRASE_FALLBACK)||'[]');phraseItems=new Map(rows.filter(x=>x?.key&&x?.text).map(x=>[x.key,x]));}
   catch(e){console.warn('台詞備用庫無法載入:',e);phraseItems=new Map();}
  }
  phraseReady=true;
 }
 async function phraseStoragePut(record){
  if(phraseDb){await new Promise((resolve,reject)=>{const tx=phraseDb.transaction('phrases','readwrite');tx.objectStore('phrases').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
- else{const list=new Map(phraseItems);list.set(record.key,record);localStorage.setItem(PHRASE_FALLBACK,JSON.stringify([...list.values()]));}
+ else{const list=new Map(phraseItems);list.set(record.key,record);sw094Storage.setItem(PHRASE_FALLBACK,JSON.stringify([...list.values()]));}
 }
 async function phraseStorageDelete(key){
  if(phraseDb){await new Promise((resolve,reject)=>{const tx=phraseDb.transaction('phrases','readwrite');tx.objectStore('phrases').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
- else{const list=new Map(phraseItems);list.delete(key);localStorage.setItem(PHRASE_FALLBACK,JSON.stringify([...list.values()]));}
+ else{const list=new Map(phraseItems);list.delete(key);sw094Storage.setItem(PHRASE_FALLBACK,JSON.stringify([...list.values()]));}
 }
 function phraseTask(action){phraseQueue=phraseQueue.catch(()=>{}).then(async()=>{await initPhraseLibrary();return action();});return phraseQueue;}
 function savePhrase(raw,{used=false,favorite=false}={}){
@@ -7741,7 +7863,7 @@ function paletteClean(values,max){return [...new Set((Array.isArray(values)?valu
 async function paletteLoad(){
  try{
   let saved=storageDb?await dbGet('work',PALETTE_STORE_KEY):null;
-  if(!saved){try{saved=JSON.parse(localStorage.getItem(PALETTE_KEY)||'null');}catch{}}
+  if(!saved){try{saved=JSON.parse(sw094Storage.getItem(PALETTE_KEY)||'null');}catch{}}
   if(saved&&saved.format==='StickerColorPaletteV1'){
    paletteRecent=paletteClean(saved.recent,8);paletteFavorites=paletteClean(saved.favorites,20);
   }
@@ -7751,7 +7873,7 @@ function paletteSave(){
  const payload={format:'StickerColorPaletteV1',recent:paletteRecent.slice(0,8),favorites:paletteFavorites.slice(0,20)};
  palettePersistJob=palettePersistJob.catch(()=>{}).then(async()=>{
   try{if(storageDb)await dbPut('work',PALETTE_STORE_KEY,payload);
-    else localStorage.setItem(PALETTE_KEY,JSON.stringify(payload));}
+    else sw094Storage.setItem(PALETTE_KEY,JSON.stringify(payload));}
   catch(e){console.warn('色票保存失敗',e);}
  });
  return palettePersistJob;
@@ -7876,4 +7998,402 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&palettePopup&&!palettePopup.hidden)paletteClose();});
 window.addEventListener('resize',()=>{if(palettePopup&&!palettePopup.hidden)palettePosition(paletteTarget);});
 
-</script></body></html>
+</script>
+<script>
+async function sw107Sha(bytes){const data=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(data),b=>b.toString(16).padStart(2,'0')).join('');}
+// SWCB114: released formal cabinet (same SWCB113 wire format), persistent outbox, safe revision hand-off.
+const S110_API='https://sticker-r2-test.wpf610.workers.dev',S110_META='sw110-meta',S110_PENDING='sw110-pending',S110_BLOCK='sw110-outbox-block';
+const s110El=id=>document.getElementById(id);
+let s110Auth=null,s110Fns=null,s110User=null,s110AuthReady=false,s110Busy=false,s110Again=false,s110Timer=0,s110Preparing=false;
+let s110Enabled=sw094Storage.getItem('syncEnabled')==='yes';
+s110El('sw110Enable').checked=s110Enabled;
+const s110HashString=s=>sw107Sha(new TextEncoder().encode(s));
+function s110Log(event,detail={}){try{const logs=JSON.parse(sw094Storage.getItem('logs')||'[]');logs.push({at:new Date().toISOString(),event,...detail});sw094Storage.setItem('logs',JSON.stringify(logs.slice(-100)));}catch{}}
+const SW114_SUCCESS=new Set(['PUBLISHED','RECEIVED','ACK_RECOVERED','RECOVERY_RECEIVED']);
+function sw114LastSync(){
+ try{
+  const logs=JSON.parse(sw094Storage.getItem('logs')||'[]');
+  const last=logs.filter(x=>SW114_SUCCESS.has(x.event)&&x.at).at(-1);
+  const prev=sw094Storage.getItem('lastSuccessfulSync');
+  let when=last?.at||prev;
+  if(prev&&when&&Date.parse(prev)>Date.parse(when))when=prev;
+  if(when&&Number.isFinite(Date.parse(when))){
+   sw094Storage.setItem('lastSuccessfulSync',when);
+   s110El('sw114LastSync').textContent='最後成功同步：'+new Date(when).toLocaleString('zh-TW',{hour12:false});
+  }
+ }catch{}
+}
+function sw110Status(msg,tone='',event='',detail={}){
+ const el=s110El('sw110Status');el.textContent=msg;el.dataset.tone=tone;
+ if(event)s110Log(event,detail);
+ if(SW114_SUCCESS.has(event)||event==='CURRENT')sw114LastSync();
+ const b=s110El('swCloudOpen');
+ if(b){
+  const label=!s110Enabled?'本機模式':tone==='error'?'待處理':!s110AuthReady?'確認登入':!s110User?'尚未登入':!navigator.onLine?'離線待同步':tone==='ok'?'已同步':event==='OUTBOX_SAVED'?'待同步':/本機有未同步草稿/.test(msg)?'草稿未同步':/正在|接收素材驗證/.test(msg)?'同步中':'同步開啟';
+  b.textContent='⚙️ 設定 · ☁️ '+label;b.dataset.tone=tone;
+ }
+ if(tone==='error'&&/雲端版本已變更|同步暫停/.test(msg)){
+  const d=s110El('sw114Recovery');if(d)d.open=true;
+ }
+}
+function sw114OpenSettings(){const d=s110El('sw110Panel');if(!d.open)d.showModal();sw114LastSync();}
+async function sw114CheckSync(){
+ if(!s110Enabled){sw110Status('同步目前已暫停；如需同步請先勾選啟用。');return;}
+ await sw110Sync();
+}
+function s110Rev(n){s110El('sw110Revision').textContent='已確認雲端版本：Rev '+n;}
+function sw110Download(){
+ const obj={format:'SWCB114_FORMAL_REPORT_V1',formalCloudDatabase:STORAGE_DB,oldFormalDatabaseOpened:false,checks:JSON.parse(sw094Storage.getItem('logs')||'[]')};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='SWCB_114_REPORT.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+async function s110Ready(){for(let i=0;i<120&&!storageReady;i++)await new Promise(r=>setTimeout(r,100));if(!storageReady||!storageDb)throw Error('正式資料庫未就緒');}
+function s110AuthText(text){s110El('sw110Auth').textContent=text;}
+async function s110InitAuth(){
+ if(location.origin!=='https://fang5761-source.github.io'){s110AuthText('請由 GitHub Pages 網址開啟才能登入');return;}
+ const timer=setTimeout(()=>{if(!s110AuthReady)s110AuthText('登入模組尚未載入，請檢查網路或重新整理');},12000);
+ try{
+ const [app,auth]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
+ s110Fns=auth;s110Auth=auth.getAuth(app.initializeApp({apiKey:'AIzaSyAZNejnmHCc08bzZuNZv-CBlriIb6J_-1w',authDomain:'sticker-workshop.firebaseapp.com',projectId:'sticker-workshop',storageBucket:'sticker-workshop.firebasestorage.app',messagingSenderId:'627032048735',appId:'1:627032048735:web:083b38bbc65a9a8f7d07ea'}));
+ auth.onAuthStateChanged(s110Auth,u=>{
+  s110AuthReady=true;s110User=u;clearTimeout(timer);s110El('sw110Login').disabled=false;s110El('sw110Logout').hidden=!u;
+  s110El('sw110Login').textContent=u?'已登入 Google':'Google 登入';
+  s110AuthText(u?'已登入：'+(u.email||u.displayName||'Google 帳號'):'尚未登入，請按 Google 登入');
+  if(u){s110Log('AUTH_READY');sw110Schedule();}else sw110Status('尚未登入；本機仍可安全儲存。');
+ },e=>{clearTimeout(timer);s110AuthText('登入狀態檢查失敗：'+(e.code||e.message));});
+ }catch(e){clearTimeout(timer);s110AuthText('登入模組載入失敗：'+(e.code||e.message));}
+}
+function sw110Login(){
+ if(!s110AuthReady||!s110Fns){s110AuthText('登入功能尚未就緒；請稍候或重新整理 GitHub Pages');return;}
+ if(s110User){s110AuthText('目前已登入：'+(s110User.email||s110User.displayName||'Google 帳號')+'；如需換帳號，請先登出。');return;}
+ const b=s110El('sw110Login');b.disabled=true;s110AuthText('正在開啟 Google 登入視窗…');
+ const timer=setTimeout(()=>{s110AuthText('仍在等待 Google 登入視窗；請確認沒有被瀏覽器封鎖。');b.disabled=false;},12000);
+ // Call directly inside the visible user click, not via a hidden/disabled button.
+ s110Fns.signInWithPopup(s110Auth,new s110Fns.GoogleAuthProvider()).then(r=>s110AuthText('已登入：'+(r.user.email||r.user.displayName||'Google 帳號'))).catch(e=>{s110AuthText('登入失敗：'+(e.code||e.message));s110Log('AUTH_ERROR',{code:e.code||'unknown'});}).finally(()=>{clearTimeout(timer);b.disabled=false;});
+}
+async function sw110Logout(){try{await s110Fns.signOut(s110Auth);}catch(e){s110AuthText('登出失敗：'+(e.code||e.message));}}
+function sw110Enable(v){s110Enabled=v;sw094Storage.setItem('syncEnabled',v?'yes':'no');if(v)sw110Schedule();else sw110Status('同步暫停，已保存的本機待辦仍保留。');}
+function sw110Schedule(){clearTimeout(s110Timer);s110Timer=setTimeout(sw110Sync,250);}
+async function s110Http(method,path,uid,body){
+ if(!s110Enabled||s110User?.uid!==uid)throw Error('登入或同步已變更，保留待辦');
+ const token=await s110Fns.getIdToken(s110User);if(s110User?.uid!==uid)throw Error('登入帳號已變更');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+ try{
+ const o={method,headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal};
+ if(body!==undefined){o.body=body instanceof Uint8Array?body:JSON.stringify(body);o.headers['Content-Type']=body instanceof Uint8Array?'application/octet-stream':'application/json';}
+ const r=await fetch(S110_API+path,o);
+ if(r.ok&&r.headers.get('content-type')?.includes('application/octet-stream'))return new Uint8Array(await r.arrayBuffer());
+ const d=await r.json().catch(()=>({status:'NOT_JSON'}));if(!r.ok)throw Error('HTTP '+r.status+' '+d.status);return d;
+ }finally{clearTimeout(timer);}
+}
+const S110_MAX_WORK=12,S110_MAX_BYTES=150000000;
+let s110QueueTail=Promise.resolve(),s110Packing=0;
+let s110Receiving=false;
+const s110Id=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+const S110_UI=new Set(['page','step','testStickerIndex','selectedLayer','extraLayers','layerOrder','characters','projects','selectedCharacter','__roundedDefaultUpgraded','scriptReviewIndex',...STICKER_FIELDS]);
+function s110Canon(v){
+ if(Array.isArray(v))return v.map(s110Canon);
+ if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v).sort()){if(['__proto__','constructor','prototype'].includes(k))throw Error('不支援的備份欄位');if(v[k]!==undefined)o[k]=s110Canon(v[k]);}return o;}return v;
+}
+function s110Work(w){
+ const x={};for(const k of Object.keys(w))if(!S110_UI.has(k))x[k]=structuredClone(w[k]);
+ x.stickerEdits=x.stickerEdits||{};x.stickerShots=x.stickerShots||{};x.stickerSignatures=x.stickerSignatures||{};
+ // Normalize a newly viewed default sticker so opening it alone does not create a dirty revision.
+ for(let i=0;i<(x.scripts?.length||0);i++){
+ const v=x.stickerEdits[i]=x.stickerEdits[i]||{};
+ for(const k of STICKER_FIELDS)v[k]=v[k]??STICKER_DEFAULTS[k];
+ v.extraLayers=v.extraLayers||[];if(!v.layerOrder||v.layerOrder.length<2)delete v.layerOrder;
+ }
+ if(x.scriptCandidates===undefined)x.scriptCandidates={};
+ return s110Canon(x);
+}
+function s110Position(w){return {step:Math.max(0,Math.min(4,Number(w.step)||0)),index:Math.max(0,Math.min(40,Number(w.testStickerIndex)||0))};}
+function s110Row(row){const w=row.work;return {id:row.id,title:String(row.title||w.projectTitle||w.name||'未命名'),work:s110Work(w),position:s110Position(w)};}
+function s110Raw(rows){return JSON.stringify(s110Canon(rows.map(({id,title,work})=>({id,title,work})).sort((a,b)=>a.id.localeCompare(b.id))));}
+function s110Content(m){return s110HashString(JSON.stringify(s110Canon({projects:m.projects.map(({id,title,work})=>({id,title,work})),fonts:m.fonts,accents:m.accents,assets:m.assets})));}
+function s110Current(){if(!hasWork())return null;if(state.page==='wizard'&&state.step===2)captureStickerEdit();return {id:state.workId||'unsaved-local-draft',title:currentTitle(),work:snapshotWork()};}
+async function s110Rows(includeLive=false){
+ const rows=(await dbAll('projects')).map(s110Row);
+ if(includeLive){const current=s110Current();if(current){const row=s110Row(current),index=rows.findIndex(r=>r.id===row.id);if(index<0)rows.push(row);else rows[index]=row;}}
+ return rows.sort((a,b)=>a.id.localeCompare(b.id));
+}
+async function s110LocalHash(){return s110HashString(s110Raw(await s110Rows(true)));}
+function s110Decode(v){
+ if(typeof v!=='string')throw Error('圖檔格式不符');const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+ if(!m)throw Error('目前只接受 PNG、JPEG、WebP 圖檔');
+ return {kind:m[1],bytes:Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))};
+}
+function s110Image(b,kind){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return 'data:image/'+kind+';base64,'+btoa(s);}
+function s110ValidWork(w){return s110Id(w?.workId)&&Array.isArray(w.photos)&&w.photos.length<=40&&Array.isArray(w.scripts)&&w.scripts.length<=40&&Number.isInteger(w.count)&&w.count>0&&w.count<=40&&w.stickerEdits&&w.stickerShots;}
+async function s110Pack(rows,active,overlay={}){
+ if(!rows.length||rows.length>S110_MAX_WORK||!rows.some(r=>r.id===active))throw Error('正式作品櫃上限 12 份，請保留本機資料');
+ const bytes=Object.create(null),meta=Object.create(null),fids=new Set(),aids=new Set();
+ async function add(b,kind){if(b.length<32||b.length>(kind==='font'?35000000:8000000))throw Error('單一素材超過限制');const sha=await sw107Sha(b);if(meta[sha]&&meta[sha].kind!==kind)throw Error('素材格式衝突');if(!meta[sha]){bytes[sha]=b;meta[sha]={sha,bytes:b.length,kind};}return sha;}
+ async function convert(v,depth=0){
+ if(depth>70)throw Error('編輯資料層級過深');
+ if(typeof v==='string'&&/^data:image\//i.test(v)){const {kind,bytes:b}=s110Decode(v);return {$asset:await add(b,kind)};}
+ if(typeof v==='string'&&/^(data:|blob:)/i.test(v))throw Error('此作品含目前尚未支援的資料格式');
+ if(Array.isArray(v)){const a=[];for(const x of v)a.push(await convert(x,depth+1));return a;}
+ if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v))o[k]=await convert(v[k],depth+1);return o;}return v;
+ }
+ const projects=[];
+ for(const r of rows){
+ if(!s110ValidWork(r.work)||r.id!==r.work.workId)throw Error('作品資料格式不完整');
+ // Font/accent references in the editor's active layer are persisted in the sticker edit map.
+ for(const id of usedCustomFontIds(r.work))fids.add(id);for(const id of usedMyAccentIds(r.work))aids.add(id);
+ // Include references nested in undo and retained editable states.
+ function scan(v){if(!v||typeof v!=='object')return;if(typeof v.fontFamily==='string'&&/^custom_[a-f0-9]{18}$/.test(v.fontFamily))fids.add(v.fontFamily);if(typeof v.testFontFamily==='string'&&/^custom_[a-f0-9]{18}$/.test(v.testFontFamily))fids.add(v.testFontFamily);if(v.kind==='accent'&&v.accentType==='custom'&&v.accentVariant)aids.add(v.accentVariant);for(const x of Object.values(v))scan(x);}scan(r.work);
+ projects.push({...r,work:await convert(r.work)});
+ }
+ const fonts=[],accents=[];
+ for(const id of [...fids].sort()){const f=overlay.fonts?.get(id)||await dbGet('fonts',id);if(!f?.blob)throw Error('引用的自訂字型缺少，請先補回字型');fonts.push({id,name:String(f.name||'自訂字型'),sha:await add(new Uint8Array(await f.blob.arrayBuffer()),'font')});}
+ for(const id of [...aids].sort()){const a=overlay.accents?.get(id)||await dbGet('accents',id);if(!a?.source)throw Error('引用的 PNG 裝飾缺少');const b=s110Decode(a.source);if(b.kind!=='png')throw Error('裝飾格式不符');accents.push({id,name:String(a.name||'我的裝飾'),sha:await add(b.bytes,'png'),w:a.w,h:a.h,libraryMode:a.libraryMode||'library',favorite:!!a.favorite,hidden:!!a.hidden});}
+ const assets=Object.values(meta).sort((a,b)=>a.sha.localeCompare(b.sha));if(assets.length>500||assets.reduce((n,o)=>n+o.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃超過 150 MB／500 素材上限');
+ const payload=s110Canon({format:'SWCB113_FORMAL_CABINET_V1',active,projects,fonts,accents,assets}),hash=await s110HashString(JSON.stringify(payload)),manifest={...payload,hash};
+ if(new TextEncoder().encode(JSON.stringify(manifest)).length>4200000)throw Error('作品櫃編輯資料過大');
+ return {manifest,bytes,rawHash:await s110HashString(s110Raw(rows)),contentHash:await s110Content(manifest)};
+}
+async function sw110Saved(w){
+ if(!storageReady||!storageDb||!w?.workId)return;
+ s110Packing++;
+ const task=s110QueueTail.catch(()=>{}).then(async()=>{
+ const rows=await s110Rows(false),pack=await s110Pack(rows,w.workId),base=await dbGet('work',S110_META),prior=await dbGet('work',S110_PENDING);
+ if(!prior&&base?.contentHash===pack.contentHash){await dbDelete('work',S110_BLOCK);return;}
+ if(prior?.contentHash===pack.contentHash){await dbDelete('work',S110_BLOCK);return;}
+ await dbPut('work',S110_PENDING,pack);await dbDelete('work',S110_BLOCK);
+ sw110Status('本機作品櫃已儲存；同步待辦已保存。','','OUTBOX_SAVED',{projects:rows.length,assetCount:pack.manifest.assets.length});
+ });
+ s110QueueTail=task;
+ try{await task;}catch(e){await dbPut('work',S110_BLOCK,{reason:String(e.message),at:Date.now()});throw e;}finally{s110Packing--;if(s110Enabled)sw110Schedule();}
+}
+function s110Quota(r){if(Number.isFinite(r.usedBytes))s110El('sw110Quota').textContent='雲端素材預留：'+(r.usedBytes/1000000).toFixed(2)+' / 500 MB；'+r.assetCount+' / 1500 個素材。';}
+async function s110Ack(uid,revision,pack){
+ const meta={uid,revision,hash:pack.manifest.hash,rawHash:pack.rawHash,contentHash:pack.contentHash,fonts:pack.manifest.fonts,accents:pack.manifest.accents};
+ await new Promise((resolve,reject)=>{const tx=storageDb.transaction('work','readwrite'),os=tx.objectStore('work'),r=os.get(S110_PENDING);r.onsuccess=()=>{os.put(meta,S110_META);if(r.result?.manifest?.hash===pack.manifest.hash)os.delete(S110_PENDING);};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('回執保存失敗'));});
+ s110Rev(revision);
+}
+async function s110Receive(uid,remote,startHash,base,recovery=null){
+ const m=remote.manifest,{hash,...p}=m;
+ if(m.format!=='SWCB113_FORMAL_CABINET_V1'||!Array.isArray(m.projects)||m.projects.length<1||m.projects.length>S110_MAX_WORK||await s110HashString(JSON.stringify(p))!==hash)throw Error('雲端作品櫃清單校驗失敗');
+ const needed=new Map(m.assets.map(a=>[a.sha,a])),pieces=Object.create(null);
+ async function keep(b,kind){const sha=await sw107Sha(b);const a=needed.get(sha);if(a?.kind===kind&&a.bytes===b.length)pieces[sha]=b;return sha;}
+ // Reuse local photos, saved PNGs, and other embedded image bytes before downloads.
+ async function scan(v){if(typeof v==='string'&&/^data:image\//i.test(v)){const a=s110Decode(v);await keep(a.bytes,a.kind);}else if(v&&typeof v==='object')for(const x of Object.values(v))await scan(x);}
+ for(const r of await s110Rows(false))await scan(r.work);
+ for(const f of m.fonts){const local=await dbGet('fonts',f.id);if(local?.blob){const sha=await keep(new Uint8Array(await local.blob.arrayBuffer()),'font');if(sha!==f.sha)throw Error('本機同 ID 字型與雲端不同，停止覆蓋');}}
+ for(const a of m.accents){const local=await dbGet('accents',a.id);if(local?.source){const v=s110Decode(local.source),sha=await keep(v.bytes,v.kind);if(sha!==a.sha&&base?.accents?.find(x=>x.id===a.id)?.sha!==sha)throw Error('本機同 ID 裝飾與雲端不同，停止覆蓋');}}
+ let downloaded=0,processed=0;
+ for(const a of m.assets){let b=pieces[a.sha];if(!b){b=await s110Http('GET','/asset-formal?sha='+a.sha,uid);downloaded++;}if(!(b instanceof Uint8Array)||b.length!==a.bytes||await sw107Sha(b)!==a.sha)throw Error('下載素材校驗失敗');pieces[a.sha]=b;processed++;if(processed===1||processed%5===0||processed===m.assets.length)sw110Status('接收素材驗證 '+processed+' / '+m.assets.length+'，請勿關頁。');}
+ function restore(v){if(Array.isArray(v))return v.map(restore);if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset')){const a=needed.get(v.$asset),b=pieces[v.$asset];if(!a||!b||a.kind==='font')throw Error('圖檔引用錯誤');return s110Image(b,a.kind);}const o=Object.create(null);for(const k of Object.keys(v))o[k]=restore(v[k]);return o;}return v;}
+ const rows=m.projects.map(r=>({...r,work:restore(r.work)}));if(!rows.every(r=>r.id===r.work.workId&&s110ValidWork(r.work))||!rows.some(r=>r.id===m.active))throw Error('作品櫃資料不完整');
+ const fonts=m.fonts.map(f=>({id:f.id,name:f.name,blob:new Blob([pieces[f.sha]])})),accents=m.accents.map(a=>({...a,source:s110Image(pieces[a.sha],'png')}));
+ for(const r of rows)if(!usedCustomFontIds(r.work).every(id=>fonts.some(f=>f.id===id))||!usedMyAccentIds(r.work).every(id=>accents.some(a=>a.id===id)))throw Error('作品引用素材不完整');
+ // Decode, but do not write any records until the final atomic transaction.
+ for(const f of fonts){const face=new FontFace('SW_'+f.id,await f.blob.arrayBuffer());await face.load();}
+ for(const a of accents){const img=new Image();img.src=a.source;await img.decode();}
+ const oldRows=await s110Rows(false);if(oldRows.some(r=>!rows.some(n=>n.id===r.id)))throw Error('本機有雲端未包含的作品，停止覆蓋');
+ const chars=state.characters||[];
+ function localWork(r){let step=r.position.step;if(step>=1&&!r.work.scripts.length)step=0;return {...initial(),...r.work,characters:chars,page:'wizard',step,testStickerIndex:Math.min(Math.max(0,r.work.scripts.length-1),r.position.index)};}
+ const data=localWork(rows.find(r=>r.id===m.active)),rawHash=await s110HashString(s110Raw(rows)),contentHash=await s110Content(m);
+ const meta={uid,revision:remote.revision,hash,rawHash,contentHash,fonts:m.fonts,accents:m.accents};
+ const app=s110El('app');app.inert=true;s110Receiving=true;
+ try{
+ clearTimeout(saveTimer);await storageWrite;await s110QueueTail.catch(()=>{});
+ const pendingNow=await dbGet('work',S110_PENDING),blockedNow=await dbGet('work',S110_BLOCK);
+ if(s110Packing||savingSticker||s110Preparing||s110User?.uid!==uid||!s110Enabled||await s110LocalHash()!==startHash)throw Error('接收期間本機已改變；保留兩邊作品');
+ if(!recovery&&(pendingNow||blockedNow))throw Error('接收期間出現本機待辦；保留兩邊作品');
+ let archive=null,archiveKey=null,archiveIndex=null;
+ if(recovery){
+  if(!pendingNow||pendingNow.manifest?.hash!==recovery.pendingHash||blockedNow)throw Error('本機待辦已改變，請重新檢查；未覆蓋資料');
+  const fresh=await s110Http('GET','/sync-formal',uid);
+  if(fresh.revision!==remote.revision||fresh.manifest?.hash!==m.hash)throw Error('接收期間雲端再度變更；未覆蓋資料');
+  const storedBase=await dbGet('work',S110_META);
+  if(storedBase?.revision!==base.revision||storedBase?.hash!==base.hash||await s110LocalHash()!==startHash||s110User?.uid!==uid||!s110Enabled)throw Error('本機基準或登入已改變；未覆蓋資料');
+  // Save the original complete local snapshot, assets, and outbox in the very same transaction as restoring.
+  archiveKey='sw111-recovery-'+crypto.randomUUID();
+  archive={format:'SWCB113_FORMAL_LOCAL_RECOVERY_V1',createdAt:new Date().toISOString(),fromRevision:base.revision,receivedRevision:remote.revision,comparison:recovery.comparison,meta:storedBase,pending:pendingNow,storedCurrent:await dbGet('work','current'),live:snapshotWork(),projects:await dbAll('projects'),fonts:await dbAll('fonts'),accents:await dbAll('accents')};
+  archiveIndex=[...(await dbGet('work','sw111-recovery-index')||[]),{id:archiveKey,at:archive.createdAt,fromRevision:base.revision,receivedRevision:remote.revision}];
+  const lastPending=await dbGet('work',S110_PENDING);
+  if(lastPending?.manifest?.hash!==recovery.pendingHash||await s110LocalHash()!==startHash||s110User?.uid!==uid||!s110Enabled)throw Error('封存前本機已改變；未覆蓋資料');
+ }
+ await new Promise((resolve,reject)=>{const tx=storageDb.transaction(['work','projects','fonts','accents'],'readwrite'),os=tx.objectStore('work'),proj=tx.objectStore('projects');
+ // Recheck revision and pending inside the write transaction, then archive and restore atomically.
+ let reason=null;
+ function writeAll(){
+  if(recovery){os.put(archive,archiveKey);os.put(archiveIndex,'sw111-recovery-index');os.delete(S110_PENDING);}
+  for(const f of fonts)tx.objectStore('fonts').put(f);for(const a of accents)tx.objectStore('accents').put(a);
+  for(const r of rows)proj.put({id:r.id,title:r.title,updatedAt:r.id===m.active?Date.now():Date.now()-1,work:localWork(r)});
+  os.put(data,'current');os.put(meta,S110_META);
+ }
+ tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(reason||tx.error||Error('接收保存失敗'));
+ if(!recovery){writeAll();return;}
+ const q=os.get(S110_PENDING),v=os.get(S110_META),k=os.get(S110_BLOCK);let completed=0;
+ function check(){if(++completed!==3)return;if(q.result?.manifest?.hash!==recovery.pendingHash||v.result?.revision!==base.revision||v.result?.hash!==base.hash||k.result||s110User?.uid!==uid||!s110Enabled){reason=Error('保存前本機待辦或基準變更；未覆蓋資料');tx.abort();return;}writeAll();}
+ q.onsuccess=v.onsuccess=k.onsuccess=check;
+ });
+ state=data;
+ for(const f of fonts)await registerCustomFont(f);for(const a of accents)await registerMyAccent(a);
+ loadStickerEdit(data.testStickerIndex);render();s110Rev(remote.revision);
+ if(recovery){
+  s110El('sw111RecoveryInfo').textContent='舊本機 Rev '+base.revision+' 的完整待辦及作品已封存於此裝置，可另行下載。';
+  sw110Status('已安全接收 Rev '+remote.revision+'，共 '+rows.length+' 份作品。舊本機資料已封存。','ok','RECOVERY_RECEIVED',{fromRevision:base.revision,revision:remote.revision,projects:rows.length,assetCount:m.assets.length,downloaded,comparison:recovery.comparison,localArchive:true});
+ }else sw110Status('已接收雲端 Rev '+remote.revision+'，作品櫃共 '+rows.length+' 份。','ok','RECEIVED',{revision:remote.revision,projects:rows.length,assetCount:m.assets.length,downloaded});
+ }finally{app.inert=false;s110Receiving=false;}
+}
+async function sw110Sync(){
+ if(!s110Enabled)return;if(s110Busy){s110Again=true;return;}if(!s110User){sw110Status('請先登入 Google；本機作品及待辦保留。');return;}
+ if(!navigator.onLine){sw110Status('目前離線；本機待辦保留，恢復網路後補送。','','OFFLINE');return;}
+ if(savingSticker||s110Preparing||s110Packing){sw110Schedule();return;}
+ s110Busy=true;const uid=s110User.uid;
+ try{
+ await s110Ready();let base=await dbGet('work',S110_META),pending=await dbGet('work',S110_PENDING);
+ if(base?.uid&&base.uid!==uid)throw Error('此正式作品櫃屬於另一個 Google 帳號');
+ const blocked=await dbGet('work',S110_BLOCK);if(blocked)throw Error('最近的本機保存未能建立完整待辦，請先處理：'+blocked.reason);
+ const startHash=await s110LocalHash(),emptyHash=await s110HashString('[]');
+ const remote=await s110Http('GET','/sync-formal',uid);s110Quota(remote);
+ if(pending){
+ if(remote.manifest?.hash===pending.manifest.hash){await s110Ack(uid,remote.revision,pending);sw110Status('已同步 Rev '+remote.revision+'（確認先前送達的待辦）。','ok','ACK_RECOVERED',{revision:remote.revision});if(await dbGet('work',S110_PENDING))s110Again=true;return;}
+ if(remote.revision!==(base?.revision||0))throw Error('雲端版本已變更：本機待辦與雲端皆保留，停止覆蓋');
+ if(!base?.uid){base={uid,revision:0,hash:null,rawHash:null};await dbPut('work',S110_META,base);}
+ const previous=new Map((remote.manifest?.assets||[]).map(a=>[a.sha,a]));let uploaded=0,reused=0;sw110Status('正在同步素材，請勿關頁。');
+ for(const a of pending.manifest.assets){if(previous.get(a.sha)?.bytes===a.bytes){reused++;continue;}const d=await s110Http('POST','/asset-formal?sha='+a.sha,uid,pending.bytes[a.sha]);if(d.status==='UPLOADED')uploaded++;else reused++;if((uploaded+reused)%5===0)sw110Status('正在同步素材 '+(uploaded+reused)+' / '+pending.manifest.assets.length+'，請勿關頁。');}
+ const commit=await s110Http('POST','/sync-formal',uid,{base:base?.revision||0,manifest:pending.manifest}),back=await s110Http('GET','/sync-formal',uid);s110Quota(back);
+ if(back.revision!==commit.revision||back.manifest?.hash!==pending.manifest.hash)throw Error('同步回讀版本已不同，保留待辦');
+ await s110Ack(uid,back.revision,pending);
+ const dirty=await s110LocalHash()!==pending.rawHash;
+ sw110Status('已同步 Rev '+back.revision+'，共 '+pending.manifest.projects.length+' 份作品（新增 '+uploaded+'、沿用 '+reused+' 個素材）。'+(dirty?' 本機另有未同步草稿。':''),dirty?'':'ok','PUBLISHED',{revision:back.revision,projects:pending.manifest.projects.length,uploaded,reused,verified:true});
+ if(await dbGet('work',S110_PENDING))s110Again=true;return;
+ }
+ if(!remote.revision){
+ if(base?.revision)throw Error('雲端作品櫃不見了，停止同步');s110Rev(0);
+ if(startHash===emptyHash){
+  if(!base?.uid){base={uid,revision:0,hash:null,rawHash:emptyHash,contentHash:null,fonts:[],accents:[]};await dbPut('work',S110_META,base);}
+  sw110Status('正式雲端已連線，Rev 0（空作品櫃）。可以匯入備份。','ok','FORMAL_EMPTY_CONFIRMED',{revision:0});
+ }else sw110Status('本機已有作品或草稿；請先保存，確認帳號後同步。');
+ return;}
+ if(remote.revision===(base?.revision||0)){s110Rev(remote.revision);sw110Status(startHash!==base.rawHash?'本機有未同步草稿；請按「存進作品櫃」或「儲存這張」。':'已同步 Rev '+remote.revision+'，可跨裝置繼續編輯。',startHash===base.rawHash?'ok':'','CURRENT',{revision:remote.revision});return;}
+ if(startHash!==emptyHash&&(!base||startHash!==base.rawHash))throw Error('本機有未同步作品或草稿，保留本機及雲端');
+ await s110Receive(uid,remote,startHash,base);
+ }catch(e){sw110Status('同步暫停：'+e.message+'。本機資料與待辦保留。','error','SYNC_BLOCKED',{reason:e.message});}
+ finally{s110Busy=false;if(s110Again){s110Again=false;sw110Schedule();}}
+}
+window.addEventListener('online',sw110Schedule);window.addEventListener('focus',sw110Schedule);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sw110Schedule();});
+// Numbered mother-based upgrade: safely import a single existing backup COPY.
+let sw111File=null,sw111ImportBusy=false;
+function sw111Select(files){
+ sw111File=files?.[0]||null;
+ const n=s110El('sw111Selected');n.textContent=sw111File?'已選擇：'+sw111File.name+'（'+(sw111File.size/1000000).toFixed(2)+' MB）':'尚未選擇單一作品備份 JSON';
+ s110El('sw111Import').disabled=!sw111File;
+}
+function sw111Refresh(){sw110Schedule();}
+async function sw113ToolbarImport(files){
+ if(!files?.[0])return;sw114OpenSettings();sw111Select(files);await sw111ImportCopy();
+ const input=document.getElementById('backupImport');if(input)input.value='';
+}
+
+async function sw111Receive158(){
+ if(!s110Enabled||!s110User){sw110Status('請先確認已登入 Google 並啟用同步。','error');return;}
+ if(s110Busy||s110Packing||s110Preparing||s110Receiving||savingSticker){sw110Status('目前正在處理資料，請稍後再按安全接收。');return;}
+ try{await s110Ready();}catch(e){sw110Status('安全接收暫停：'+e.message,'error');return;}
+ if(s110Busy||s110Packing||s110Preparing||s110Receiving||savingSticker){sw110Status('目前正在處理資料，請稍後再按安全接收。');return;}
+ let pending=await dbGet('work',S110_PENDING);
+ if(!pending){await sw110Sync();return;}
+ if(!navigator.onLine){sw110Status('目前離線，請恢復網路再檢查同步。','error');return;}
+ s110Busy=true;clearTimeout(s110Timer);s110Again=false;
+ const uid=s110User.uid,app=s110El('app'),btn=s110El('sw111Receive158');
+ app.inert=true;btn.disabled=true;
+ try{
+  await storageWrite;await s110QueueTail.catch(()=>{});
+  const base=await dbGet('work',S110_META);pending=await dbGet('work',S110_PENDING);
+  if(!base?.uid||base.uid!==uid||!Number.isInteger(base.revision)||!pending?.manifest||await dbGet('work',S110_BLOCK))throw Error('本機待辦基準不明，停止，不會變更資料');
+  const startHash=await s110LocalHash(),remote=await s110Http('GET','/sync-formal',uid);s110Quota(remote);
+  if(!remote.manifest||remote.revision<=base.revision)throw Error('雲端未有較新版本，請使用一般同步；不進行復原');
+  const m=remote.manifest,{hash,...payload}=m;
+  if(m.format!=='SWCB113_FORMAL_CABINET_V1'||await s110HashString(JSON.stringify(payload))!==hash)throw Error('雲端清單驗證失敗');
+  // Comparing exact project content (not active view) lets redundant saves be resolved without discarding work.
+  const strip=r=>s110Canon({id:r.id,title:r.title,work:r.work});
+  const diff=pending.manifest.projects.filter(r=>{const newer=m.projects.find(n=>n.id===r.id);return !newer||JSON.stringify(strip(r))!==JSON.stringify(strip(newer));});
+  const localAssetsChanged=pending.manifest.assets.some(a=>!m.assets.some(n=>n.sha===a.sha&&n.kind===a.kind&&n.bytes===a.bytes));
+  const draftChanged=startHash!==pending.rawHash;
+  const comparison={differentProjects:diff.length,localOnlyAssets:localAssetsChanged,unsubmittedDraft:draftChanged};
+  const exact=!diff.length&&!localAssetsChanged&&!draftChanged;
+  const msg=exact
+   ?'本機待辦的作品內容與雲端相同。將完整封存本機待辦，再接收較新的雲端 Rev '+remote.revision+'，不會覆寫雲端。確定接收？'
+   :'本機待辦與雲端有差異（'+diff.length+' 份作品）。將完整封存本機作品、草稿、素材及待辦；接著以雲端 Rev '+remote.revision+' 作為正式作品櫃接續版本。封存資料可下載，不會覆寫雲端。確定接收？';
+  if(!confirm(msg)){sw110Status('已取消，本機與雲端資料皆未變更。');return;}
+  sw110Status('安全接收雲端 Rev '+remote.revision+'：正在驗證與下載素材，請勿關頁。');
+  await s110Receive(uid,remote,startHash,base,{pendingHash:pending.manifest.hash,comparison});
+ }catch(e){sw110Status('安全接收暫停：'+e.message+'。請勿清除本機資料。','error','RECOVERY_BLOCKED',{reason:e.message});}
+ finally{app.inert=false;btn.disabled=false;s110Busy=false;s110Again=false;clearTimeout(s110Timer);}
+}
+async function sw111DownloadRecovery(){
+ try{
+ await s110Ready();const index=await dbGet('work','sw111-recovery-index');if(!index?.length)throw Error('此裝置還沒有本機復原封包');
+ const archive=await dbGet('work',index.at(-1).id);if(!archive)throw Error('找不到封存資料');
+ function b64(b){let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t);}
+ async function serialize(v){if(v instanceof Blob)return {$blob:b64(new Uint8Array(await v.arrayBuffer())),type:v.type};if(v instanceof Uint8Array)return {$bytes:b64(v)};if(Array.isArray(v)){const out=[];for(const x of v)out.push(await serialize(x));return out;}if(v&&typeof v==='object'){const out=Object.create(null);for(const k of Object.keys(v))out[k]=await serialize(v[k]);return out;}return v;}
+ const result=await serialize(archive),u=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='SWCB_114_LOCAL_RECOVERY.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
+ s110El('sw111RecoveryInfo').textContent='已準備本機復原封包；請保存在自己的備份資料夾，不需傳給小樂。';
+ }catch(e){s110El('sw111RecoveryInfo').textContent=e.message;}
+}
+async function sw111ImportCopy(){
+ const file=sw111File;if(!file||sw111ImportBusy||s110Busy||s110Packing||s110Preparing||s110Receiving){sw110Status('請先選擇備份，並等目前同步完成。');return;}
+ if(file.size<100||file.size>230000000){sw110Status('請選擇小於 230 MB 的單一作品備份 JSON；正式素材總量以 150 MB 為限。','error');return;}
+ if(!confirm('只將這份備份匯入正式作品櫃，建立新的獨立作品；原始備份檔及舊版作品不會更改。副本會傳到妳自己的正式雲端空間。確定匯入？'))return;
+ sw111ImportBusy=true;s110Preparing=true;let committed=false;clearTimeout(s110Timer);s110Again=false;const app=s110El('app');app.inert=true;s110El('sw111Import').disabled=true;
+ try{
+ await s110Ready();await storageWrite;
+ const base=await dbGet('work',S110_META),pending=await dbGet('work',S110_PENDING),blocked=await dbGet('work',S110_BLOCK),startHash=await s110LocalHash();
+ if(!s110Enabled||!s110User||!base?.uid||base.uid!==s110User.uid||!Number.isInteger(base.revision))throw Error('請先登入並啟用同步，再確認正式雲端版本');
+ if(pending||blocked||base.rawHash!==startHash)throw Error('本機尚有待同步修改；請先儲存並等同步完成，再匯入副本');
+ const remote=await s110Http('GET','/sync-formal',base.uid);if(remote.revision!==base.revision||(remote.manifest?.hash||null)!==(base.hash||null))throw Error('雲端已變更，請先接收最新版再匯入');
+ const oldRows=await s110Rows(false);if(oldRows.length>=S110_MAX_WORK)throw Error('正式作品櫃已達上限');
+ const data=JSON.parse(await file.text());
+ if(data?.format!=='StickerWorkshopBackup'||!data.work||!Array.isArray(data.work.photos)||!Array.isArray(data.work.scripts)||!data.work.photos.length)throw Error('這不是小工坊的單一作品備份 JSON');
+ if(data.work.photos.length>40||data.work.scripts.length>40||!Number.isInteger(data.work.count)||data.work.count<1||data.work.count>40)throw Error('作品張數不在正式範圍');
+ // Isolated new work ID; never reuse the original work ID.
+ const original=s110Canon(data.work);
+ // Identical backup contents (ignoring the export timestamp) receive a stable copy ID.
+ const signature=await s110HashString(JSON.stringify(s110Canon({work:s110Work(original),fonts:data.customFonts||[],accents:data.customAccents||[]})));
+ const id='work-import-'+signature.slice(0,40);
+ if(oldRows.some(r=>r.id===id))throw Error('這份備份已匯入，不會重複建立作品');
+ const rawTitle=String(original.projectTitle||original.name||'作品').slice(0,220);
+ const title=oldRows.some(r=>r.title===rawTitle)?rawTitle+'（匯入副本）':rawTitle;
+ const w={...initial(),...original,workId:id,projectTitle:title,characters:state.characters||[],projects:[],page:'wizard',step:original.scripts.length?2:0,testStickerIndex:Math.min(Math.max(0,original.scripts.length-1),Math.max(0,Number(original.testStickerIndex)||0))};
+ // Validate asset identity and bytes before installing anything.
+ const fonts=new Map(),accents=new Map(),stagedFonts=[],stagedAccents=[];
+ const fontRows=Array.isArray(data.customFonts)?data.customFonts:[],accentRows=Array.isArray(data.customAccents)?data.customAccents:[];
+ if(fontRows.length>40||accentRows.length>256)throw Error('備份素材數量超出正式上限');
+ for(const f of fontRows){
+ if(!/^custom_[a-f0-9]{18}$/.test(f?.id||'')||fonts.has(f.id)||typeof f.source!=='string'||!/^data:(?:font\/|application\/|binary\/)[^,]*;base64,/i.test(f.source))throw Error('備份字型格式不正確');
+ const b=Uint8Array.from(atob(f.source.split(',')[1]),x=>x.charCodeAt(0));if(b.length<32||b.length>35000000)throw Error('備份字型超出大小上限');
+ const existing=await dbGet('fonts',f.id);
+ if(existing?.blob){if(await sw107Sha(new Uint8Array(await existing.blob.arrayBuffer()))!==await sw107Sha(b))throw Error('同 ID 字型內容不同；停止，不覆寫已存在字型');fonts.set(f.id,existing);}
+ else{const rec={id:f.id,name:String(f.name||'自訂字型').slice(0,100),blob:new Blob([b])};const face=new FontFace('SW_'+f.id,await rec.blob.arrayBuffer());await face.load();fonts.set(f.id,rec);stagedFonts.push(rec);}
+ }
+ for(const a of accentRows){
+ if(!/^my_png_[a-z0-9_]+$/i.test(a?.id||'')||a.id.length>100||accents.has(a.id))throw Error('備份 PNG 裝飾 ID 不正確');
+ const b=s110Decode(a.source);if(b.kind!=='png'||b.bytes.length<32||b.bytes.length>8000000)throw Error('備份 PNG 裝飾超出大小或格式不符');
+ const existing=await dbGet('accents',a.id);
+ if(existing?.source){if(await sw107Sha(s110Decode(existing.source).bytes)!==await sw107Sha(b.bytes))throw Error('同 ID PNG 內容不同；停止，不覆寫已存在裝飾');accents.set(a.id,existing);}
+ else{const img=new Image();img.src=a.source;await img.decode();const rec={id:a.id,name:String(a.name||'我的 PNG').slice(0,100),source:a.source,w:img.naturalWidth,h:img.naturalHeight,libraryMode:a.libraryMode==='once'?'once':'library',favorite:!!a.favorite,hidden:!!a.hidden};accents.set(a.id,rec);stagedAccents.push(rec);}
+ }
+ for(const id of usedCustomFontIds(w))if(!fonts.has(id)&&!await dbGet('fonts',id))throw Error('備份缺少使用中的自訂字型');
+ for(const id of usedMyAccentIds(w))if(!accents.has(id)&&!await dbGet('accents',id))throw Error('備份缺少使用中的 PNG 裝飾');
+ // Preflight the entire new cabinet with staged assets, not yet written locally or remotely.
+ const rows=[...oldRows,s110Row({id,title,work:w})].sort((a,b)=>a.id.localeCompare(b.id));
+ const pack=await s110Pack(rows,id,{fonts,accents});
+ const latest=await s110Http('GET','/sync-formal',base.uid);if(latest.revision!==base.revision||(latest.manifest?.hash||null)!==(base.hash||null))throw Error('匯入期間雲端已變更，停止匯入');
+ if(await s110LocalHash()!==startHash||await dbGet('work',S110_PENDING)||await dbGet('work',S110_BLOCK)||s110User?.uid!==base.uid||!s110Enabled)throw Error('匯入期間本機或登入已變更，停止匯入');
+ await new Promise((resolve,reject)=>{const tx=storageDb.transaction(['work','projects','fonts','accents'],'readwrite'),os=tx.objectStore('work');for(const f of stagedFonts)tx.objectStore('fonts').put(f);for(const a of stagedAccents)tx.objectStore('accents').put(a);tx.objectStore('projects').put({id,title,updatedAt:Date.now(),work:w});os.put(w,'current');os.put(pack,S110_PENDING);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('副本保存中止'));});
+ committed=true;state=w;
+ for(const f of stagedFonts)await registerCustomFont(f);for(const a of stagedAccents)await registerMyAccent(a);
+ loadStickerEdit(w.testStickerIndex);render();
+ sw111File=null;s110El('sw111File').value='';s110El('sw111Selected').textContent='已匯入備份副本；原始作品沒有被修改。';
+ sw110Status('本機副本與待辦已保存，正在同步。','','COPY_IMPORTED',{projectCount:rows.length,stickerCount:w.scripts.length,savedPngCount:Object.keys(w.stickerShots||{}).length,fontCount:fonts.size,accentCount:accents.size,assets:pack.manifest.assets.length});
+ }catch(e){sw110Status('匯入暫停：'+e.message+'。原始作品及備份檔均未修改。','error','COPY_BLOCKED',{reason:e.message});}
+ finally{app.inert=false;s110Preparing=false;sw111ImportBusy=false;s110El('sw111Import').disabled=!sw111File;if(committed&&s110Enabled)sw110Schedule();}
+}
+sw114LastSync();s110InitAuth();s110Ready().then(()=>{if(!s110Enabled)sw110Status('本機已就緒；登入後勾選啟用自動同步。');else sw110Schedule();}).catch(e=>sw110Status(e.message,'error'));
+</script>
+</body></html>
