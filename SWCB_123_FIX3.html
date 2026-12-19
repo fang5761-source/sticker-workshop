@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>貼圖小工坊｜畫筆實驗室 SWCB 123 FIX3</title>
+<style>
+:root{color-scheme:light;--ink:#31483b;--muted:#697c70;--green:#426e55;--light:#e9f1e9;--line:#d4ddd4;--paper:#fbfaf6;--white:#fff;--soft:#f4f6f0}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","PingFang TC",sans-serif} button,input,select{font:inherit} button,.file-label,.download{border:1px solid #aabdaf;background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;cursor:pointer;min-height:44px;line-height:1.3;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal} button:hover,.file-label:hover,.download:hover{background:#edf3ed} button:focus-visible,.file-label:focus-within,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #87b89b;outline-offset:2px} button:disabled{cursor:default;opacity:.4} button.primary,.download{background:var(--green);border-color:var(--green);color:white} button.primary:hover,.download:hover{background:#335a44} button[aria-pressed=true]{background:var(--light);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700} .header{max-width:1440px;margin:auto;padding:22px 26px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:14px;font-weight:700;color:var(--green);letter-spacing:.02em}.header h1{font-size:28px;line-height:1.25;margin:4px 0 0}.version{font-size:13px;color:var(--muted);white-space:nowrap}.layout{max-width:1440px;margin:auto;padding:12px 26px 24px;display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:20px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 2px 10px rgba(49,72,59,.035)}.work{min-width:0;display:grid;gap:12px}.toolbar,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{justify-content:space-between}.tools{display:flex;gap:8px;flex-wrap:wrap}.label,.small{color:var(--muted);font-size:14px}.title{font-weight:750;font-size:18px;margin:0 0 14px}.stage{position:relative;aspect-ratio:1110/960;margin:auto;width:100%;max-width:min(100%,calc((100dvh - 220px)*1.15625));min-width:0;line-height:0;background:#fff;border:1px solid #aab9a9;border-radius:9px;overflow:hidden;touch-action:none;overscroll-behavior:contain;background-image:linear-gradient(45deg,#f0f1ed 25%,transparent 25%),linear-gradient(-45deg,#f0f1ed 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f0f1ed 75%),linear-gradient(-45deg,transparent 75%,#f0f1ed 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0px}.stage.white{background:white}.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.stage #view{pointer-events:auto;touch-action:none;cursor:crosshair}.stage #empty{position:absolute;top:48%;left:0;right:0;text-align:center;color:#849185;font-size:16px;line-height:1.5;pointer-events:none}.guide{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.sidebar{display:grid;gap:12px}.brush-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.brush{padding:10px;justify-content:flex-start;flex-direction:column;gap:6px;min-height:68px}.brush canvas{width:100%;height:27px;display:block}.brush span{font-size:15px}.control{display:block;margin-top:14px}.control-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.control-head output{font-variant-numeric:tabular-nums;font-weight:700}.control input[type=range]{width:100%;height:30px;accent-color:var(--green);margin:0}.toggles{display:grid;gap:9px;margin:15px 0 0}.toggle{display:flex;align-items:center;gap:9px;line-height:1.4}.toggle input{width:20px;height:20px;accent-color:var(--green);flex:none}.color-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}.swatch{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #d0d8cb}.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--green),inset 0 0 0 2px white;background:var(--sw)} .swatch{background:var(--sw)}.swatch:hover{background:var(--sw)} input[type=color]{width:42px;height:40px;border:1px solid var(--line);border-radius:9px;background:white;padding:4px}.input-hint{border-top:1px solid var(--line);margin-top:14px;padding-top:11px;font-size:13px;color:var(--muted)}.pressure{font-variant-numeric:tabular-nums}.tests{max-width:1440px;margin:0 auto;padding:0 26px 26px}.tests-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.test-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft);display:grid;gap:9px;align-content:start}.test-card button{white-space:normal;text-align:left;justify-content:flex-start}.test-card p{margin:0;font-size:14px;color:var(--muted)}.status{padding:7px 9px;border-left:4px solid #bac5ba;background:#fff;border-radius:7px;min-height:34px;overflow-wrap:anywhere;font-size:14px}.status[data-tone=pass]{border-color:#42885f;color:#2c714d;background:#eef8ed}.status[data-tone=fail]{border-color:#bc655b;color:#963f37;background:#fdf0ed}.status[data-tone=wait]{border-color:#d5ad61;color:#7b5c2f;background:#fff6e3}.export-area{display:grid;grid-template-columns:120px 1fr;gap:15px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.export-area[hidden], [hidden]{display:none!important}.export-area img{width:120px;height:120px;object-fit:contain;background:repeating-conic-gradient(#ebede7 0% 25%,#fff 0% 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:9px}.foot{color:var(--muted);font-size:13px;margin:12px 0 0}.file-input{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.file-label{position:relative}.action-status{font-size:14px;color:var(--muted);min-height:21px;overflow-wrap:anywhere}.eraser[aria-pressed=true]{background:#fceae4;color:#984d3d;border-color:#bd8674;box-shadow:inset 0 0 0 1px #bd8674}
+@media(min-width:1024px){.sidebar{position:sticky;top:12px}}@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 296px;padding:12px 16px}.header{padding:16px 16px 5px}.tests{padding:0 16px 20px}.stage{max-width:100%}.panel{padding:13px}.tests-grid{grid-template-columns:1fr 1fr}}@media(max-width:680px){.header h1{font-size:23px}.layout{grid-template-columns:1fr;gap:12px}.sidebar{position:static}.stage{width:100%;max-width:100%}.brush-list{grid-template-columns:repeat(3,1fr)}.brush{min-height:62px}.tests-grid{grid-template-columns:1fr}.toolbar{justify-content:flex-start}.header{align-items:start}.version{font-size:12px}}
+.palette{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.palette h3{font-size:16px;margin:0;font-weight:700}.palette-tabs{display:flex;gap:5px;margin-top:8px}.palette-tabs button{flex:1;min-width:0;min-height:39px;padding:7px 3px;font-size:14px}.palette-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.palette-actions button{font-size:14px;min-height:40px;padding:7px 11px}.color-select{display:flex;align-items:center;gap:8px;margin-top:10px}.color-select input[type=color]{width:44px;flex:none}.color-select input[type=text]{min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--ink)}#colors{min-height:44px;gap:9px}.swatch{width:38px;height:38px;min-height:38px}.swatch:hover,.swatch:active,.swatch[aria-pressed=true]{background:var(--sw)}.erase-panel{border:1px solid #e1beb4;background:#fff8f5;padding:12px;border-radius:10px;margin-top:13px}.erase-panel .title{font-size:16px;color:#8c4b3b;margin:0 0 6px}.erase-panel .control{margin-top:8px}.erase-panel .row button{flex:1;padding:8px 9px;min-height:40px}.erase-panel button[aria-pressed=true]{background:#fceae4;color:#984d3d;border-color:#bd8674;box-shadow:inset 0 0 0 1px #bd8674}.storage-hint{color:var(--muted);font-size:12px;margin:8px 0 0}.stage.sampling #view{cursor:crosshair;outline:3px solid var(--green);outline-offset:-3px}.picker-message{font-size:13px;margin:7px 0 0;color:var(--muted)}.palette-empty{font-size:13px;color:var(--muted);padding:5px 0}.sidebar{position:static}@media(min-width:1001px){.sidebar{max-height:none}}
+#pickTarget{position:absolute;z-index:3;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 2px #0005)}#pickTarget::before,#pickTarget::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#202823;border:1.5px solid white;border-radius:2px;box-shadow:0 0 0 1px #27332b66}#pickTarget::before{width:52px;height:5px}#pickTarget::after{width:5px;height:52px}
+#brushSettings{padding-top:1px}
+/* Tool tabs keep only one tool panel visible. */
+.tool-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}.tool-tabs button{font-size:15px;padding:9px 5px;min-width:0}.tool-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 11px;color:var(--muted);font-size:13px}.tool-summary #currentTool{flex:1;font-weight:650}.tool-summary button{font-size:12px;padding:5px 8px;min-height:35px;gap:6px}.tool-summary i,.lens-caption i{display:inline-block;width:19px;height:19px;border-radius:50%;border:1px solid #b5b8ae;background:#514039;flex:none}.tool-panel .palette{margin-top:0;border:0;padding-top:0}.tool-panel .erase-panel{margin-top:0}.tool-panel .title{margin-bottom:10px}.tool-panel .brush{min-height:60px;padding:7px}.tool-panel .brush canvas{height:23px}.tool-panel .control{margin-top:9px}.tool-panel .control input[type=range]{height:26px}
+#pickLens{position:absolute;z-index:4;width:116px;height:140px;pointer-events:none;border:2px solid white;border-radius:13px;background:#34443b;box-shadow:0 2px 11px #0005;overflow:hidden;line-height:1.25;transform:translate(-50%,-50%)}.lens-picture{position:relative;width:112px;height:112px;background:repeating-conic-gradient(#dedfd9 0% 25%,#fff 0% 50%) 0 0/12px 12px}.stage #lensCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.lens-cross{position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid white;outline:1px solid #24332a;border-radius:2px;pointer-events:none}.lens-cross::before,.lens-cross::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 0 0 1px #2228}.lens-cross::before{width:29px;height:1px}.lens-cross::after{width:1px;height:29px}.lens-caption{height:24px;display:flex;gap:5px;align-items:center;justify-content:center;color:white;font-size:12px;font-variant-numeric:tabular-nums}.lens-caption i{width:14px;height:14px;border-color:white}.stage{touch-action:none;-webkit-user-select:none;user-select:none}.stage #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(max-width:680px){.tool-panel .brush-list{grid-template-columns:repeat(3,1fr)}} 
+</style>
+</head>
+<body>
+<header class="header"><div><div class="brand">🌿 貼圖小工坊</div><h1>畫筆實驗室</h1></div><span class="version">SWCB 123 FIX3 · 畫筆工具完整版（試作）</span></header>
+<main class="layout">
+<section class="work panel" aria-label="手繪畫布">
+<div class="toolbar"><div class="tools"><label class="file-label">匯入參考圖<input type="file" class="file-input" id="referenceFile" accept="image/png,image/jpeg,image/webp"></label><button id="refToggle" disabled aria-pressed="true">隱藏底圖</button></div><div class="tools"><button id="undo" disabled>↶ 復原</button><button id="redo" disabled>↷ 重做</button><button id="eraser" class="eraser" aria-pressed="false">橡皮擦</button><button id="picker" aria-pressed="false">吸色筆</button><button id="clear" disabled>清空筆跡</button></div></div>
+<div class="stage" id="stage"><canvas id="ref" width="1110" height="960" aria-hidden="true"></canvas><canvas id="view" width="1110" height="960" aria-label="手繪畫布"></canvas><div id="pickTarget" aria-hidden="true" hidden></div><div id="pickLens" aria-hidden="true" hidden><div class="lens-picture"><canvas id="lensCanvas" width="125" height="125"></canvas><div class="lens-cross"></div></div><div class="lens-caption"><i id="lensColor"></i><span id="lensHex">透明</span></div></div><div id="empty">用 Apple Pencil 或滑鼠畫一筆<br><small>也可以先匯入呆毛貓當參考圖</small></div></div>
+<div class="guide"><span>1110 × 960 px · 筆跡與底圖分離</span><span id="strokeResult" aria-live="polite">尚未接觸畫布</span><label class="toggle"><input type="checkbox" id="white">白色背景預覽</label></div>
+<div id="actionStatus" class="action-status" role="status" aria-live="polite">只在這個頁面畫圖；不會讀取或上傳正式作品。</div>
+</section>
+<aside class="sidebar" aria-label="畫筆設定">
+<section class="panel tool-panel"><h2 class="title">繪製工具</h2>
+<div class="tool-tabs" role="group" aria-label="工具分頁"><button id="toolBrush" type="button" aria-pressed="true">畫筆</button><button id="toolColor" type="button" aria-pressed="false">色票</button><button id="toolErase" type="button" aria-pressed="false">橡皮擦</button></div>
+<div class="tool-summary"><span id="currentTool">手繪線筆 · 16 px</span><button id="quickColor" type="button" aria-label="開啟色票"><i id="quickSwatch"></i><span id="quickHex">#514039</span></button></div>
+<div id="brushPanel"><div class="brush-list" id="brushes"></div>
+<div id="brushSettings">
+<label class="control"><span class="control-head"><span>粗細</span><output id="sizeLabel">16 px</output></span><input id="size" type="range" min="2" max="120" value="16"></label>
+<label class="control"><span class="control-head"><span>透明度</span><output id="opacityLabel">100%</output></span><input id="opacity" type="range" min="10" max="100" value="100"></label>
+<label class="control"><span class="control-head"><span>平滑度</span><output id="smoothLabel">25%</output></span><input id="smooth" type="range" min="0" max="75" value="25"></label>
+<div class="toggles"><label class="toggle"><input type="checkbox" id="pressure" checked>筆壓影響粗細</label></div></div></div>
+<div class="erase-panel" id="eraserSettings" hidden><h3 class="title">橡皮擦</h3><label class="control"><span class="control-head"><span>橡皮擦大小</span><output id="eraserSizeLabel">36 px</output></span><input id="eraserSize" type="range" min="2" max="180" value="36"></label><div class="row"><button id="hardErase" type="button" aria-pressed="true">硬邊</button><button id="softErase" type="button" aria-pressed="false">柔邊</button></div><p class="small" style="margin:8px 0 0">只擦除手繪筆跡，不影響底圖。大小與畫筆分開記憶。</p></div>
+<div class="palette" id="palettePanel">
+<h3>筆色</h3><div class="color-select"><input type="color" id="color" value="#514039" aria-label="自訂筆色"><input type="text" id="hex" value="#514039" aria-label="色碼" maxlength="7" spellcheck="false" autocomplete="off"><button id="hexApply" type="button">套用</button></div>
+<div class="palette-tabs" aria-label="色票類別"><button id="tabBasic" type="button" aria-pressed="true">基本色</button><button id="tabMine" type="button" aria-pressed="false">我的色票</button><button id="tabRecent" type="button" aria-pressed="false">最近使用</button></div>
+<div class="color-row" id="colors" aria-label="筆色"></div>
+<div class="palette-actions"><button id="addColor" type="button">＋ 加入我的色票</button><button id="removeColor" type="button" hidden>移除選取色票</button></div><p class="storage-hint" id="paletteHint">色票僅存在本瀏覽器的試作空間。</p>
+<p class="picker-message" id="pickerHint">吸色筆可擷取底圖或筆跡上的可見顏色。</p>
+</div>
+<div class="toggles"><label class="toggle"><input type="checkbox" id="penOnly">僅 Apple Pencil／觸控筆繪製</label></div>
+<div class="input-hint" id="inputInfo">尚未繪製 · 滑鼠及手指使用固定筆壓；觸控筆依裝置回報。</div>
+</section>
+<section class="panel"><h2 class="title">透明 PNG</h2><p class="small" style="margin:0 0 12px">只匯出手繪筆跡，不包含參考圖。</p><label class="toggle"><input type="checkbox" id="crop" checked>自動裁切透明留白</label><button class="primary" id="export" style="width:100%;margin-top:13px" disabled>210 產生透明 PNG</button></section>
+</aside>
+</main>
+<section class="tests"><div class="panel"><h2 class="title">本輪實機驗收</h2><div class="tests-grid">
+<div class="test-card"><button id="g207">207 核對獨立橡皮擦</button><p>先畫筆跡，選橡皮擦調整大小，硬邊、柔邊各擦一段；切回原畫筆確認粗細沒變。</p><div class="status" id="s207">尚未核對</div></div>
+<div class="test-card"><button id="g208">208 核對我的色票</button><p>選一個自訂色，加入我的色票，再點選它畫一筆，並查看「最近使用」。</p><div class="status" id="s208">尚未核對</div></div>
+<div class="test-card"><button id="g209">209 核對吸色筆</button><p>按「吸色筆」，把＋準星對準參考圖或筆跡，放開取色，再畫一筆。</p><div class="status" id="s209">尚未核對</div></div>
+<div class="test-card"><div style="font-weight:700;padding:11px 5px 4px">210 檢查 PNG</div><p>按「210 產生透明 PNG」，下載預覽中的手繪筆跡。</p><div class="status" id="s210">尚未產生</div></div></div>
+<div class="export-area" id="exportArea" hidden><img id="preview" alt="透明筆跡預覽"><div><p id="exportInfo" class="small" style="margin:0 0 8px"></p><a id="download" class="download" download="小工坊_手繪素材.png">下載筆跡 PNG</a><p class="small">iPad 若未直接下載，可長按預覽圖儲存。此預覽是產生當下的筆跡。</p></div></div>
+<p class="foot">此版是試筆工作區，尚未整合正式作品櫃。我的色票、近期顏色與橡皮擦設定只在本瀏覽器保存；離開前請下載需要保留的筆跡；匯入的參考圖不會被修改。</p></div></section>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), W=1110,H=960;
+const newCanvas=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const ink=newCanvas(), live=newCanvas(), textured=newCanvas();
+const ict=ink.getContext('2d',{willReadFrequently:true}),lct=live.getContext('2d'),tct=textured.getContext('2d'),vct=$('view').getContext('2d'),refct=$('ref').getContext('2d');
+const BRUSHES=[
+ {id:'ink',name:'手繪線筆',spacing:.13,opacity:1,size:16},
+ {id:'pencil',name:'色鉛筆',spacing:.22,opacity:.74,flow:.83,size:18},
+ {id:'pastel',name:'粉彩',spacing:.24,opacity:.77,flow:.78,size:34},
+ {id:'crayon',name:'蠟筆',spacing:.25,opacity:.85,flow:.93,size:30},
+ {id:'dry',name:'乾刷',spacing:.29,opacity:.90,flow:.90,size:32},
+ {id:'water',name:'水彩',spacing:.29,opacity:.38,flow:.47,size:48}
+];
+let brush=BRUSHES[0],drawing=null,erasing=false,undoStack=[],redoStack=[],raf=0,hasRef=false,refVisible=true,exportURL=null,revision=0,exportSerial=0,hasInk=false,picking=false,eraseMode='hard',paletteTab='basic',myColors=[],recentColors=[],lastBrushSize=16,pickPointer=null,toolTab="brush",strokeSerial=0,inkPixels=0;
+let used=new Set(),stats={inkStrokes:0,undo:0,redo:0,erase:0,pen:0,min:1,max:0,input:''};
+const MAX_HISTORY=12, swatches=['#514039','#292929','#ffffff','#775547','#b18d72','#d46f71','#e5a7b1','#d9a66a','#f6df83','#608b76','#507c86','#748cad','#af91bd'];
+const PREF_KEY='SWCB123_BRUSH_LAB_PREFS_V1';
+const verifyStats={eraseModes:new Set(),eraseAdjusted:false,switchedBack:false,added:new Set(),selectedMine:null,painted:new Set(),recentOpened:false,picked:null,pickedPainted:false};
+const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+function cleanColors(xs,limit){return Array.isArray(xs)?[...new Set(xs.filter(validColor).map(x=>x.toLowerCase()))].slice(0,limit):[]}
+function restorePrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');myColors=cleanColors(p.mine,24);recentColors=cleanColors(p.recent,12);if(validColor(p.color))$('color').value=p.color;if(Number.isFinite(p.eraserSize))$('eraserSize').value=Math.min(180,Math.max(2,p.eraserSize));if(p.mode==='soft')eraseMode='soft';}catch{}}
+function persistPrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({mine:myColors,recent:recentColors,color:$('color').value,eraserSize:Number($('eraserSize').value),mode:eraseMode}));$('paletteHint').textContent='已保存至本瀏覽器的試作色票（尚未跨裝置同步）。';}catch{$('paletteHint').textContent='瀏覽器不允許保存偏好；本次開啟仍可使用。'}}
+
+const prng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const stampCache=new Map();
+function maskStamp(kind,variant){
+ const key=kind+':'+variant;if(stampCache.has(key))return stampCache.get(key);
+ const c=newCanvas(128,128),cctx=c.getContext('2d'),d=cctx.createImageData(128,128),rng=prng(3871+variant*913+kind.length*703);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  const nx=(x-63.5)/63,ny=(y-63.5)/63,r=Math.hypot(nx,ny),n=rng(),h=(Math.sin(x*.37+variant)+Math.cos(y*.59+x*.17)+2)/4;let a=0;
+  if(kind==='pencil'){const edge=clamp((1-r)*4,0,1);a=edge*(n>.62?(.25+.75*n):(.015+.18*n))*(.45+.55*h);}
+  else if(kind==='pastel'){const edge=clamp((1-r)*2.5,0,1);a=edge*(.28+.72*n)*(.35+.65*h);if(n<.14)a*=.13;}
+  else if(kind==='crayon'){const edge=clamp((1-r)*8,0,1);a=edge*(h>.36?(.48+.52*n):(.02+.2*n));if(n<.20)a*=.05;}
+  else if(kind==='dry'){const q=Math.hypot(nx*.85,ny*1.18),edge=clamp((1-q)*5,0,1),fiber=(Math.sin(y*.83+Math.sin(x*.08)*1.4+variant)+1)/2;a=edge*(fiber>.46?(.30+.70*n):.025*n)*(n>.16?1:.20);}
+  else if(kind==='water'){const q=Math.hypot(nx*.96,ny*1.04),edge=clamp((1-q)*4,0,1),ring=Math.exp(-((q-.78)**2)/.017);a=edge*(.15+.36*ring+.20*(1-q))*(.72+.28*n+.15*h);}
+  const i=(y*128+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=Math.round(255*clamp(a,0,1));
+ }
+ cctx.putImageData(d,0,0);stampCache.set(key,c);return c;
+}
+// Fixed paper grain prevents overlapping dabs from flattening texture.
+const grainCache=new Map();
+function paperGrain(kind){
+ if(grainCache.has(kind))return grainCache.get(kind);
+ const tile=newCanvas(192,192),ctx=tile.getContext('2d'),im=ctx.createImageData(192,192),random=prng(91367+kind.length*137),nodes=Array.from({length:64*64},random);
+ for(let y=0;y<192;y++)for(let x=0;x<192;x++){
+  const n=random(),coarse=nodes[Math.floor(y/3)*64+Math.floor(x/3)],fleck=random();let a;
+  if(kind==='pencil')a=(coarse<.28?.10:.50+.5*coarse)*(.30+.70*n);
+  else if(kind==='pastel')a=(coarse<.19?.07:.44+.56*coarse)*(.47+.53*n);
+  else if(kind==='crayon')a=coarse<.25?.05:(fleck<.18?.19:.70+.30*n);
+  else if(kind==='dry')a=coarse<.19?.02:.53+.47*n;
+  else a=.78+.22*coarse-(fleck<.12?.14:0);
+  const i=(y*192+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.round(a*255);
+ }
+ ctx.putImageData(im,0,0);grainCache.set(kind,tile);return tile;
+}
+const grainPatterns=new Map();
+function strokeLayer(s,r){
+ if(s.erase||s.b.id==='ink')return live;
+ const {x,y,w,h}=r;tct.save();tct.beginPath();tct.rect(x,y,w,h);tct.clip();
+ tct.globalCompositeOperation='source-over';tct.clearRect(x,y,w,h);tct.drawImage(live,x,y,w,h,x,y,w,h);
+ tct.globalCompositeOperation='destination-in';let patt=grainPatterns.get(s.b.id);if(!patt){patt=tct.createPattern(paperGrain(s.b.id),'repeat');grainPatterns.set(s.b.id,patt);}tct.fillStyle=patt;tct.fillRect(x,y,w,h);tct.restore();return textured;
+}
+const tintCache=new Map();
+function tinted(kind,variant,color){
+ const key=kind+':'+variant+':'+color;if(tintCache.has(key))return tintCache.get(key);
+ const c=newCanvas(128,128),ctx=c.getContext('2d');ctx.drawImage(maskStamp(kind,variant),0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
+ if(tintCache.size>80)tintCache.clear();tintCache.set(key,c);return c;
+}
+function dab(ctx,x,y,width,b,color,seq,angle=0){
+ const radius=width/2;ctx.save();
+ if(b.id==='erase-soft'){const r=Math.max(.6,radius),g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,0.85)');g.addColorStop(.32,'rgba(0,0,0,0.70)');g.addColorStop(.68,'rgba(0,0,0,0.23)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
+ else if(b.id==='ink'||b.id==='erase'){ctx.globalAlpha=1;ctx.fillStyle=b.id==='erase'?'#000':color;ctx.beginPath();ctx.arc(x,y,Math.max(.45,radius),0,Math.PI*2);ctx.fill();}
+ else{const variant=seq%5;ctx.translate(x,y);ctx.rotate(b.id==='dry'?angle:(variant-2)*.37);ctx.globalAlpha=b.opacity;const jitter=b.id==='water'?1:.91+(variant%3)*.055;ctx.scale(jitter,jitter);ctx.drawImage(tinted(b.id,variant,color),-radius,-radius,width,width);}
+ ctx.restore();
+}
+function warmBrush(){if(brush.id!=='ink'){for(let i=0;i<5;i++)tinted(brush.id,i,$('color').value);}}
+function widthAt(s,p){return Math.max(1,s.size*(s.pressure?(.24+.96*Math.sqrt(clamp(p,.02,1))):1))}
+function drawSwatch(canvas,b){let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=0;i<125;i++){const x=9+i*1.25,y=canvas.height/2+Math.sin(i/19)*7;const t=Math.sin(Math.PI*i/125);dab(ctx,x,y,3+(b.id==='ink'?11:17)*t,b,'#546c59',i,Math.atan2(Math.cos(i/19)*7/19,1.25));}if(b.id!=='ink'){ctx.globalCompositeOperation='destination-in';ctx.fillStyle=ctx.createPattern(paperGrain(b.id),'repeat');ctx.globalAlpha=b.flow||1;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}}
+for(const b of BRUSHES){const btn=document.createElement('button');btn.type='button';btn.className='brush';btn.dataset.brush=b.id;btn.setAttribute('aria-pressed',String(b===brush));const cv=newCanvas(180,54),span=document.createElement('span');span.textContent=b.name;drawSwatch(cv,b);btn.append(cv,span);btn.onclick=()=>{if(drawing)return;const was=erasing,old=brush;brush=b;erasing=false;picking=false;toolTab='brush';if(old!==b)$('size').value=b.size;warmBrush();if(was&&old===b&&Number($('size').value)===lastBrushSize)verifyStats.switchedBack=true;updateControls();};$('brushes').append(btn);}
+function chooseColor(c){if(!validColor(c))return false;picking=false;$('color').value=c.toLowerCase();$('hex').value=c.toUpperCase();warmBrush();persistPrefs();updateControls();return true}
+function renderPalette(){
+ const target=$('colors'),colors=paletteTab==='basic'?swatches:paletteTab==='mine'?myColors:recentColors;target.replaceChildren();
+ if(!colors.length){const el=document.createElement('span');el.className='palette-empty';el.textContent=paletteTab==='mine'?'尚無自訂色票，可加入目前筆色。':'開始畫圖後，這裡會出現最近用過的顏色。';target.append(el);}
+ for(const c of colors){const btn=document.createElement('button');btn.type='button';btn.className='swatch';btn.style.setProperty('--sw',c);btn.title=c;btn.setAttribute('aria-label','筆色 '+c);btn.dataset.color=c;btn.onclick=()=>{if(drawing)return;chooseColor(c);if(paletteTab==='mine')verifyStats.selectedMine=c;};target.append(btn);}
+ updateControls();
+}
+function switchPalette(tab){paletteTab=tab;if(tab==='recent')verifyStats.recentOpened=true;renderPalette();}
+function recordColor(c){c=c.toLowerCase();verifyStats.painted.add(c);if(verifyStats.picked===c)verifyStats.pickedPainted=true;if(recentColors[0]===c)return;recentColors=[c,...recentColors.filter(x=>x!==c)].slice(0,12);persistPrefs();if(paletteTab==='recent')renderPalette();}
+$('tabBasic').onclick=()=>switchPalette('basic');$('tabMine').onclick=()=>switchPalette('mine');$('tabRecent').onclick=()=>switchPalette('recent');
+$('addColor').onclick=()=>{if(drawing)return;const c=$('color').value.toLowerCase();if(!myColors.includes(c)){if(myColors.length>=24){msg('我的色票最多 24 個，請先移除不用的色票。');return;}myColors.push(c);}verifyStats.added.add(c);persistPrefs();switchPalette('mine');msg('已加入我的色票 '+c.toUpperCase());};
+$('removeColor').onclick=()=>{if(drawing)return;const c=$('color').value.toLowerCase();if(!myColors.includes(c))return;myColors=myColors.filter(x=>x!==c);persistPrefs();renderPalette();msg('已移除色票；既有筆跡不受影響。');};
+function applyHex(){let c=$('hex').value.trim();if(!c.startsWith('#'))c='#'+c;if(!chooseColor(c)){msg('請輸入六位色碼，例如 #D46F71。');$('hex').value=$('color').value.toUpperCase();}}
+$('hexApply').onclick=applyHex;$('hex').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyHex()}});
+$('color').addEventListener('input',()=>chooseColor($('color').value));
+restorePrefs();$('hex').value=$('color').value.toUpperCase();
+function updateControls(){
+ $('sizeLabel').value=$('size').value+' px';$('eraserSizeLabel').value=$('eraserSize').value+' px';$('opacityLabel').value=$('opacity').value+'%';$('smoothLabel').value=$('smooth').value+'%';
+ document.querySelectorAll('.brush').forEach(b=>b.setAttribute('aria-pressed',String(!erasing&&b.dataset.brush===brush.id)));
+ document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===$('color').value)));
+ for(const [id,tab] of [['tabBasic','basic'],['tabMine','mine'],['tabRecent','recent']])$(id).setAttribute('aria-pressed',String(tab===paletteTab));$('removeColor').hidden=paletteTab!=='mine';$('removeColor').disabled=!myColors.includes($('color').value);
+ $('brushPanel').hidden=toolTab!=='brush';$('palettePanel').hidden=toolTab!=='color';$('eraserSettings').hidden=toolTab!=='erase';
+ for(const [id,tab] of [['toolBrush','brush'],['toolColor','color'],['toolErase','erase']])$(id).setAttribute('aria-pressed',String(toolTab===tab));
+ $('currentTool').textContent=erasing?'橡皮擦 · '+$('eraserSize').value+' px':brush.name+' · '+$('size').value+' px';$('quickSwatch').style.background=$('color').value;$('quickHex').textContent=$('color').value.toUpperCase();$('hardErase').setAttribute('aria-pressed',String(eraseMode==='hard'));$('softErase').setAttribute('aria-pressed',String(eraseMode==='soft'));$('picker').setAttribute('aria-pressed',String(picking));$('stage').classList.toggle('sampling',picking);$('pickTarget').hidden=!picking;$('pickLens').hidden=!picking;if(!picking&&pickPointer!==null){const id=pickPointer;pickPointer=null;try{$('view').releasePointerCapture(id)}catch{}}
+ $('eraser').setAttribute('aria-pressed',String(erasing));$('undo').disabled=!undoStack.length||!!drawing;$('redo').disabled=!redoStack.length||!!drawing;
+ $('clear').disabled=!hasInk||!!drawing;$('export').disabled=!hasInk||!!drawing;
+ $('refToggle').disabled=!hasRef;$('refToggle').textContent=refVisible?'隱藏底圖':'顯示底圖';$('refToggle').setAttribute('aria-pressed',String(refVisible));
+}
+function changeTool(tab){
+ if(drawing)return;
+ picking=false;
+ if(tab==='erase'&&!erasing){lastBrushSize=Number($('size').value);erasing=true;}
+ else if(tab!=='erase'&&erasing){erasing=false;if(Number($('size').value)===lastBrushSize)verifyStats.switchedBack=true;}
+ toolTab=tab;updateControls();
+}
+$('toolBrush').onclick=()=>changeTool('brush');$('toolColor').onclick=()=>changeTool('color');$('quickColor').onclick=()=>changeTool('color');$('toolErase').onclick=()=>changeTool('erase');
+for(const id of ['size','opacity','smooth'])$(id).addEventListener('input',()=>{picking=false;updateControls()});
+ $('eraserSize').addEventListener('input',()=>{verifyStats.eraseAdjusted=true;persistPrefs();updateControls();});
+ $('hardErase').onclick=()=>{if(!drawing){eraseMode='hard';persistPrefs();updateControls();}};$('softErase').onclick=()=>{if(!drawing){eraseMode='soft';persistPrefs();updateControls();}};
+function msg(text){$('actionStatus').textContent=text}
+function setStatus(id,tone,text){const el=$(id);el.dataset.tone=tone;el.textContent=text;}
+function invalidateExport(){if(exportURL){URL.revokeObjectURL(exportURL);exportURL=null;}$('preview').removeAttribute('src');$('download').removeAttribute('href');$('exportArea').hidden=true;setStatus('s210','','筆跡已更新，請重新產生 PNG。');}
+const fullRect={x:0,y:0,w:W,h:H};
+function unionRect(a,b){if(!a)return b;if(!b)return a;const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),x2=Math.max(a.x+a.w,b.x+b.w),y2=Math.max(a.y+a.h,b.y+b.h);return {x,y,w:x2-x,h:y2-y};}
+function dabRect(x,y,w){const pad=w*.82+3,x0=Math.max(0,Math.floor(x-pad)),y0=Math.max(0,Math.floor(y-pad)),x1=Math.min(W,Math.ceil(x+pad)),y1=Math.min(H,Math.ceil(y+pad));return x1>x0&&y1>y0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null;}
+function markDab(s,x,y,w,angle=0){const r=dabRect(x,y,w);if(!r)return;dab(lct,x,y,w,s.b,s.color,s.seq++,angle);s.bounds=unionRect(s.bounds,r);s.dirty=unionRect(s.dirty,r);}
+function paintRegion(r,s=null){
+ if(!r)return;const {x,y,w,h}=r;vct.save();vct.beginPath();vct.rect(x,y,w,h);vct.clip();
+ vct.globalCompositeOperation='source-over';vct.globalAlpha=1;vct.clearRect(x,y,w,h);vct.drawImage(ink,x,y,w,h,x,y,w,h);
+ if(s){vct.globalCompositeOperation=s.erase?'destination-out':'source-over';vct.globalAlpha=s.opacity;vct.drawImage(strokeLayer(s,r),x,y,w,h,x,y,w,h);}
+ vct.restore();
+}
+function render(){paintRegion(fullRect,drawing);}
+function flushLive(s){if(!s||!s.dirty)return;const r=s.dirty;s.dirty=null;paintRegion(r,s);}
+function clearLive(s){const r=s?.bounds;if(!r)return;lct.clearRect(r.x,r.y,r.w,r.h);tct.clearRect(r.x,r.y,r.w,r.h);}
+function point(e,rect){const r=rect||$('view').getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,p:e.pointerType==='pen'&&typeof e.pressure==='number'&&e.pressure>0?clamp(e.pressure,.02,1):.5};}
+let lastPressureLabel=0;
+function pressureInfo(e,p,force=false){
+ stats.input=e.pointerType||'mouse';if(e.pointerType==='pen'){stats.min=Math.min(stats.min,p);stats.max=Math.max(stats.max,p);}
+ const now=Date.now();if(!force&&now-lastPressureLabel<80)return;lastPressureLabel=now;
+ if(e.pointerType==='pen')$('inputInfo').textContent='觸控筆 · 筆壓 '+p.toFixed(2)+'（本次範圍 '+stats.min.toFixed(2)+'–'+stats.max.toFixed(2)+'）';
+ else $('inputInfo').textContent=(e.pointerType==='touch'?'手指':'滑鼠')+' · 固定筆壓';
+}
+function sample(e,final=false){const s=drawing;if(!s)return;const raw=point(e,s.rect);if(e.pointerType==='pen'&&e.pressure===0)raw.p=s.last.p;const smooth=final?0:s.smooth;const next={x:s.last.x*smooth+raw.x*(1-smooth),y:s.last.y*smooth+raw.y*(1-smooth),p:s.last.p*.2+raw.p*.8};const dx=next.x-s.last.x,dy=next.y-s.last.y,dist=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);if(dist<.001)return;s.moved+=dist;
+ const step=Math.max(.65,Math.min(widthAt(s,s.last.p),widthAt(s,next.p))*s.b.spacing),n=Math.max(1,Math.ceil(dist/step));
+ for(let i=1;i<=n;i++){const t=i/n,p=s.last.p+(next.p-s.last.p)*t;markDab(s,s.last.x+dx*t,s.last.y+dy*t,widthAt(s,p),angle);}
+ s.last=next;
+}
+function snapshot(){return ict.getImageData(0,0,W,H)}
+function readPatch(r){return ict.getImageData(r.x,r.y,r.w,r.h);}
+function patchDiff(before,after){
+ const a=before.data,b=after.data;let changed=false,delta=0;for(let i=0;i<a.length;i+=4){const aa=a[i+3],ba=b[i+3];if((aa>0)!==(ba>0))delta+=ba>0?1:-1;if(aa!==ba||a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])changed=true;}return {changed,delta};
+}
+function addHistory(entry){
+ undoStack.push(entry);redoStack=[];
+ let bytes=undoStack.reduce((n,e)=>n+e.before.data.byteLength+e.after.data.byteLength,0);
+ while(undoStack.length>1&&(undoStack.length>MAX_HISTORY||bytes>48*1024*1024)){const e=undoStack.shift();bytes-=e.before.data.byteLength+e.after.data.byteLength;}
+}
+function drawingButtons(){
+ $('undo').disabled=!undoStack.length||!!drawing;$('redo').disabled=!redoStack.length||!!drawing;$('clear').disabled=!hasInk||!!drawing;$('export').disabled=!hasInk||!!drawing;
+}
+function changed(r){hasInk=inkPixels>0;revision++;invalidateExport();$('empty').hidden=true;drawingButtons();paintRegion(r||fullRect);}
+function beginStroke(e,recovered=false){
+ if(drawing||e.button>0)return false;
+ if($('penOnly').checked&&e.pointerType!=='pen'){$('strokeResult').textContent='僅觸控筆模式 · 手指未繪製';return false;}
+ e.preventDefault();
+ const active=document.activeElement;if(active&&active!==document.body&&typeof active.blur==='function')active.blur();
+ $('strokeResult').textContent='第 '+(++strokeSerial)+' 筆 · 已接觸畫布（'+(e.pointerType==='pen'?'觸控筆':e.pointerType==='touch'?'手指':'滑鼠')+'）'+(recovered?' · 接回筆壓':'');
+ const rect=$('view').getBoundingClientRect(),p=point(e,rect),b=erasing?{id:eraseMode==='soft'?'erase-soft':'erase',spacing:eraseMode==='soft'?.21:.12}:brush;
+ drawing={id:e.pointerId,b,erase:erasing,color:$('color').value,size:Number($(erasing?'eraserSize':'size').value),eraseMode:eraseMode,opacity:erasing?1:Number($('opacity').value)/100*(b.flow||1),smooth:Number($('smooth').value)/100,pressure:!erasing&&$('pressure').checked&&e.pointerType==='pen',last:p,seq:0,type:e.pointerType,moved:0,rect,bounds:null,dirty:null};
+ markDab(drawing,p.x,p.y,widthAt(drawing,p.p));try{$('view').setPointerCapture(e.pointerId)}catch{}$('empty').hidden=true;
+ // First dab is composited immediately, even if the contact ends before RAF.
+ flushLive(drawing);pressureInfo(e,p.p,true);drawingButtons();return true;
+}
+$('view').addEventListener('pointerdown',e=>{
+ if(drawing||e.button>0)return;
+ if(picking){e.preventDefault();if(pickPointer!==null)return;pickPointer=e.pointerId;showPickTarget(point(e));try{$('view').setPointerCapture(e.pointerId)}catch{}return;}
+ beginStroke(e);
+},{passive:false});
+$('view').addEventListener('pointermove',e=>{
+ if(picking){if(pickPointer===e.pointerId||pickPointer===null&&e.pointerType!=='touch'){e.preventDefault();showPickTarget(point(e));}return;}
+ // A pressed pen move is a safe fallback if a browser dropped pointerdown.
+ if(!drawing&&e.pointerType==='pen'&&(e.buttons&1)===1&&e.pressure>0)beginStroke(e,true);
+ if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();const list=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];for(const p of list.length?list:[e])sample(p);
+ flushLive(drawing);pressureInfo(e,point(e,drawing.rect).p);
+},{passive:false});
+function finish(e,cancel=false){
+ const s=drawing;if(!s||e.pointerId!==s.id)return;e.preventDefault();
+ if(cancel&&(s.type!=='pen'&&s.moved<2)){drawing=null;clearLive(s);$('strokeResult').textContent='第 '+strokeSerial+' 筆 · 觸控取消（未繪製）';drawingButtons();paintRegion(s.bounds);return;}
+ if(!cancel)sample(e,true);const r=s.bounds;
+ if(!r){drawing=null;drawingButtons();return;}
+ // Paint the last segment immediately; only read/write the stroke bounding box.
+ flushLive(s);const before=readPatch(r),layer=strokeLayer(s,r);
+ ict.save();ict.beginPath();ict.rect(r.x,r.y,r.w,r.h);ict.clip();ict.globalCompositeOperation=s.erase?'destination-out':'source-over';ict.globalAlpha=s.opacity;ict.drawImage(layer,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ict.restore();
+ const after=readPatch(r),d=patchDiff(before,after);drawing=null;clearLive(s);
+ if(d.changed){
+  inkPixels+=d.delta;addHistory({r,before,after,delta:d.delta});$('strokeResult').textContent='第 '+strokeSerial+' 筆 · 已繪製'+(cancel?'（接觸中斷，保留筆跡）':'');
+  if(s.erase){stats.erase++;verifyStats.eraseModes.add(s.eraseMode);}else{used.add(s.b.id);stats.inkStrokes++;if(s.type==='pen')stats.pen++;recordColor(s.color);}
+  changed(r);
+ }else{$('strokeResult').textContent='第 '+strokeSerial+' 筆 · 未改變畫布';drawingButtons();paintRegion(r);}
+ try{$('view').releasePointerCapture(e.pointerId)}catch{}
+}
+function endPick(e,cancel=false){
+ if(!picking||pickPointer!==e.pointerId)return false;e.preventDefault();pickPointer=null;try{$('view').releasePointerCapture(e.pointerId)}catch{}
+ if(cancel){msg('本次取色已取消，吸色筆仍啟用。');return true;}
+ const pt=point(e);if(showPickTarget(pt))pickPixel(pt);else msg('請在畫布範圍內放開取色。');return true;
+}
+$('view').addEventListener('pointerup',e=>{if(!endPick(e))finish(e)},{passive:false});$('view').addEventListener('pointercancel',e=>{if(!endPick(e,true))finish(e,true)},{passive:false});
+$('view').addEventListener('lostpointercapture',e=>{if(pickPointer===e.pointerId)endPick(e,true);else if(drawing&&e.pointerId===drawing.id)finish(e,true)});
+$('view').addEventListener('contextmenu',e=>e.preventDefault());
+function undo(){if(drawing||!undoStack.length)return;const e=undoStack.pop();ict.putImageData(e.before,e.r.x,e.r.y);inkPixels-=e.delta;redoStack.push(e);stats.undo++;changed(e.r);msg('已復原上一筆。')}
+function redo(){if(drawing||!redoStack.length)return;const e=redoStack.pop();ict.putImageData(e.after,e.r.x,e.r.y);inkPixels+=e.delta;undoStack.push(e);stats.redo++;changed(e.r);msg('已重做上一筆。')}
+$('undo').onclick=undo;$('redo').onclick=redo;$('eraser').onclick=()=>{if(!drawing){changeTool(erasing?'brush':'erase');msg(erasing?'只會擦除手繪筆跡，不影響底圖。':'已切回 '+brush.name+'，畫筆粗細保持不變。')}};
+$('picker').onclick=()=>{if(!drawing){picking=!picking;erasing=false;toolTab='color';if(picking)showPickTarget({x:W/2,y:H/2});updateControls();$('pickerHint').textContent=picking?'移動準星時，上方放大鏡會顯示中心像素；放開才取色。':'吸色筆可擷取底圖或筆跡上的可見顏色。';msg(picking?'吸色模式：查看放大鏡中央，移動＋準星，放開才取色。':'已回到畫筆模式。');}};
+function showPickTarget(pt){
+ const inside=pt.x>=0&&pt.x<W&&pt.y>=0&&pt.y<H,el=$('pickTarget'),lens=$('pickLens');
+ const x=clamp(pt.x,0,W),y=clamp(pt.y,0,H);el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%';el.hidden=!inside;lens.hidden=!inside;if(!inside)return false;
+ const r=$('view').getBoundingClientRect(),sx=x/W*r.width,sy=y/H*r.height;
+ const mw=Math.min(116,r.width-8),half=mw/2,lx=clamp(sx,half+3,r.width-half-3),ly=sy>153?sy-87:sy+87;
+ lens.style.left=lx+'px';lens.style.top=clamp(ly,72,Math.max(72,r.height-72))+'px';
+ drawLens({x,y});return true;
+}
+const pickCanvas=newCanvas(1,1),pickCtx=pickCanvas.getContext('2d',{willReadFrequently:true});
+function readPick(pt){
+ const x=clamp(Math.floor(pt.x),0,W-1),y=clamp(Math.floor(pt.y),0,H-1);pickCtx.clearRect(0,0,1,1);
+ if(hasRef&&refVisible)pickCtx.drawImage($('ref'),x,y,1,1,0,0,1,1);
+ pickCtx.drawImage(ink,x,y,1,1,0,0,1,1);
+ const d=pickCtx.getImageData(0,0,1,1).data;return d[3]?'#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''):null;
+}
+const lensCtx=$('lensCanvas').getContext('2d');
+function drawLens(pt){
+ const N=25,scale=5,x=Math.floor(pt.x),y=Math.floor(pt.y),left=x-12,top=y-12,sx=Math.max(0,left),sy=Math.max(0,top),ex=Math.min(W,left+N),ey=Math.min(H,top+N),sw=ex-sx,sh=ey-sy;
+ lensCtx.clearRect(0,0,125,125);lensCtx.imageSmoothingEnabled=false;
+ if(sw>0&&sh>0){
+  const args=[sx,sy,sw,sh,(sx-left)*scale,(sy-top)*scale,sw*scale,sh*scale];
+  if(hasRef&&refVisible)lensCtx.drawImage($('ref'),...args);
+  lensCtx.drawImage(ink,...args);
+ }
+ const color=readPick(pt);$('lensHex').textContent=color?color.toUpperCase():'透明';$('lensColor').style.background=color||'repeating-conic-gradient(#888 0% 25%,white 0% 50%) 0 0/7px 7px';
+}
+function pickPixel(pt){
+ const c=readPick(pt);
+ if(!c){msg('這裡是透明空白，請點有顏色的區域。');return;}
+ picking=false;verifyStats.picked=c;verifyStats.pickedPainted=false;chooseColor(c);$('pickerHint').textContent='已取得 '+c.toUpperCase()+'。畫筆已切回此顏色。';msg('已吸取 '+c.toUpperCase()+'，可以直接繪製。');
+}
+
+$('clear').onclick=()=>{if(!drawing&&confirm('清空這個實驗室的手繪筆跡？可使用復原。')){const r=fullRect,before=snapshot(),after=ict.createImageData(W,H),delta=-inkPixels;ict.clearRect(0,0,W,H);inkPixels=0;addHistory({r,before,after,delta});changed(r);msg('已清空手繪筆跡。')}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
+$('white').onchange=()=>$('stage').classList.toggle('white',$('white').checked);
+$('refToggle').onclick=()=>{refVisible=!refVisible;$('ref').hidden=!refVisible;updateControls()};
+async function decode(blob){const url=URL.createObjectURL(blob);try{return await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('無法讀取圖片'));im.src=url;})}finally{URL.revokeObjectURL(url)}}
+let referenceEpoch=0;
+$('referenceFile').onchange=async e=>{const f=e.target.files[0],epoch=++referenceEpoch;e.target.value='';if(!f)return;try{if(f.size>20*1024*1024)throw Error('參考圖需小於 20 MB');const im=await decode(f);if(epoch!==referenceEpoch)return;const scale=Math.min(W/im.naturalWidth,H/im.naturalHeight);refct.clearRect(0,0,W,H);refct.drawImage(im,(W-im.naturalWidth*scale)/2,(H-im.naturalHeight*scale)/2,im.naturalWidth*scale,im.naturalHeight*scale);hasRef=true;refVisible=true;$('ref').hidden=false;$('empty').hidden=true;msg('已載入參考圖 '+f.name+'，筆跡與參考圖分開。');updateControls();}catch(err){msg('參考圖未載入：'+err.message)}};
+function checked(id,ok,good,bad){setStatus(id,ok?'pass':'wait',ok?'✓ '+good:bad)}
+$('g207').onclick=()=>{const good=verifyStats.eraseModes.size===2&&verifyStats.eraseAdjusted&&verifyStats.switchedBack;checked('s207',good,'207 通過｜硬邊、柔邊均已擦除筆跡，大小獨立。','請完成：'+[!verifyStats.eraseAdjusted?'調整橡皮擦大小':null,!verifyStats.eraseModes.has('hard')?'硬邊擦除':null,!verifyStats.eraseModes.has('soft')?'柔邊擦除':null,!verifyStats.switchedBack?'切回原畫筆':null].filter(Boolean).join('、'));};
+$('g208').onclick=()=>{const c=verifyStats.selectedMine,ok=c&&verifyStats.added.has(c)&&myColors.includes(c)&&verifyStats.painted.has(c)&&recentColors.includes(c)&&verifyStats.recentOpened;checked('s208',ok,'208 通過｜已新增色票、選取實際繪製並記錄近期色。','請加入一個色票、點選該色票畫一筆，並開啟最近使用。');};
+$('g209').onclick=()=>checked('s209',!!verifyStats.picked&&verifyStats.pickedPainted,'209 通過｜已使用吸取的 '+(verifyStats.picked||'').toUpperCase()+' 繪製。','請用吸色筆點有顏色的底圖或筆跡，再畫一筆。');
+function alphaBounds(data,w,h){let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};}
+async function exportPng(){if(drawing)return;const serial=++exportSerial,at=revision;try{setStatus('s210','wait','正在產生並讀回核對 PNG…');const b=alphaBounds(snapshot().data,W,H);if(!b)throw Error('目前沒有可匯出的手繪筆跡');const cropped=$('crop').checked,c=cropped?newCanvas(b.w+4,b.h+4):newCanvas(),ctx=c.getContext('2d');if(cropped)ctx.drawImage(ink,b.x,b.y,b.w,b.h,2,2,b.w,b.h);else ctx.drawImage(ink,0,0);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(Error('無法產生 PNG')),'image/png'));const im=await decode(blob);if(at!==revision||serial!==exportSerial)return;const check=newCanvas(c.width,c.height),cc=check.getContext('2d',{willReadFrequently:true});cc.drawImage(im,0,0);const actual=cc.getImageData(0,0,c.width,c.height).data,expected=ctx.getImageData(0,0,c.width,c.height).data;let clear=0,filled=0;for(let i=3;i<actual.length;i+=4){if(actual[i]!==expected[i])throw Error('PNG 透明度讀回不一致');if(actual[i]===0)clear++;else filled++;}if(!filled)throw Error('PNG 筆跡為空');if(exportURL)URL.revokeObjectURL(exportURL);exportURL=URL.createObjectURL(blob);$('preview').src=exportURL;$('download').href=exportURL;$('download').download='小工坊_手繪素材_'+Date.now()+'.png';$('exportInfo').textContent=c.width+' × '+c.height+' px · '+(blob.size/1024).toFixed(1)+' KB · '+(clear?'具有透明區域':'筆跡覆滿整張畫布')+' · 不含參考圖';$('exportArea').hidden=false;
+ setStatus('s210','pass','✓ 210 通過｜PNG 已讀回驗證，請下載並查看。');$('exportArea').scrollIntoView({block:'nearest',behavior:'smooth'});
+ }catch(err){if(serial===exportSerial&&at===revision)setStatus('s210','fail','PNG 未產生：'+err.message)}}
+$('export').onclick=exportPng;$('crop').onchange=()=>{revision++;invalidateExport()};
+warmBrush();renderPalette();updateControls();render();
+</script>
+</body>
+</html>
