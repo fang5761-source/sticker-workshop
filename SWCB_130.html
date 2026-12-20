@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>貼圖小工坊｜畫筆實驗室 SWCB 130</title>
+<style>
+:root{color-scheme:light;--ink:#31483b;--muted:#697c70;--green:#426e55;--light:#e9f1e9;--line:#d4ddd4;--paper:#fbfaf6;--white:#fff;--soft:#f4f6f0}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","PingFang TC",sans-serif} button,input,select{font:inherit} button,.file-label,.download{border:1px solid #aabdaf;background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;cursor:pointer;min-height:44px;line-height:1.3;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal} button:hover,.file-label:hover,.download:hover{background:#edf3ed} button:focus-visible,.file-label:focus-within,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #87b89b;outline-offset:2px} button:disabled{cursor:default;opacity:.4} button.primary,.download{background:var(--green);border-color:var(--green);color:white} button.primary:hover,.download:hover{background:#335a44} button[aria-pressed=true]{background:var(--light);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700} .header{max-width:1440px;margin:auto;padding:22px 26px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:14px;font-weight:700;color:var(--green);letter-spacing:.02em}.header h1{font-size:28px;line-height:1.25;margin:4px 0 0}.version{font-size:13px;color:var(--muted);white-space:nowrap}.layout{max-width:1440px;margin:auto;padding:12px 26px 24px;display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:20px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 2px 10px rgba(49,72,59,.035)}.work{min-width:0;display:grid;gap:12px}.toolbar,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar{justify-content:space-between}.tools{display:flex;gap:8px;flex-wrap:wrap}.label,.small{color:var(--muted);font-size:14px}.title{font-weight:750;font-size:18px;margin:0 0 14px}.stage{position:relative;aspect-ratio:1110/960;margin:auto;width:100%;max-width:min(100%,calc((100dvh - 220px)*1.15625));min-width:0;line-height:0;background:#fff;border:1px solid #aab9a9;border-radius:9px;overflow:hidden;touch-action:none;overscroll-behavior:contain;background-image:linear-gradient(45deg,#f0f1ed 25%,transparent 25%),linear-gradient(-45deg,#f0f1ed 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f0f1ed 75%),linear-gradient(-45deg,transparent 75%,#f0f1ed 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0px}.stage.white{background:white}.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.stage #view{pointer-events:auto;touch-action:none;cursor:crosshair}.stage #empty{position:absolute;top:48%;left:0;right:0;text-align:center;color:#849185;font-size:16px;line-height:1.5;pointer-events:none}.guide{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.sidebar{display:grid;gap:12px}.brush-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.brush{padding:10px;justify-content:flex-start;flex-direction:column;gap:6px;min-height:68px}.brush canvas{width:100%;height:27px;display:block}.brush span{font-size:15px}.control{display:block;margin-top:14px}.control-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.control-head output{font-variant-numeric:tabular-nums;font-weight:700}.control input[type=range]{width:100%;height:30px;accent-color:var(--green);margin:0}.toggles{display:grid;gap:9px;margin:15px 0 0}.toggle{display:flex;align-items:center;gap:9px;line-height:1.4}.toggle input{width:20px;height:20px;accent-color:var(--green);flex:none}.color-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}.swatch{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #d0d8cb}.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--green),inset 0 0 0 2px white;background:var(--sw)} .swatch{background:var(--sw)}.swatch:hover{background:var(--sw)} input[type=color]{width:42px;height:40px;border:1px solid var(--line);border-radius:9px;background:white;padding:4px}.input-hint{border-top:1px solid var(--line);margin-top:14px;padding-top:11px;font-size:13px;color:var(--muted)}.pressure{font-variant-numeric:tabular-nums}.tests{max-width:1440px;margin:0 auto;padding:0 26px 26px}.tests-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.test-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft);display:grid;gap:9px;align-content:start}.test-card button{white-space:normal;text-align:left;justify-content:flex-start}.test-card p{margin:0;font-size:14px;color:var(--muted)}.status{padding:7px 9px;border-left:4px solid #bac5ba;background:#fff;border-radius:7px;min-height:34px;overflow-wrap:anywhere;font-size:14px}.status[data-tone=pass]{border-color:#42885f;color:#2c714d;background:#eef8ed}.status[data-tone=fail]{border-color:#bc655b;color:#963f37;background:#fdf0ed}.status[data-tone=wait]{border-color:#d5ad61;color:#7b5c2f;background:#fff6e3}.export-area{display:grid;grid-template-columns:120px 1fr;gap:15px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.export-area[hidden], [hidden]{display:none!important}.export-area img{width:120px;height:120px;object-fit:contain;background:repeating-conic-gradient(#ebede7 0% 25%,#fff 0% 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:9px}.foot{color:var(--muted);font-size:13px;margin:12px 0 0}.file-input{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.file-label{position:relative}.action-status{font-size:14px;color:var(--muted);min-height:21px;overflow-wrap:anywhere}.eraser[aria-pressed=true]{background:#fceae4;color:#984d3d;border-color:#bd8674;box-shadow:inset 0 0 0 1px #bd8674}
+@media(min-width:1024px){.sidebar{position:sticky;top:12px}}@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 296px;padding:12px 16px}.header{padding:16px 16px 5px}.tests{padding:0 16px 20px}.stage{max-width:100%}.panel{padding:13px}.tests-grid{grid-template-columns:1fr 1fr}}@media(max-width:680px){.header h1{font-size:23px}.layout{grid-template-columns:1fr;gap:12px}.sidebar{position:static}.stage{width:100%;max-width:100%}.brush-list{grid-template-columns:repeat(3,1fr)}.brush{min-height:62px}.tests-grid{grid-template-columns:1fr}.toolbar{justify-content:flex-start}.header{align-items:start}.version{font-size:12px}}
+.palette{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.palette h3{font-size:16px;margin:0;font-weight:700}.palette-tabs{display:flex;gap:5px;margin-top:8px}.palette-tabs button{flex:1;min-width:0;min-height:39px;padding:7px 3px;font-size:14px}.palette-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.palette-actions button{font-size:14px;min-height:40px;padding:7px 11px}.color-select{display:flex;align-items:center;gap:8px;margin-top:10px}.color-select input[type=color]{width:44px;flex:none}.color-select input[type=text]{min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--ink)}#colors{min-height:44px;gap:9px}.swatch{width:38px;height:38px;min-height:38px}.swatch:hover,.swatch:active,.swatch[aria-pressed=true]{background:var(--sw)}.erase-panel{border:1px solid #e1beb4;background:#fff8f5;padding:12px;border-radius:10px;margin-top:13px}.erase-panel .title{font-size:16px;color:#8c4b3b;margin:0 0 6px}.erase-panel .control{margin-top:8px}.erase-panel .row button{flex:1;padding:8px 9px;min-height:40px}.erase-panel button[aria-pressed=true]{background:#fceae4;color:#984d3d;border-color:#bd8674;box-shadow:inset 0 0 0 1px #bd8674}.storage-hint{color:var(--muted);font-size:12px;margin:8px 0 0}.stage.sampling #view{cursor:crosshair;outline:3px solid var(--green);outline-offset:-3px}.picker-message{font-size:13px;margin:7px 0 0;color:var(--muted)}.palette-empty{font-size:13px;color:var(--muted);padding:5px 0}.sidebar{position:static}@media(min-width:1001px){.sidebar{max-height:none}}
+#pickTarget{position:absolute;z-index:3;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 2px #0005)}#pickTarget::before,#pickTarget::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#202823;border:1.5px solid white;border-radius:2px;box-shadow:0 0 0 1px #27332b66}#pickTarget::before{width:52px;height:5px}#pickTarget::after{width:5px;height:52px}
+#brushSettings{padding-top:1px}
+/* Tool tabs keep only one tool panel visible. */
+.tool-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}.tool-tabs button{font-size:15px;padding:9px 5px;min-width:0}.tool-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 11px;color:var(--muted);font-size:13px}.tool-summary #currentTool{flex:1;font-weight:650}.tool-summary button{font-size:12px;padding:5px 8px;min-height:35px;gap:6px}.tool-summary i,.lens-caption i{display:inline-block;width:19px;height:19px;border-radius:50%;border:1px solid #b5b8ae;background:#514039;flex:none}.tool-panel .palette{margin-top:0;border:0;padding-top:0}.tool-panel .erase-panel{margin-top:0}.tool-panel .title{margin-bottom:10px}.tool-panel .brush{min-height:60px;padding:7px}.tool-panel .brush canvas{height:23px}.tool-panel .control{margin-top:9px}.tool-panel .control input[type=range]{height:26px}
+#pickLens{position:absolute;z-index:4;width:116px;height:140px;pointer-events:none;border:2px solid white;border-radius:13px;background:#34443b;box-shadow:0 2px 11px #0005;overflow:hidden;line-height:1.25;transform:translate(-50%,-50%)}.lens-picture{position:relative;width:112px;height:112px;background:repeating-conic-gradient(#dedfd9 0% 25%,#fff 0% 50%) 0 0/12px 12px}.stage #lensCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.lens-cross{position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid white;outline:1px solid #24332a;border-radius:2px;pointer-events:none}.lens-cross::before,.lens-cross::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 0 0 1px #2228}.lens-cross::before{width:29px;height:1px}.lens-cross::after{width:1px;height:29px}.lens-caption{height:24px;display:flex;gap:5px;align-items:center;justify-content:center;color:white;font-size:12px;font-variant-numeric:tabular-nums}.lens-caption i{width:14px;height:14px;border-color:white}.stage{touch-action:none;-webkit-user-select:none;user-select:none}.stage #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(max-width:680px){.tool-panel .brush-list{grid-template-columns:repeat(3,1fr)}} 
+.work,.stage,.guide,.action-status{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stage #liveView{pointer-events:none}.work input[type=text]{-webkit-user-select:text;user-select:text}
+.brush-groups{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f6f1;padding:4px;border-radius:10px;margin:1px 0 10px}.brush-groups button{min-height:38px;padding:7px 8px;font-size:14px;border-color:transparent;background:transparent}.brush-groups button[aria-pressed=true]{border:1px solid var(--green);background:white;box-shadow:none}.brush-note{margin:9px 0 0;font-size:13px;color:var(--muted);min-height:20px}#letterBrushes .brush{min-height:68px}#letterBrushes .brush canvas{height:26px}.legacy-tests{margin-top:15px;color:var(--muted);font-size:14px}.legacy-tests summary{cursor:pointer;padding:8px 0}
+@media(max-width:680px){#letterBrushes{grid-template-columns:1fr 1fr}}
+.tool-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tool-tabs button{font-size:14px;min-height:42px;padding:8px 3px}.style-preview-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.style-preview-tabs button{min-height:40px;padding:8px;font-size:14px}.effect-box{padding:11px;border:1px solid var(--line);border-radius:11px;margin:9px 0}.effect-box .toggle{font-weight:650}.effect-box .control{margin-top:8px}.effect-box .control input[type=range]{height:26px}.effect-color{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.effect-color input{width:50px}.style-hint{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}.stage #effectView{pointer-events:none}.stage.effects #view{cursor:default}.stage.effects #view.under-effect{opacity:0}
+.stage.grid-on{background:#fff;background-image:none}.stage #gridView{pointer-events:none}.grid-test-row{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-bar{display:flex;align-items:center;gap:9px 15px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#f8faf7;color:var(--ink)}.grid-bar>.toggle{font-size:14px;font-weight:650;white-space:nowrap}.grid-settings{display:flex;align-items:center;gap:8px 14px;flex:1;flex-wrap:wrap;min-width:0}.grid-settings[hidden]{display:none!important}.grid-scale{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}.grid-scale label{font-size:13px;white-space:nowrap}.grid-scale output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:49px;text-align:center}.grid-scale input[type=range]{min-width:62px;width:110px;flex:1;accent-color:var(--green)}.grid-scale button{height:32px;min-height:32px;width:32px;padding:0;font-size:18px}.grid-select{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}.grid-select select{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;color:var(--ink);min-height:34px;max-width:110px}.grid-opacity{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}.grid-opacity input{width:66px;accent-color:var(--green)}.grid-opacity output{min-width:29px;font-variant-numeric:tabular-nums}.grid-hint{font-size:12px;color:var(--muted);margin:0}
+@media(max-width:680px){.grid-test-row{grid-template-columns:1fr}.grid-settings{flex-basis:100%}.grid-scale{min-width:180px}.grid-bar{gap:7px;padding:8px}}
+.grid-position{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.grid-position button{min-height:34px;padding:6px 10px;font-size:13px;white-space:nowrap}.grid-position #gridMove[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}.stage #gridDragSurface{position:absolute;inset:0;z-index:8;pointer-events:auto;touch-action:none;cursor:grab;outline:2px solid #6a927a;outline-offset:-3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stage #gridDragSurface.dragging{cursor:grabbing}.grid-hint.moving{color:#315d46;font-weight:650}
+.effect-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}.effect-sections button{min-height:38px;font-size:14px;padding:7px 5px}.fill-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:650}.fill-choice select,.effect-direction select{min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.effect-direction{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;font-size:14px}.color-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.color-pair label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.color-pair input{width:100%;height:42px}.fill-swatches{height:18px;border-radius:7px;margin:10px 0 6px;border:1px solid var(--line)}.outer-outline-box{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}.effect-note{margin:7px 0 0;color:var(--muted);font-size:12px}
+.ref-settings{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 10px;border:1px solid #aabdaf;border-radius:11px;background:#f3f7f3}.ref-settings[hidden]{display:none!important}.ref-settings button{min-height:34px;padding:6px 9px;font-size:13px}.ref-settings .grid-scale{min-width:170px;flex:1}.ref-settings .grid-scale input{max-width:200px}.ref-settings p{flex-basis:100%;font-size:12px;color:#315d46;margin:0}.stage #refDragSurface{position:absolute;inset:0;z-index:9;pointer-events:auto;touch-action:none;cursor:grab;outline:2px solid #6a927a;outline-offset:-3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.stage #refDragSurface.dragging{cursor:grabbing}#refAdjust[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+#selectInk[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.selection-panel{display:grid;gap:8px;padding:10px 12px;border:1px solid #aabdaf;border-radius:11px;background:#f3f7f3}.selection-panel[hidden],.selection-controls[hidden]{display:none!important}.selection-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px}.selection-panel p{margin:0;font-size:13px;color:#315d46}.selection-panel button{min-height:36px;padding:6px 10px;font-size:14px}.selection-actions,.selection-arrows{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.selection-arrows button{min-width:36px;padding:6px}.selection-param{display:flex;align-items:center;gap:6px;min-width:180px;flex:1;font-size:13px}.selection-param input{min-width:80px;flex:1;accent-color:var(--green)}.selection-param output{min-width:45px;text-align:right;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}.stage #selectionView{pointer-events:none;z-index:5}.stage #view.under-selection{opacity:0}.stage #selectionSurface{position:absolute;inset:0;z-index:10;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto}.stage #selectionSurface.has-selection{cursor:grab}.stage #selectionSurface.dragging{cursor:grabbing}#selectionBox{position:absolute;box-sizing:border-box;border:2px dashed #2674b8;box-shadow:0 0 0 1px #fff9;pointer-events:none;z-index:11;transform-origin:center;background:transparent}#selectionBox.marquee{background:#5598cc18}.stage #selectionSurface:focus-visible{outline:2px solid #2674b8;outline-offset:-2px}
+</style>
+</head>
+<body>
+<header class="header"><div><div class="brand">🌿 貼圖小工坊</div><h1>畫筆實驗室</h1></div><span class="version">SWCB 130 · 手寫文字框選・移動・縮放・旋轉（試作）</span></header>
+<main class="layout">
+<section class="work panel" aria-label="手繪畫布">
+<div class="toolbar"><div class="tools"><label class="file-label">匯入參考圖<input type="file" class="file-input" id="referenceFile" accept="image/png,image/jpeg,image/webp"></label><button id="refToggle" disabled aria-pressed="true">隱藏底圖</button><button id="refAdjust" disabled aria-pressed="false">調整底圖</button><button id="selectInk" disabled aria-pressed="false">框選文字</button></div><div class="tools"><button id="undo" disabled>↶ 復原</button><button id="redo" disabled>↷ 重做</button><button id="eraser" class="eraser" aria-pressed="false">橡皮擦</button><button id="picker" aria-pressed="false">吸色筆</button><button id="clear" disabled>清空筆跡</button></div></div>
+<div id="refSettings" class="ref-settings" hidden><div class="grid-scale"><label for="refScale">底圖縮放</label><button id="refMinus" type="button" aria-label="縮小底圖">−</button><input id="refScale" type="range" min="20" max="250" step="1" value="100" aria-label="底圖縮放百分比"><button id="refPlus" type="button" aria-label="放大底圖">＋</button><output id="refScaleLabel">100%</output></div><button id="refCenter" type="button">置中</button><button id="refReset" type="button">還原位置大小</button><p>直接用手指、觸控筆或滑鼠拖曳底圖，調好後按上方「完成・鎖定」。100% 為匯入時的大小。</p></div>
+<div id="selectionPanel" class="selection-panel" hidden>
+<p id="selectionHint" aria-live="polite">從字的左上角拖到右下角，完整框住要調整的字（手指、觸控筆皆可）。</p>
+<div id="selectionControls" class="selection-controls" hidden>
+<div class="selection-arrows" aria-label="位置微調"><button id="selLeft" type="button" aria-label="往左微調">←</button><button id="selUp" type="button" aria-label="往上微調">↑</button><button id="selDown" type="button" aria-label="往下微調">↓</button><button id="selRight" type="button" aria-label="往右微調">→</button></div>
+<label class="selection-param">大小<input id="selScale" type="range" min="25" max="200" step="1" value="100"><output id="selScaleLabel">100%</output></label>
+<label class="selection-param">旋轉<input id="selAngle" type="range" min="-180" max="180" step="1" value="0"><output id="selAngleLabel">0°</output></label></div>
+<div class="selection-actions"><button id="selApply" type="button" class="primary" disabled>套用調整</button><button id="selReset" type="button" disabled>還原調整</button><button id="selReselect" type="button" disabled>重新框選</button><button id="selCancel" type="button">取消</button></div>
+</div>
+<div class="stage" id="stage"><canvas id="ref" width="1110" height="960" aria-hidden="true"></canvas><canvas id="gridView" width="1110" height="960" aria-hidden="true" hidden></canvas><canvas id="view" width="1110" height="960" aria-label="手繪畫布"></canvas><canvas id="liveView" width="1110" height="960" aria-hidden="true"></canvas><canvas id="effectView" width="1110" height="960" aria-hidden="true" hidden></canvas><div id="pickTarget" aria-hidden="true" hidden></div><div id="pickLens" aria-hidden="true" hidden><div class="lens-picture"><canvas id="lensCanvas" width="125" height="125"></canvas><div class="lens-cross"></div></div><div class="lens-caption"><i id="lensColor"></i><span id="lensHex">透明</span></div></div><div id="empty">用 Apple Pencil 畫一筆（滑鼠請取消僅觸控筆）<br><small>也可以先匯入呆毛貓當參考圖</small></div><div id="gridDragSurface" hidden tabindex="0" aria-label="拖曳方格紙，或以方向鍵微調，按 Escape 完成鎖定"></div><div id="refDragSurface" hidden tabindex="0" aria-label="拖曳底圖或使用方向鍵微調，Escape 完成鎖定"></div><canvas id="selectionView" width="1110" height="960" aria-hidden="true" hidden></canvas><div id="selectionSurface" hidden tabindex="0" aria-label="框選筆跡，選好後拖曳移動；方向鍵微調，Escape 取消"></div><div id="selectionBox" aria-hidden="true" hidden></div></div>
+<div class="grid-bar" aria-label="書寫方格紙"><label class="toggle"><input type="checkbox" id="gridEnabled" checked>方格紙</label><div class="grid-settings" id="gridSettings">
+<div class="grid-scale"><label for="gridSize">格距</label><button id="gridMinus" type="button" aria-label="縮小方格">−</button><input id="gridSize" type="range" min="40" max="320" step="1" value="180" aria-label="格距像素"><button id="gridPlus" type="button" aria-label="放大方格">＋</button><output id="gridSizeLabel">180 px</output></div>
+<label class="grid-select">格線<select id="gridStyle" aria-label="格線種類"><option value="square">方格</option><option value="cross">十字格</option><option value="rice">米字格</option></select></label>
+<div class="grid-position"><button id="gridMove" type="button" aria-pressed="false">移動方格</button><button id="gridCenter" type="button">置中</button></div><label class="grid-opacity">深淺<input id="gridOpacity" type="range" min="10" max="70" value="32" aria-label="方格紙格線深淺"><output id="gridOpacityLabel">32%</output></label>
+</div></div>
+<p class="grid-hint" id="gridHint">格距可調；按「移動方格」後拖曳對準台詞位置。方格紙僅供參考，不會匯出。</p>
+<div class="guide"><span>1110 × 960 px · 筆跡與底圖分離</span><span id="strokeResult" aria-live="polite">尚未接觸畫布</span><label class="toggle"><input type="checkbox" id="white">白色背景預覽</label></div>
+<div id="actionStatus" class="action-status" role="status" aria-live="polite">只在這個頁面畫圖；不會讀取或上傳正式作品。</div>
+</section>
+<aside class="sidebar" aria-label="畫筆設定">
+<section class="panel tool-panel"><h2 class="title">繪製工具</h2>
+<div class="tool-tabs" role="group" aria-label="工具分頁"><button id="toolBrush" type="button" aria-pressed="true">畫筆</button><button id="toolColor" type="button" aria-pressed="false">色票</button><button id="toolErase" type="button" aria-pressed="false">橡皮擦</button><button id="toolEffect" type="button" aria-pressed="false">台詞效果</button></div>
+<div class="tool-summary"><span id="currentTool">手繪線筆 · 16 px</span><button id="quickColor" type="button" aria-label="開啟色票"><i id="quickSwatch"></i><span id="quickHex">#514039</span></button></div>
+<div id="brushPanel">
+<div class="brush-groups" role="group" aria-label="筆刷分類"><button id="groupArt" type="button" aria-pressed="false">繪圖筆刷</button><button id="groupLetter" type="button" aria-pressed="true">手寫台詞</button></div>
+<div class="brush-list" id="brushes" hidden></div><div class="brush-list" id="letterBrushes"></div>
+<p class="brush-note" id="brushNote"></p>
+<div id="brushSettings">
+<label class="control"><span class="control-head"><span>粗細</span><output id="sizeLabel">16 px</output></span><input id="size" type="range" min="2" max="120" value="16"></label>
+<label class="control"><span class="control-head"><span>透明度</span><output id="opacityLabel">100%</output></span><input id="opacity" type="range" min="10" max="100" value="100"></label>
+<label class="control"><span class="control-head"><span>平滑度／防手震</span><output id="smoothLabel">25%</output></span><input id="smooth" type="range" min="0" max="100" value="25"></label><p class="effect-note">40% 起加強長線防手震；越高越穩，可能稍微跟筆。短點與筆尾仍保留。</p>
+<div class="toggles"><label class="toggle"><input type="checkbox" id="pressure" checked>筆壓影響粗細</label></div></div></div>
+<div class="erase-panel" id="eraserSettings" hidden><h3 class="title">橡皮擦</h3><label class="control"><span class="control-head"><span>橡皮擦大小</span><output id="eraserSizeLabel">36 px</output></span><input id="eraserSize" type="range" min="2" max="180" value="36"></label><div class="row"><button id="hardErase" type="button" aria-pressed="true">硬邊</button><button id="softErase" type="button" aria-pressed="false">柔邊</button></div><p class="small" style="margin:8px 0 0">只擦除手繪筆跡，不影響底圖。大小與畫筆分開記憶。</p></div>
+<div class="palette" id="palettePanel">
+<h3>筆色</h3><div class="color-select"><input type="color" id="color" value="#514039" aria-label="自訂筆色"><input type="text" id="hex" value="#514039" aria-label="色碼" maxlength="7" spellcheck="false" autocomplete="off"><button id="hexApply" type="button">套用</button></div>
+<div class="palette-tabs" aria-label="色票類別"><button id="tabBasic" type="button" aria-pressed="true">基本色</button><button id="tabMine" type="button" aria-pressed="false">我的色票</button><button id="tabRecent" type="button" aria-pressed="false">最近使用</button></div>
+<div class="color-row" id="colors" aria-label="筆色"></div>
+<div class="palette-actions"><button id="addColor" type="button">＋ 加入我的色票</button><button id="removeColor" type="button" hidden>移除選取色票</button></div><p class="storage-hint" id="paletteHint">色票僅存在本瀏覽器的試作空間。</p>
+<p class="picker-message" id="pickerHint">吸色筆可擷取底圖或筆跡上的可見顏色。</p>
+</div>
+<div id="effectPanel" hidden>
+<div class="style-preview-tabs"><button id="viewOriginal" type="button" aria-pressed="false">原始筆跡</button><button id="viewEffect" type="button" aria-pressed="true">造型預覽</button></div>
+<p class="style-hint">效果套用至本頁手繪筆跡，不影響參考圖。切回畫筆即可修改原稿。</p>
+<div class="effect-sections" role="group" aria-label="台詞造型類別"><button id="effectFillTab" type="button" aria-pressed="true">填色</button><button id="effectOutlineTab" type="button" aria-pressed="false">描邊</button><button id="effectShadowTab" type="button" aria-pressed="false">陰影</button></div>
+<div class="effect-box" id="fillSection">
+<label class="fill-choice">填色方式<select id="fillMode" aria-label="台詞填色方式"><option value="original">保留原色</option><option value="solid">單色</option><option value="split">雙色</option><option value="gradient">漸層</option></select></label>
+<div id="fillControls" hidden><div class="color-pair"><label>顏色 A<input id="fillColorA" type="color" value="#e58ba9"></label><label id="fillColorBWrap">顏色 B<input id="fillColorB" type="color" value="#f2c76e"></label></div>
+<div id="twoColorControls" hidden><label class="effect-direction">方向<select id="fillDirection"><option value="vertical">上 → 下</option><option value="horizontal">左 → 右</option><option value="diagonal">左上 → 右下</option><option value="reverseDiagonal">右上 → 左下</option></select></label>
+<div id="fillSplitControls" hidden><label class="control"><span class="control-head"><span>雙色分界</span><output id="fillSplitLabel">50%</output></span><input id="fillSplit" type="range" min="5" max="95" value="50"></label></div>
+<div id="fillSwatch" class="fill-swatches" aria-hidden="true"></div><button id="swapFill" type="button">交換兩色</button></div>
+<p class="effect-note">只替換筆跡中的顏色，不影響原始筆跡、透明度或參考底圖。</p></div></div>
+<div class="effect-box" id="outlineSection" hidden><label class="toggle"><input type="checkbox" id="outlineEnabled">第一層描邊（內框）</label>
+<div id="outlineControls" hidden><label class="effect-color">內框色<input id="outlineColor" type="color" value="#ffffff"></label>
+<label class="control"><span class="control-head"><span>內框粗細</span><output id="outlineWidthLabel">12 px</output></span><input id="outlineWidth" type="range" min="1" max="36" value="12"></label>
+<div class="row"><button id="outlineWhite" type="button">白邊</button><button id="outlineDark" type="button">深色邊</button></div><div class="outer-outline-box"><label class="toggle"><input type="checkbox" id="outerEnabled">第二層描邊（外框）</label>
+<div id="outerControls" hidden><label class="effect-color">外框色<input id="outerColor" type="color" value="#514039"></label>
+<label class="control"><span class="control-head"><span>外框加厚</span><output id="outerWidthLabel">8 px</output></span><input id="outerWidth" type="range" min="1" max="36" value="8"></label>
+<p class="effect-note">第二層包住第一層，兩層粗細各自調整。</p></div></div></div></div>
+<div class="effect-box" id="shadowSection" hidden><label class="toggle"><input type="checkbox" id="shadowEnabled">陰影</label>
+<div id="shadowControls" hidden><label class="effect-color">陰影色<input id="shadowColor" type="color" value="#514039"></label>
+<label class="control"><span class="control-head"><span>左右位移</span><output id="shadowXLabel">8 px</output></span><input id="shadowX" type="range" min="-40" max="40" value="8"></label>
+<label class="control"><span class="control-head"><span>上下位移</span><output id="shadowYLabel">10 px</output></span><input id="shadowY" type="range" min="-40" max="40" value="10"></label>
+<label class="control"><span class="control-head"><span>柔化</span><output id="shadowBlurLabel">6 px</output></span><input id="shadowBlur" type="range" min="0" max="24" value="6"></label>
+<label class="control"><span class="control-head"><span>透明度</span><output id="shadowOpacityLabel">65%</output></span><input id="shadowOpacity" type="range" min="5" max="100" value="65"></label>
+<div class="row"><button id="shadowHard" type="button">立體硬影</button><button id="shadowSoft" type="button">柔和陰影</button></div></div></div>
+<div class="row"><button id="resetEffects" type="button">清除全部效果</button></div><p id="effectStatus" class="style-hint" aria-live="polite">先寫台詞，再挑選填色、描邊或陰影。</p>
+</div>
+<div class="toggles"><label class="toggle"><input type="checkbox" id="penOnly" checked>僅 Apple Pencil／觸控筆繪製</label></div>
+<div class="input-hint" id="inputInfo">尚未繪製 · 滑鼠及手指使用固定筆壓；觸控筆依裝置回報。</div>
+</section>
+<section class="panel"><h2 class="title">透明 PNG</h2><p class="small" style="margin:0 0 12px">可匯出原始筆跡或套用造型，不包含參考圖。</p><label class="toggle"><input type="checkbox" id="styleExport" checked>匯出時套用台詞效果</label><label class="toggle" style="margin-top:8px"><input type="checkbox" id="crop" checked>自動裁切透明留白</label><button class="primary" id="export" style="width:100%;margin-top:13px" disabled>236 產生透明 PNG</button></section>
+</aside>
+</main>
+<section class="tests"><div class="panel"><h2 class="title">手寫文字局部調整驗收</h2><div class="tests-grid">
+<div class="test-card"><button id="g233">233 框選移動</button><p>寫兩三個字，框選其中一個字，移動後套用；確認其他字與底圖不動。</p><div class="status" id="s233">尚未核對</div></div>
+<div class="test-card"><button id="g234">234 縮放及旋轉</button><p>框選一個字，調整大小及角度，再按套用。</p><div class="status" id="s234">尚未核對</div></div>
+<div class="test-card"><button id="g235">235 取消、復原與重做</button><p>套用後按復原、重做；再框選另一個字，調整後按取消，確認筆跡不變。</p><div class="status" id="s235">尚未核對</div></div>
+<div class="test-card"><div style="font-weight:700;padding:11px 5px 4px">236 檢查透明 PNG</div><p>套用台詞造型並產生 PNG，確認調整後的位置及效果。</p><div class="status" id="s236">尚未產生</div></div>
+</div><details class="legacy-tests"><summary>長線防手震・底圖配置（229–231）</summary><div class="tests-grid">
+<div class="test-card"><button id="g229">229 核對長線防手震</button><p>選手寫筆，平滑度調至 60–80%，寫長橫、長撇及幾個字，觀察線條與跟筆。</p><div class="status" id="s229">尚未核對</div></div>
+<div class="test-card"><button id="g230">230 核對底圖移動縮放</button><p>匯入呆毛貓，按調整底圖，拖曳上下左右並改變縮放。</p><div class="status" id="s230">尚未核對</div></div>
+<div class="test-card"><button id="g231">231 核對鎖定後書寫</button><p>按完成・鎖定，寫字或擦筆跡，確認呆毛貓不會移動或被擦掉。</p><div class="status" id="s231">尚未核對</div></div>
+</div></details><details class="legacy-tests"><summary>雙色・漸層・雙框核對（225–227）</summary><div class="tests-grid">
+<div class="test-card"><button id="g225">225 核對雙色填字</button><p>寫一段台詞，選雙色，調整顏色、方向與分界。</p><div class="status" id="s225">尚未核對</div></div>
+<div class="test-card"><button id="g226">226 核對漸層填字</button><p>切換漸層，試著交換顏色或變更方向。</p><div class="status" id="s226">尚未核對</div></div>
+<div class="test-card"><button id="g227">227 核對雙層描邊</button><p>在描邊分頁開啟兩層，用不同顏色調整粗細。</p><div class="status" id="s227">尚未核對</div></div>
+</div></details><details class="legacy-tests"><summary>方格位置核對（222–223）</summary><div class="tests-grid">
+<div class="test-card"><button id="g222">222 核對方格移動</button><p>按「移動方格」，拖曳格線上下及左右，對準想寫字的位置。</p><div class="status" id="s222">尚未核對</div></div>
+<div class="test-card"><button id="g223">223 核對鎖定書寫</button><p>按「完成・鎖定」再寫台詞，確認方格不會跟著筆尖移動。</p><div class="status" id="s223">尚未核對</div></div>
+</div></details>
+<details class="legacy-tests"><summary>方格紙核對（219–220）</summary><div class="tests-grid">
+<div class="test-card"><button id="g219">219 核對格距縮放</button><p>拉動格距滑桿，試放大及縮小，寫幾個字。</p><div class="status" id="s219">尚未核對</div></div>
+<div class="test-card"><button id="g220">220 核對格線與開關</button><p>切換方格、十字格、米字格，關閉再開啟方格紙。</p><div class="status" id="s220">尚未核對</div></div>
+</div></details>
+<details class="legacy-tests"><summary>台詞造型核對（215–217）</summary><div class="tests-grid">
+<div class="test-card"><button id="g215">215 核對描邊</button><p>寫一句台詞，開啟描邊，調整粗細及顏色。</p><div class="status" id="s215">尚未核對</div></div>
+<div class="test-card"><button id="g216">216 核對陰影</button><p>開啟陰影，調整位移或柔化。</p><div class="status" id="s216">尚未核對</div></div>
+<div class="test-card"><button id="g217">217 核對原稿保護</button><p>切換原始筆跡、造型預覽，確認沒有改變手寫原稿。</p><div class="status" id="s217">尚未核對</div></div>
+</div></details>
+<details class="legacy-tests"><summary>手寫筆刷核對（211–213）</summary><div class="tests-grid">
+<div class="test-card"><button id="g211">211 核對四款手寫筆</button><p>四款各寫幾筆，試正常速度及快速書寫。</p><div class="status" id="s211">尚未核對</div></div>
+<div class="test-card"><button id="g212">212 核對各筆參數記憶</button><p>調整一款手寫筆的粗細，切換另一款再切回，確認數值保留。</p><div class="status" id="s212">尚未核對</div></div>
+<div class="test-card"><button id="g213">213 核對復原及重做</button><p>擦掉一部分台詞，按復原，再按重做。</p><div class="status" id="s213">尚未核對</div></div>
+</div></details>
+<details class="legacy-tests"><summary>上一輪功能核對（207–209）</summary><div class="tests-grid">
+<div class="test-card"><button id="g207">207 核對獨立橡皮擦</button><p>先畫筆跡，選橡皮擦調整大小，硬邊、柔邊各擦一段；切回原畫筆確認粗細沒變。</p><div class="status" id="s207">尚未核對</div></div>
+<div class="test-card"><button id="g208">208 核對我的色票</button><p>選一個自訂色，加入我的色票，再點選它畫一筆，並查看「最近使用」。</p><div class="status" id="s208">尚未核對</div></div>
+<div class="test-card"><button id="g209">209 核對吸色筆</button><p>按「吸色筆」，把＋準星對準參考圖或筆跡，放開取色，再畫一筆。</p><div class="status" id="s209">尚未核對</div></div>
+</div></details>
+<div class="export-area" id="exportArea" hidden><img id="preview" alt="透明筆跡預覽"><div><p id="exportInfo" class="small" style="margin:0 0 8px"></p><a id="download" class="download" download="小工坊_手繪素材.png">下載筆跡 PNG</a><p class="small">iPad 若未直接下載，可長按預覽圖儲存。此預覽是產生當下的筆跡。</p></div></div>
+<p class="foot">此版是試筆工作區，尚未整合正式作品櫃。方格紙設定（含位置）只在本瀏覽器保留，匯出始終排除方格紙。各款筆刷參數與台詞造型在本次試寫期間記憶；效果預覽在畫布內顯示，勾選自動裁切的 PNG 會保留超出邊緣的效果。我的色票、近期顏色與橡皮擦設定只在本瀏覽器保存；離開前請下載需要保留的筆跡；匯入的參考圖不會被修改。</p></div></section>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), W=1110,H=960;
+const newCanvas=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+// The visible canvas is the authoritative ink surface. No readback or
+// canvas-to-canvas transfer is necessary for opaque handwriting.
+const ink=$('view'), live=newCanvas(), textured=$('liveView');
+const ict=ink.getContext('2d'),lct=live.getContext('2d'),tct=textured.getContext('2d'),refct=$('ref').getContext('2d');
+let inkRevision=0,styleTimer=0,stylePreview=true,styleCache=null,renderedStyle=null;
+const styleStats={outline:false,shadow:false,compared:false,styledRevision:-1,originalRevision:-1,fillModes:new Set(),doubleOutline:false};
+let effectSection='fill';
+let refAsset=null,refX=0,refY=0,refZoom=100,refMoveMode=false,refDrag=null;
+const refStats={movedX:false,movedY:false,scaled:false,locked:false,lockAt:-1};
+const stabilityStats={longStroke:false};
+let selecting=false,selection=null,selGesture=null,selFrame=0;
+const selStats={move:false,scale:false,rotate:false,cancel:false,undone:false,redone:false};
+const BRUSHES=[
+ {id:'ink',name:'手繪線筆',spacing:.13,opacity:1,size:16},
+ {id:'pencil',name:'色鉛筆',spacing:.22,opacity:.74,flow:.83,size:18},
+ {id:'pastel',name:'粉彩',spacing:.24,opacity:.77,flow:.78,size:34},
+ {id:'crayon',name:'蠟筆',spacing:.25,opacity:.85,flow:.93,size:30},
+ {id:'dry',name:'乾刷',spacing:.29,opacity:.90,flow:.90,size:32},
+ {id:'water',name:'水彩',spacing:.29,opacity:.38,flow:.47,size:48}
+];
+const LETTERS=[
+ {id:'letter-round',name:'圓頭麥克筆',native:true,profile:'round',size:18,pressureDefault:false,smooth:12,note:'飽滿圓潤、粗細穩定，適合可愛台詞。'},
+ {id:'letter-fine',name:'細字筆',native:true,profile:'fine',size:9,pressureDefault:false,smooth:8,note:'清楚細緻，適合小字、標點和補筆。'},
+ {id:'letter-flex',name:'彈性筆尖',native:true,profile:'flex',size:24,pressureDefault:true,smooth:15,note:'輕重筆壓有明顯粗細變化，保留手寫表情。'},
+ {id:'letter-angle',name:'斜角書寫筆',native:true,profile:'angle',size:23,pressureDefault:false,smooth:10,note:'固定斜角筆尖，筆畫方向自然形成粗細。'}
+];
+const ALL_BRUSHES=[...BRUSHES,...LETTERS],isNative=b=>b.id==='ink'||b.native===true, isLetter=b=>b.native===true;
+let brush=LETTERS[0],drawing=null,erasing=false,undoStack=[],redoStack=[],undoFloor=0,hasRef=false,refVisible=true,exportURL=null,revision=0,exportSerial=0,hasInk=false,picking=false,eraseMode='hard',paletteTab='basic',myColors=[],recentColors=[],lastBrushSize=16,pickPointer=null,toolTab="brush",strokeSerial=0;
+let used=new Set(),stats={inkStrokes:0,undo:0,redo:0,erase:0,pen:0,min:1,max:0,input:''};
+const MAX_HISTORY=12, swatches=['#514039','#292929','#ffffff','#775547','#b18d72','#d46f71','#e5a7b1','#d9a66a','#f6df83','#608b76','#507c86','#748cad','#af91bd'];
+const PREF_KEY='SWCB123_BRUSH_LAB_PREFS_V1';
+const verifyStats={eraseModes:new Set(),eraseAdjusted:false,switchedBack:false,added:new Set(),selectedMine:null,painted:new Set(),recentOpened:false,picked:null,pickedPainted:false};
+let replayedErase=false,undidErase=null;
+const brushPrefs=new Map(),lastSelected={art:BRUSHES[0],letter:LETTERS[0]};
+let brushGroup='letter',adjustedPens=new Set(),restoredPens=new Set();
+function currentParams(){return {size:Number($('size').value),opacity:Number($('opacity').value),smooth:Number($('smooth').value),pressure:$('pressure').checked};}
+function defaultParams(b){return {size:b.size,opacity:100,smooth:b.smooth??25,pressure:b.pressureDefault??true};}
+function applyParams(p){$('size').value=p.size;$('opacity').value=p.opacity;$('smooth').value=p.smooth;$('pressure').checked=p.pressure;}
+function selectBrush(b){
+ if(drawing||selecting)return;setGridMove(false);setRefMove(false);
+ const old=brush,was=erasing;brushPrefs.set(old.id,currentParams());brush=b;brushGroup=isLetter(b)?'letter':'art';lastSelected[brushGroup]=b;erasing=false;picking=false;toolTab='brush';
+ const prev=brushPrefs.get(b.id);if(old!==b){applyParams(prev||defaultParams(b));if(prev&&adjustedPens.has(b.id)&&JSON.stringify(currentParams())===JSON.stringify(prev))restoredPens.add(b.id);}
+ if(was&&old===b&&Number($('size').value)===lastBrushSize)verifyStats.switchedBack=true;
+ warmBrush();updateControls();
+}
+const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+function cleanColors(xs,limit){return Array.isArray(xs)?[...new Set(xs.filter(validColor).map(x=>x.toLowerCase()))].slice(0,limit):[]}
+function restorePrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');myColors=cleanColors(p.mine,24);recentColors=cleanColors(p.recent,12);if(validColor(p.color))$('color').value=p.color;if(Number.isFinite(p.eraserSize))$('eraserSize').value=Math.min(180,Math.max(2,p.eraserSize));if(p.mode==='soft')eraseMode='soft';}catch{}}
+function persistPrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({mine:myColors,recent:recentColors,color:$('color').value,eraserSize:Number($('eraserSize').value),mode:eraseMode}));$('paletteHint').textContent='已保存至本瀏覽器的試作色票（尚未跨裝置同步）。';}catch{$('paletteHint').textContent='瀏覽器不允許保存偏好；本次開啟仍可使用。'}}
+
+const prng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const stampCache=new Map();
+function maskStamp(kind,variant){
+ const key=kind+':'+variant;if(stampCache.has(key))return stampCache.get(key);
+ const c=newCanvas(128,128),cctx=c.getContext('2d'),d=cctx.createImageData(128,128),rng=prng(3871+variant*913+kind.length*703);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  const nx=(x-63.5)/63,ny=(y-63.5)/63,r=Math.hypot(nx,ny),n=rng(),h=(Math.sin(x*.37+variant)+Math.cos(y*.59+x*.17)+2)/4;let a=0;
+  if(kind==='pencil'){const edge=clamp((1-r)*4,0,1);a=edge*(n>.62?(.25+.75*n):(.015+.18*n))*(.45+.55*h);}
+  else if(kind==='pastel'){const edge=clamp((1-r)*2.5,0,1);a=edge*(.28+.72*n)*(.35+.65*h);if(n<.14)a*=.13;}
+  else if(kind==='crayon'){const edge=clamp((1-r)*8,0,1);a=edge*(h>.36?(.48+.52*n):(.02+.2*n));if(n<.20)a*=.05;}
+  else if(kind==='dry'){const q=Math.hypot(nx*.85,ny*1.18),edge=clamp((1-q)*5,0,1),fiber=(Math.sin(y*.83+Math.sin(x*.08)*1.4+variant)+1)/2;a=edge*(fiber>.46?(.30+.70*n):.025*n)*(n>.16?1:.20);}
+  else if(kind==='water'){const q=Math.hypot(nx*.96,ny*1.04),edge=clamp((1-q)*4,0,1),ring=Math.exp(-((q-.78)**2)/.017);a=edge*(.15+.36*ring+.20*(1-q))*(.72+.28*n+.15*h);}
+  const i=(y*128+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=Math.round(255*clamp(a,0,1));
+ }
+ cctx.putImageData(d,0,0);stampCache.set(key,c);return c;
+}
+// Fixed paper grain prevents overlapping dabs from flattening texture.
+const grainCache=new Map();
+function paperGrain(kind){
+ if(grainCache.has(kind))return grainCache.get(kind);
+ const tile=newCanvas(192,192),ctx=tile.getContext('2d'),im=ctx.createImageData(192,192),random=prng(91367+kind.length*137),nodes=Array.from({length:64*64},random);
+ for(let y=0;y<192;y++)for(let x=0;x<192;x++){
+  const n=random(),coarse=nodes[Math.floor(y/3)*64+Math.floor(x/3)],fleck=random();let a;
+  if(kind==='pencil')a=(coarse<.28?.10:.50+.5*coarse)*(.30+.70*n);
+  else if(kind==='pastel')a=(coarse<.19?.07:.44+.56*coarse)*(.47+.53*n);
+  else if(kind==='crayon')a=coarse<.25?.05:(fleck<.18?.19:.70+.30*n);
+  else if(kind==='dry')a=coarse<.19?.02:.53+.47*n;
+  else a=.78+.22*coarse-(fleck<.12?.14:0);
+  const i=(y*192+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.round(a*255);
+ }
+ ctx.putImageData(im,0,0);grainCache.set(kind,tile);return tile;
+}
+const grainPatterns=new Map();
+function strokeLayer(s,r){
+ if(s.erase||isNative(s.b))return live;
+ const {x,y,w,h}=r;tct.save();tct.beginPath();tct.rect(x,y,w,h);tct.clip();
+ tct.globalCompositeOperation='source-over';tct.clearRect(x,y,w,h);tct.drawImage(live,x,y,w,h,x,y,w,h);
+ tct.globalCompositeOperation='destination-in';let patt=grainPatterns.get(s.b.id);if(!patt){patt=tct.createPattern(paperGrain(s.b.id),'repeat');grainPatterns.set(s.b.id,patt);}tct.fillStyle=patt;tct.fillRect(x,y,w,h);tct.restore();return textured;
+}
+const tintCache=new Map();
+function tinted(kind,variant,color){
+ const key=kind+':'+variant+':'+color;if(tintCache.has(key))return tintCache.get(key);
+ const c=newCanvas(128,128),ctx=c.getContext('2d');ctx.drawImage(maskStamp(kind,variant),0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
+ if(tintCache.size>80)tintCache.clear();tintCache.set(key,c);return c;
+}
+function dab(ctx,x,y,width,b,color,seq,angle=0){
+ const radius=width/2;ctx.save();
+ if(b.id==='erase-soft'){const r=Math.max(.6,radius),g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,0.85)');g.addColorStop(.32,'rgba(0,0,0,0.70)');g.addColorStop(.68,'rgba(0,0,0,0.23)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
+ else if(b.id==='ink'||b.id==='erase'){ctx.globalAlpha=1;ctx.fillStyle=b.id==='erase'?'#000':color;ctx.beginPath();ctx.arc(x,y,Math.max(.45,radius),0,Math.PI*2);ctx.fill();}
+ else{const variant=seq%5;ctx.translate(x,y);ctx.rotate(b.id==='dry'?angle:(variant-2)*.37);ctx.globalAlpha=b.opacity;const jitter=b.id==='water'?1:.91+(variant%3)*.055;ctx.scale(jitter,jitter);ctx.drawImage(tinted(b.id,variant,color),-radius,-radius,width,width);}
+ ctx.restore();
+}
+function warmBrush(){if(!isNative(brush)){for(let i=0;i<5;i++)tinted(brush.id,i,$('color').value);}}
+function widthAt(s,p){
+ if(!s.pressure)return Math.max(1,s.size);
+ const q=clamp(p,.02,1);
+ const scale=s.b.profile==='flex'?(.12+1.12*Math.pow(q,.82)):s.b.profile==='round'?(.85+.30*q):s.b.profile==='fine'?(.85+.30*q):s.b.profile==='angle'?(.55+.65*q):(.24+.96*Math.sqrt(q));
+ return Math.max(1,s.size*scale);
+}
+function drawSwatch(canvas,b){let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=0;i<125;i++){const x=9+i*1.25,y=canvas.height/2+Math.sin(i/19)*7;const t=Math.sin(Math.PI*i/125);dab(ctx,x,y,3+(b.id==='ink'?11:17)*t,b,'#546c59',i,Math.atan2(Math.cos(i/19)*7/19,1.25));}if(b.id!=='ink'){ctx.globalCompositeOperation='destination-in';ctx.fillStyle=ctx.createPattern(paperGrain(b.id),'repeat');ctx.globalAlpha=b.flow||1;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}}
+function drawLetterPreview(cv,b){
+ const ctx=cv.getContext('2d'),style={b,color:'#546c59',size:b.size*.77,pressure:b.profile==='flex',erase:false};
+ // A small rising / descending loop shows the actual nib geometry.
+ const pts=[];for(let i=0;i<=48;i++){const t=i/48;pts.push({x:14+t*152,y:27+Math.sin(t*2.6*Math.PI)*11,p:.08+.90*Math.pow(Math.sin(Math.PI*t),2)});}
+ lineSegment(ctx,pts[0],pts[0],style);for(let i=1;i<pts.length;i++)lineSegment(ctx,pts[i-1],pts[i],style);
+}
+for(const b of ALL_BRUSHES){
+ const btn=document.createElement('button');btn.type='button';btn.className='brush';btn.dataset.brush=b.id;btn.setAttribute('aria-pressed',String(b===brush));const cv=newCanvas(180,54),span=document.createElement('span');span.textContent=b.name;
+ if(isLetter(b))drawLetterPreview(cv,b);else drawSwatch(cv,b);
+ btn.append(cv,span);btn.onclick=()=>selectBrush(b);$(isLetter(b)?'letterBrushes':'brushes').append(btn);
+}
+$('groupArt').onclick=()=>selectBrush(lastSelected.art);$('groupLetter').onclick=()=>selectBrush(lastSelected.letter);
+applyParams(defaultParams(brush));
+function chooseColor(c){if(!validColor(c))return false;picking=false;$('color').value=c.toLowerCase();$('hex').value=c.toUpperCase();warmBrush();persistPrefs();updateControls();return true}
+function renderPalette(){
+ const target=$('colors'),colors=paletteTab==='basic'?swatches:paletteTab==='mine'?myColors:recentColors;target.replaceChildren();
+ if(!colors.length){const el=document.createElement('span');el.className='palette-empty';el.textContent=paletteTab==='mine'?'尚無自訂色票，可加入目前筆色。':'開始畫圖後，這裡會出現最近用過的顏色。';target.append(el);}
+ for(const c of colors){const btn=document.createElement('button');btn.type='button';btn.className='swatch';btn.style.setProperty('--sw',c);btn.title=c;btn.setAttribute('aria-label','筆色 '+c);btn.dataset.color=c;btn.onclick=()=>{if(drawing)return;chooseColor(c);if(paletteTab==='mine')verifyStats.selectedMine=c;};target.append(btn);}
+ updateControls();
+}
+let prefsTimer=0;
+function queuePrefs(){
+ clearTimeout(prefsTimer);prefsTimer=setTimeout(()=>{if(drawing){queuePrefs();return;}persistPrefs();if(paletteTab==='recent'&&toolTab==='color')renderPalette();},500);
+}
+window.addEventListener('pagehide',()=>{if(prefsTimer)persistPrefs();});
+function switchPalette(tab){paletteTab=tab;if(tab==='recent')verifyStats.recentOpened=true;renderPalette();}
+function recordColor(c){c=c.toLowerCase();verifyStats.painted.add(c);if(verifyStats.picked===c)verifyStats.pickedPainted=true;if(recentColors[0]===c)return;recentColors=[c,...recentColors.filter(x=>x!==c)].slice(0,12);queuePrefs();}
+$('tabBasic').onclick=()=>switchPalette('basic');$('tabMine').onclick=()=>switchPalette('mine');$('tabRecent').onclick=()=>switchPalette('recent');
+$('addColor').onclick=()=>{if(drawing)return;const c=$('color').value.toLowerCase();if(!myColors.includes(c)){if(myColors.length>=24){msg('我的色票最多 24 個，請先移除不用的色票。');return;}myColors.push(c);}verifyStats.added.add(c);persistPrefs();switchPalette('mine');msg('已加入我的色票 '+c.toUpperCase());};
+$('removeColor').onclick=()=>{if(drawing)return;const c=$('color').value.toLowerCase();if(!myColors.includes(c))return;myColors=myColors.filter(x=>x!==c);persistPrefs();renderPalette();msg('已移除色票；既有筆跡不受影響。');};
+function applyHex(){let c=$('hex').value.trim();if(!c.startsWith('#'))c='#'+c;if(!chooseColor(c)){msg('請輸入六位色碼，例如 #D46F71。');$('hex').value=$('color').value.toUpperCase();}}
+$('hexApply').onclick=applyHex;$('hex').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyHex()}});
+$('color').addEventListener('input',()=>chooseColor($('color').value));
+restorePrefs();$('hex').value=$('color').value.toUpperCase();
+function updateControls(){
+ $('sizeLabel').value=$('size').value+' px';$('eraserSizeLabel').value=$('eraserSize').value+' px';$('opacityLabel').value=$('opacity').value+'%';$('smoothLabel').value=$('smooth').value+'%';
+ $('brushes').hidden=brushGroup!=='art';$('letterBrushes').hidden=brushGroup!=='letter';$('groupArt').setAttribute('aria-pressed',String(brushGroup==='art'));$('groupLetter').setAttribute('aria-pressed',String(brushGroup==='letter'));$('brushNote').textContent=brush.note||'';
+ document.querySelectorAll('.brush').forEach(b=>b.setAttribute('aria-pressed',String(!erasing&&b.dataset.brush===brush.id)));
+ document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===$('color').value)));
+ for(const [id,tab] of [['tabBasic','basic'],['tabMine','mine'],['tabRecent','recent']])$(id).setAttribute('aria-pressed',String(tab===paletteTab));$('removeColor').hidden=paletteTab!=='mine';$('removeColor').disabled=!myColors.includes($('color').value);
+ $('brushPanel').hidden=toolTab!=='brush';$('palettePanel').hidden=toolTab!=='color';$('eraserSettings').hidden=toolTab!=='erase';$('effectPanel').hidden=toolTab!=='effect';
+ for(const [id,tab] of [['toolBrush','brush'],['toolColor','color'],['toolErase','erase'],['toolEffect','effect']])$(id).setAttribute('aria-pressed',String(toolTab===tab));
+ $('currentTool').textContent=toolTab==='effect'?'台詞造型':erasing?'橡皮擦 · '+$('eraserSize').value+' px':brush.name+' · '+$('size').value+' px';$('quickSwatch').style.background=$('color').value;$('quickHex').textContent=$('color').value.toUpperCase();$('hardErase').setAttribute('aria-pressed',String(eraseMode==='hard'));$('softErase').setAttribute('aria-pressed',String(eraseMode==='soft'));$('picker').setAttribute('aria-pressed',String(picking));$('stage').classList.toggle('sampling',picking);$('pickTarget').hidden=!picking;$('pickLens').hidden=!picking;if(!picking&&pickPointer!==null){const id=pickPointer;pickPointer=null;try{$('view').releasePointerCapture(id)}catch{}}
+ $('eraser').setAttribute('aria-pressed',String(erasing));$('undo').disabled=undoStack.length<=undoFloor||!!drawing||selecting;$('redo').disabled=!redoStack.length||!!drawing||selecting;
+ $('clear').disabled=!hasInk||!!drawing||selecting;$('export').disabled=!hasInk||!!drawing||selecting;$('selectInk').disabled=!selecting&&(!hasInk||!!drawing);
+ $('refToggle').disabled=!hasRef;$('refToggle').textContent=refVisible?'隱藏底圖':'顯示底圖';$('refToggle').setAttribute('aria-pressed',String(refVisible));refUI();selectionUI();syncStylePreview();
+}
+function changeTool(tab){
+ if(drawing||selecting)return;setGridMove(false);setRefMove(false);
+ picking=false;
+ if(tab==='erase'&&!erasing){lastBrushSize=Number($('size').value);erasing=true;}
+ else if(tab!=='erase'&&erasing){erasing=false;if(Number($('size').value)===lastBrushSize)verifyStats.switchedBack=true;}
+ toolTab=tab;updateControls();
+}
+$('toolBrush').onclick=()=>changeTool('brush');$('toolColor').onclick=()=>changeTool('color');$('quickColor').onclick=()=>changeTool('color');$('toolErase').onclick=()=>changeTool('erase');$('toolEffect').onclick=()=>changeTool('effect');
+for(const id of ['size','opacity','smooth','pressure'])$(id).addEventListener('input',()=>{picking=false;brushPrefs.set(brush.id,currentParams());if(isLetter(brush))adjustedPens.add(brush.id);updateControls()});
+ $('eraserSize').addEventListener('input',()=>{verifyStats.eraseAdjusted=true;persistPrefs();updateControls();});
+ $('hardErase').onclick=()=>{if(!drawing){eraseMode='hard';persistPrefs();updateControls();}};$('softErase').onclick=()=>{if(!drawing){eraseMode='soft';persistPrefs();updateControls();}};
+function msg(text){$('actionStatus').textContent=text}
+function setStatus(id,tone,text){const el=$(id);el.dataset.tone=tone;el.textContent=text;}
+function invalidateExport(){if(exportURL){URL.revokeObjectURL(exportURL);exportURL=null;}$('preview').removeAttribute('src');$('download').removeAttribute('href');$('exportArea').hidden=true;setStatus('s236','','筆跡或造型已更新，請重新產生 PNG。');}
+const fullRect={x:0,y:0,w:W,h:H};
+function unionRect(a,b){if(!a)return b;if(!b)return a;const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),x2=Math.max(a.x+a.w,b.x+b.w),y2=Math.max(a.y+a.h,b.y+b.h);return {x,y,w:x2-x,h:y2-y};}
+function dabRect(x,y,w){const pad=w*.82+3,x0=Math.max(0,Math.floor(x-pad)),y0=Math.max(0,Math.floor(y-pad)),x1=Math.min(W,Math.ceil(x+pad)),y1=Math.min(H,Math.ceil(y+pad));return x1>x0&&y1>y0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null;}
+// Commands contain only geometry and brush settings, not bitmap snapshots.
+function directStroke(s){return s.erase||isNative(s.b)&&s.opacity===1;}
+function strokeTarget(s,target){return directStroke(s)?target:isNative(s.b)?tct:lct;}
+function circle(ctx,x,y,w){ctx.moveTo(x+w/2,y);ctx.arc(x,y,w/2,0,Math.PI*2);}
+function angledNib(ctx,a,b,s){
+ const corners=(p,w)=>{
+  const ux=.819152,uy=-.573576,vx=.573576,vy=.819152,hw=w/2,hh=Math.max(.9,w*.105);
+  return [[p.x+ux*hw+vx*hh,p.y+uy*hw+vy*hh],[p.x-ux*hw+vx*hh,p.y-uy*hw+vy*hh],[p.x-ux*hw-vx*hh,p.y-uy*hw-vy*hh],[p.x+ux*hw-vx*hh,p.y+uy*hw-vy*hh]];
+ };
+ const points=[...corners(a,widthAt(s,a.p)),...corners(b,widthAt(s,b.p))].sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+ const cross=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);
+ const hull=[];for(const p of points){while(hull.length>=2&&cross(hull[hull.length-2],hull[hull.length-1],p)<=0)hull.pop();hull.push(p);}
+ const lower=hull.length;for(let i=points.length-2;i>=0;i--){const p=points[i];while(hull.length>lower&&cross(hull[hull.length-2],hull[hull.length-1],p)<=0)hull.pop();hull.push(p);}
+ ctx.save();ctx.fillStyle=s.color;ctx.beginPath();ctx.moveTo(...hull[0]);for(let i=1;i<hull.length;i++)ctx.lineTo(...hull[i]);ctx.closePath();ctx.fill();ctx.restore();
+}
+function lineSegment(ctx,a,b,s){
+ if(s.b.profile==='angle'){angledNib(ctx,a,b,s);return;}
+
+ const w0=widthAt(s,a.p),w1=widthAt(s,b.p),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ ctx.save();ctx.globalCompositeOperation=s.erase?'destination-out':'source-over';
+ ctx.fillStyle=s.erase?'#000':s.color;ctx.beginPath();
+ // One filled tapered segment, with rounded ends, per input sample.
+ if(d>.0001){
+  const nx=-dy/d,ny=dx/d,r0=w0/2,r1=w1/2;
+  ctx.moveTo(a.x+nx*r0,a.y+ny*r0);ctx.lineTo(a.x-nx*r0,a.y-ny*r0);
+  ctx.lineTo(b.x-nx*r1,b.y-ny*r1);ctx.lineTo(b.x+nx*r1,b.y+ny*r1);ctx.closePath();
+ }
+ circle(ctx,a.x,a.y,w0);if(d>.0001)circle(ctx,b.x,b.y,w1);
+ ctx.fill();ctx.restore();
+}
+function expand(s,p){const r=dabRect(p.x,p.y,widthAt(s,p.p));s.bounds=unionRect(s.bounds,r);s.dirty=unionRect(s.dirty,r);}
+function renderPoint(s,p,target=ict){
+ const prev=s.last,ctx=strokeTarget(s,target);
+ if(isNative(s.b)||s.b.id==='erase'){
+  lineSegment(ctx,prev||p,p,s);expand(s,p);if(prev)expand(s,prev);
+ }else{
+  const a=prev||p,dx=p.x-a.x,dy=p.y-a.y,dist=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+  const step=Math.max(.65,Math.min(widthAt(s,a.p),widthAt(s,p.p))*s.b.spacing),n=Math.max(1,Math.ceil(dist/step));
+  ctx.save();if(s.erase)ctx.globalCompositeOperation='destination-out';
+  for(let i=1;i<=n;i++){const t=i/n,q={x:a.x+dx*t,y:a.y+dy*t,p:a.p+(p.p-a.p)*t};dab(ctx,q.x,q.y,widthAt(s,q.p),s.b,s.color,s.seq++,angle);expand(s,q);}
+  ctx.restore();
+ }
+ s.last=p;
+}
+function flushLive(s){
+ if(s&&!directStroke(s)&&!isNative(s.b)&&s.dirty)strokeLayer(s,s.dirty);
+ if(s)s.dirty=null;
+}
+function commitOverlay(s,target=ict){
+ if(!s.bounds||directStroke(s))return;
+ flushLive(s);const {x,y,w,h}=s.bounds;
+ target.save();target.globalAlpha=s.opacity;target.drawImage(textured,x,y,w,h,x,y,w,h);target.restore();
+ lct.clearRect(x,y,w,h);tct.clearRect(x,y,w,h);
+}
+function prepareRender(s){s.seq=0;s.last=null;s.bounds=null;s.dirty=null;if(!directStroke(s))textured.style.opacity=String(s.opacity);}
+function replay(cmd,target=ict){
+ if(cmd.kind==='clear'){target.clearRect(0,0,W,H);return;}
+ if(cmd.kind==='transform'){applyTransform(target,cmd);return;}
+ const s={...cmd};prepareRender(s);
+ for(const p of cmd.points)renderPoint(s,p,target);
+ commitOverlay(s,target);
+}
+function rebuild(){
+ ict.clearRect(0,0,W,H);let start=0;
+ for(let i=undoStack.length-1;i>=0;i--)if(undoStack[i].kind==='clear'){start=i+1;break;}
+ hasInk=false;
+ for(let i=start;i<undoStack.length;i++){const cmd=undoStack[i];replay(cmd);if(cmd.kind==='stroke'&&!cmd.erase)hasInk=true;}
+}
+function point(e,rect){const r=rect||ink.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,p:e.pointerType==='pen'&&typeof e.pressure==='number'&&e.pressure>0?clamp(e.pressure,.02,1):.5};}
+function pressureInfo(type,p){
+ stats.input=type||'mouse';if(type==='pen'){stats.min=Math.min(stats.min,p);stats.max=Math.max(stats.max,p);}
+}
+function sample(e,final=false){
+ const s=drawing;if(!s)return;const raw=point(e,s.rect);
+ if(e.pointerType==='pen'&&e.pressure===0)raw.p=s.last.p;
+ // At high smoothing, a distance-based follower absorbs lateral jitter
+ // independent of pointer event rate. Short marks begin instantly.
+ // Always reach the pen-up position (including strokes without move events).
+ const stable=!s.erase&&s.smooth>=.4;
+ let aim=raw;
+ if(stable&&!final){
+  // Soften small movements before the spatial follower, but allow large,
+  // fast movements to catch up quickly instead of building excessive lag.
+  const prev=s.filtered||s.points[0],d=Math.hypot(raw.x-prev.x,raw.y-prev.y);
+  const weight=clamp(.52-(s.smooth-.4)*.35+Math.max(0,d-14)/80,.3,.9);
+  aim={x:prev.x+(raw.x-prev.x)*weight,y:prev.y+(raw.y-prev.y)*weight};
+  s.filtered=aim;
+ }
+ const dx=aim.x-s.last.x,dy=aim.y-s.last.y,dist=Math.hypot(dx,dy);
+ let gain=final?1:1-Math.min(s.smooth,.75);
+ if(stable&&!final){
+  const radius=5+(s.smooth-.4)*50;
+  gain=dist>radius?(dist-radius)/dist*.82:0;
+ }
+ const pg=stable?.3:.8;
+ const next={x:s.last.x+dx*gain,y:s.last.y+dy*gain,p:s.last.p*(1-pg)+raw.p*pg};
+ pressureInfo(s.type,raw.p);
+ if(Math.hypot(next.x-s.last.x,next.y-s.last.y)<.001)return;
+ s.points.push(next);renderPoint(s,next);
+}
+function snapshot(){return ict.getImageData(0,0,W,H)}
+function addHistory(entry){
+ undoStack.push(entry);redoStack=[];undoFloor=Math.max(undoFloor,undoStack.length-MAX_HISTORY);
+}
+function drawingButtons(){
+ $('undo').disabled=undoStack.length<=undoFloor||!!drawing||selecting;$('redo').disabled=!redoStack.length||!!drawing||selecting;$('clear').disabled=!hasInk||!!drawing||selecting;$('export').disabled=!hasInk||!!drawing||selecting;$('selectInk').disabled=!selecting&&(!hasInk||!!drawing);
+}
+let feedbackTimer=0;
+function queueFeedback(message,p,type){
+ clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{
+  if(drawing){queueFeedback(message,p,type);return;}
+  $('strokeResult').textContent=message;
+  if(type==='pen')$('inputInfo').textContent='觸控筆 · 筆壓 '+p.toFixed(2)+'（本次範圍 '+stats.min.toFixed(2)+'–'+stats.max.toFixed(2)+'）';
+  else if(type)$('inputInfo').textContent=(type==='touch'?'手指':'滑鼠')+' · 固定筆壓';
+  drawingButtons();
+ },180);
+}
+function changed(){inkRevision++;styleCache=null;renderedStyle=null;revision++;invalidateExport();$('empty').hidden=true;drawingButtons();syncStylePreview();}
+function beginStroke(e,recovered=false){
+ if(drawing||(!recovered&&e.button>0))return false;if(gridMoveMode||refMoveMode||selecting){e.preventDefault();return false;}if(toolTab==='effect'){e.preventDefault();return false;}
+ if($('penOnly').checked&&e.pointerType!=='pen'){e.preventDefault();return false;}
+ e.preventDefault();
+ const active=document.activeElement;if(active&&/INPUT|TEXTAREA/.test(active.tagName)&&active.type==='text')active.blur();
+ const rect=ink.getBoundingClientRect(),p=point(e,rect),b=erasing?{id:eraseMode==='soft'?'erase-soft':'erase',spacing:eraseMode==='soft'?.21:.12}:brush;
+ drawing={kind:'stroke',id:e.pointerId,b,erase:erasing,color:$('color').value,size:Number($(erasing?'eraserSize':'size').value),eraseMode,opacity:erasing?1:Number($('opacity').value)/100*(b.flow||1),smooth:Number($('smooth').value)/100,pressure:!erasing&&$('pressure').checked&&e.pointerType==='pen',type:e.pointerType,rect,points:[p]};
+ prepareRender(drawing);renderPoint(drawing,p);flushLive(drawing);strokeSerial++;pressureInfo(e.pointerType,p.p);
+ if(!$('empty').hidden)$('empty').hidden=true;
+ try{ink.setPointerCapture(e.pointerId)}catch{}
+ // No snapshots, pixel reads, palette rebuilds, or live announcements here.
+ return true;
+}
+ink.addEventListener('pointerdown',e=>{
+ if(e.button>0)return;
+ if(picking){e.preventDefault();if(pickPointer!==null)return;pickPointer=e.pointerId;showPickTarget(point(e));try{ink.setPointerCapture(e.pointerId)}catch{}return;}
+ // A new contact from the same pen closes a stale contact without losing it.
+ if(drawing&&drawing.id===e.pointerId&&e.pointerType==='pen')finish(e,true,false);
+ if(!drawing)beginStroke(e);
+},{passive:false});
+ink.addEventListener('pointermove',e=>{
+ if(picking){if(pickPointer===e.pointerId||pickPointer===null&&e.pointerType!=='touch'){e.preventDefault();showPickTarget(point(e));}return;}
+ const list=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
+ if(!drawing&&e.pointerType==='pen'&&((e.buttons&1)===1||e.pressure>0)){
+  beginStroke(list.length?list[0]:e,true);
+ }
+ if(!drawing||e.pointerId!==drawing.id)return;
+ e.preventDefault();for(const q of list)sample(q);
+ const last=list[list.length-1];if(!last||last.clientX!==e.clientX||last.clientY!==e.clientY||last.pressure!==e.pressure)sample(e);
+ flushLive(drawing);
+},{passive:false});
+function finish(e,cancel=false,release=true){
+ const s=drawing;if(!s||e.pointerId!==s.id)return;e.preventDefault();
+ if(!cancel)sample(e,true);
+ commitOverlay(s);drawing=null;
+ if(s.bounds){
+  const {rect,id,seq,last,bounds,dirty,filtered,...cmd}=s;
+  if(!s.erase&&s.smooth>=.4&&s.points.some(p=>Math.hypot(p.x-s.points[0].x,p.y-s.points[0].y)>=120))stabilityStats.longStroke=true;
+  addHistory(cmd);inkRevision++;styleCache=null;renderedStyle=null;revision++;
+  if(s.erase){if(hasInk){stats.erase++;verifyStats.eraseModes.add(s.eraseMode);}}
+  else{hasInk=true;used.add(s.b.id);stats.inkStrokes++;if(s.type==='pen')stats.pen++;recordColor(s.color);}
+  // Invalidate pending export results immediately. DOM updates are deferred
+  // until a handwriting pause, so rapid pen contacts stay on the fast path.
+  if(exportURL||!$('exportArea').hidden||$('s236').dataset.tone==='wait')invalidateExport();
+  queueFeedback('第 '+strokeSerial+' 筆 · 已繪製'+(cancel?'（接觸中斷，保留筆跡）':''),s.last.p,s.type);
+ }
+ if(release)try{ink.releasePointerCapture(e.pointerId)}catch{}
+}
+function endPick(e,cancel=false){
+ if(!picking||pickPointer!==e.pointerId)return false;e.preventDefault();pickPointer=null;try{$('view').releasePointerCapture(e.pointerId)}catch{}
+ if(cancel){msg('本次取色已取消，吸色筆仍啟用。');return true;}
+ const pt=point(e);if(showPickTarget(pt))pickPixel(pt);else msg('請在畫布範圍內放開取色。');return true;
+}
+$('view').addEventListener('pointerup',e=>{if(!endPick(e))finish(e)},{passive:false});$('view').addEventListener('pointercancel',e=>{if(!endPick(e,true))finish(e,true)},{passive:false});
+$('view').addEventListener('lostpointercapture',e=>{if(pickPointer===e.pointerId)endPick(e,true);else if(drawing&&e.pointerId===drawing.id&&!ink.hasPointerCapture(e.pointerId))finish(e,true)});
+document.querySelector('.work').addEventListener('contextmenu',e=>e.preventDefault());
+ink.addEventListener('selectstart',e=>e.preventDefault());
+for(const name of ['touchstart','touchmove'])ink.addEventListener(name,e=>e.preventDefault(),{passive:false});
+function undo(){if(drawing||selecting||undoStack.length<=undoFloor)return;const cmd=undoStack.pop();redoStack.push(cmd);if(cmd.kind==='transform')selStats.undone=true;undidErase=cmd.erase?cmd:null;stats.undo++;rebuild();changed();msg(cmd.kind==='transform'?'已復原文字調整。':'已復原上一筆。')}
+function redo(){if(drawing||selecting||!redoStack.length)return;const cmd=redoStack.pop();undoStack.push(cmd);if(cmd.kind==='transform')selStats.redone=true;if(cmd===undidErase&&cmd.erase)replayedErase=true;stats.redo++;rebuild();changed();msg(cmd.kind==='transform'?'已重做文字調整。':'已重做上一筆。')}
+$('undo').onclick=undo;$('redo').onclick=redo;$('eraser').onclick=()=>{if(!drawing&&!selecting){changeTool(erasing?'brush':'erase');msg(erasing?'只會擦除手繪筆跡，不影響底圖。':'已切回 '+brush.name+'，畫筆粗細保持不變。')}};
+$('picker').onclick=()=>{if(!drawing&&!selecting){setGridMove(false);setRefMove(false);picking=!picking;erasing=false;toolTab='color';if(picking)showPickTarget({x:W/2,y:H/2});updateControls();$('pickerHint').textContent=picking?'移動準星時，上方放大鏡會顯示中心像素；放開才取色。':'吸色筆可擷取底圖或筆跡上的可見顏色。';msg(picking?'吸色模式：查看放大鏡中央，移動＋準星，放開才取色。':'已回到畫筆模式。');}};
+function showPickTarget(pt){
+ const inside=pt.x>=0&&pt.x<W&&pt.y>=0&&pt.y<H,el=$('pickTarget'),lens=$('pickLens');
+ const x=clamp(pt.x,0,W),y=clamp(pt.y,0,H);el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%';el.hidden=!inside;lens.hidden=!inside;if(!inside)return false;
+ const r=$('view').getBoundingClientRect(),sx=x/W*r.width,sy=y/H*r.height;
+ const mw=Math.min(116,r.width-8),half=mw/2,lx=clamp(sx,half+3,r.width-half-3),ly=sy>153?sy-87:sy+87;
+ lens.style.left=lx+'px';lens.style.top=clamp(ly,72,Math.max(72,r.height-72))+'px';
+ drawLens({x,y});return true;
+}
+const pickCanvas=newCanvas(1,1),pickCtx=pickCanvas.getContext('2d',{willReadFrequently:true});
+function readPick(pt){
+ const x=clamp(Math.floor(pt.x),0,W-1),y=clamp(Math.floor(pt.y),0,H-1);pickCtx.clearRect(0,0,1,1);
+ if(hasRef&&refVisible)pickCtx.drawImage($('ref'),x,y,1,1,0,0,1,1);
+ pickCtx.drawImage(ink,x,y,1,1,0,0,1,1);
+ const d=pickCtx.getImageData(0,0,1,1).data;return d[3]?'#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''):null;
+}
+const lensCtx=$('lensCanvas').getContext('2d');
+function drawLens(pt){
+ const N=25,scale=5,x=Math.floor(pt.x),y=Math.floor(pt.y),left=x-12,top=y-12,sx=Math.max(0,left),sy=Math.max(0,top),ex=Math.min(W,left+N),ey=Math.min(H,top+N),sw=ex-sx,sh=ey-sy;
+ lensCtx.clearRect(0,0,125,125);lensCtx.imageSmoothingEnabled=false;
+ if(sw>0&&sh>0){
+  const args=[sx,sy,sw,sh,(sx-left)*scale,(sy-top)*scale,sw*scale,sh*scale];
+  if(hasRef&&refVisible)lensCtx.drawImage($('ref'),...args);
+  lensCtx.drawImage(ink,...args);
+ }
+ const color=readPick(pt);$('lensHex').textContent=color?color.toUpperCase():'透明';$('lensColor').style.background=color||'repeating-conic-gradient(#888 0% 25%,white 0% 50%) 0 0/7px 7px';
+}
+function pickPixel(pt){
+ const c=readPick(pt);
+ if(!c){msg('這裡是透明空白，請點有顏色的區域。');return;}
+ picking=false;verifyStats.picked=c;verifyStats.pickedPainted=false;chooseColor(c);$('pickerHint').textContent='已取得 '+c.toUpperCase()+'。畫筆已切回此顏色。';msg('已吸取 '+c.toUpperCase()+'，可以直接繪製。');
+}
+
+$('clear').onclick=()=>{if(!drawing&&!selecting&&confirm('清空這個實驗室的手繪筆跡？可使用復原。')){ict.clearRect(0,0,W,H);hasInk=false;addHistory({kind:'clear'});changed();msg('已清空手繪筆跡。')}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
+$('white').onchange=()=>$('stage').classList.toggle('white',$('white').checked);
+$('refToggle').onclick=()=>{if(drawing)return;refVisible=!refVisible;if(!refVisible)setRefMove(false);$('ref').hidden=!refVisible;updateControls()};
+async function decode(blob){const url=URL.createObjectURL(blob);try{return await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('無法讀取圖片'));im.src=url;})}finally{URL.revokeObjectURL(url)}}
+let referenceEpoch=0;
+function refUI(){
+ const active=refMoveMode&&hasRef&&refVisible;
+ $('refAdjust').disabled=!hasRef||!refVisible||!!drawing;
+ $('refAdjust').textContent=active?'完成・鎖定':'調整底圖';
+ $('refAdjust').setAttribute('aria-pressed',String(active));
+ $('refSettings').hidden=!active;$('refDragSurface').hidden=!active;
+ $('refDragSurface').classList.toggle('dragging',!!refDrag);
+ $('refScale').value=refZoom;$('refScaleLabel').value=Math.round(refZoom)+'%';
+ $('refMinus').disabled=refZoom<=20;$('refPlus').disabled=refZoom>=250;
+}
+function setRefMove(on){
+ if(on&&(drawing||selecting||!hasRef||!refVisible))return;
+ if(!!on===refMoveMode)return;
+ if(on){setGridMove(false);picking=false;}
+ if(!on&&refDrag){const id=refDrag.id;refDrag=null;try{$('refDragSurface').releasePointerCapture(id)}catch{}}
+ if(!on&&(refStats.movedX||refStats.movedY||refStats.scaled)){refStats.locked=true;refStats.lockAt=strokeSerial;}
+ refMoveMode=!!on;refUI();updateControls();
+}
+function renderReference(){
+ if(!refAsset)return;
+ const im=refAsset,scale=Math.min(W/im.naturalWidth,H/im.naturalHeight)*refZoom/100,w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+ refct.clearRect(0,0,W,H);refct.drawImage(im,(W-w)/2+refX,(H-h)/2+refY,w,h);refUI();
+}
+function moveReference(x,y){
+ const nx=clamp(x,-2*W,2*W),ny=clamp(y,-2*H,2*H);
+ if(Math.abs(nx-refX)>1)refStats.movedX=true;if(Math.abs(ny-refY)>1)refStats.movedY=true;
+ refX=nx;refY=ny;renderReference();
+}
+function scaleReference(n){
+ if(!refMoveMode)return;
+ const v=clamp(Math.round(n),20,250);
+ if(v!==refZoom)refStats.scaled=true;refZoom=v;renderReference();
+}
+$('refAdjust').onclick=()=>setRefMove(!refMoveMode);
+$('refScale').addEventListener('input',()=>scaleReference(Number($('refScale').value)));
+$('refMinus').onclick=()=>scaleReference(refZoom-10);
+$('refPlus').onclick=()=>scaleReference(refZoom+10);
+$('refCenter').onclick=()=>{if(refMoveMode)moveReference(0,0);};
+$('refReset').onclick=()=>{if(refMoveMode){refZoom=100;moveReference(0,0);}};
+const refSurface=$('refDragSurface');
+refSurface.addEventListener('pointerdown',e=>{
+ if(!refMoveMode||refDrag||e.button>0)return;e.preventDefault();
+ const r=refSurface.getBoundingClientRect();if(!r.width||!r.height)return;
+ refDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:refX,y:refY,sx:W/r.width,sy:H/r.height};refUI();
+ try{refSurface.setPointerCapture(e.pointerId)}catch{}
+},{passive:false});
+function dragReference(e){
+ if(!refDrag||refDrag.id!==e.pointerId)return;e.preventDefault();
+ const d=refDrag;moveReference(d.x+(e.clientX-d.cx)*d.sx,d.y+(e.clientY-d.cy)*d.sy);
+}
+refSurface.addEventListener('pointermove',dragReference,{passive:false});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])refSurface.addEventListener(name,e=>{
+ if(!refDrag||refDrag.id!==e.pointerId)return;
+ if(name==='pointerup')dragReference(e);
+ const id=refDrag.id;refDrag=null;refUI();try{refSurface.releasePointerCapture(id)}catch{}
+},{passive:false});
+for(const name of ['touchstart','touchmove','contextmenu','selectstart'])refSurface.addEventListener(name,e=>e.preventDefault(),{passive:false});
+refSurface.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();setRefMove(false);return;}
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!refMoveMode||!d)return;
+ e.preventDefault();const n=e.shiftKey?1:5;moveReference(refX+d[0]*n,refY+d[1]*n);
+});
+$('referenceFile').onchange=async e=>{
+ const f=e.target.files[0],epoch=++referenceEpoch;e.target.value='';if(!f)return;
+ try{
+  if(f.size>20*1024*1024)throw Error('參考圖需小於 20 MB');const im=await decode(f);if(epoch!==referenceEpoch)return;
+  if(!im.naturalWidth||!im.naturalHeight)throw Error('圖片尺寸無效');
+  setRefMove(false);refAsset=im;refX=refY=0;refZoom=100;Object.assign(refStats,{movedX:false,movedY:false,scaled:false,locked:false,lockAt:-1});
+  hasRef=true;refVisible=true;$('ref').hidden=false;$('empty').hidden=true;renderReference();
+  msg('已載入參考圖 '+f.name+'。按「調整底圖」可移動縮放，原圖不會被修改。');updateControls();
+ }catch(err){if(epoch===referenceEpoch)msg('參考圖未載入：'+err.message)}
+};
+function checked(id,ok,good,bad){setStatus(id,ok?'pass':'wait',ok?'✓ '+good:bad)}
+function confirmErasers(){
+ const c=newCanvas(),ctx=c.getContext('2d',{willReadFrequently:true}),modes=new Set();
+ for(const cmd of undoStack){
+  let before=null;
+  if(cmd.erase&&!modes.has(cmd.eraseMode))before=ctx.getImageData(0,0,W,H).data;
+  replay(cmd,ctx);
+  if(before){const after=ctx.getImageData(0,0,W,H).data;for(let i=3;i<before.length;i+=4)if(after[i]<before[i]){modes.add(cmd.eraseMode);break;}}
+ }
+ return modes;
+}
+$('g207').onclick=()=>{if(drawing)return;const modes=confirmErasers(),good=modes.size===2&&verifyStats.eraseAdjusted&&verifyStats.switchedBack;checked('s207',good,'207 通過｜硬邊、柔邊均已擦除筆跡，大小獨立。','請完成：'+[!verifyStats.eraseAdjusted?'調整橡皮擦大小':null,!modes.has('hard')?'硬邊擦除':null,!modes.has('soft')?'柔邊擦除':null,!verifyStats.switchedBack?'切回原畫筆':null].filter(Boolean).join('、'));};
+$('g208').onclick=()=>{const c=verifyStats.selectedMine,ok=c&&verifyStats.added.has(c)&&myColors.includes(c)&&verifyStats.painted.has(c)&&recentColors.includes(c)&&verifyStats.recentOpened;checked('s208',ok,'208 通過｜已新增色票、選取實際繪製並記錄近期色。','請加入一個色票、點選該色票畫一筆，並開啟最近使用。');};
+$('g209').onclick=()=>checked('s209',!!verifyStats.picked&&verifyStats.pickedPainted,'209 通過｜已使用吸取的 '+(verifyStats.picked||'').toUpperCase()+' 繪製。','請用吸色筆點有顏色的底圖或筆跡，再畫一筆。');
+$('g211').onclick=()=>{const missing=LETTERS.filter(b=>!used.has(b.id));checked('s211',missing.length===0,'211 通過｜四款均已實際繪製。','還未試寫：'+missing.map(b=>b.name).join('、'));};
+$('g212').onclick=()=>checked('s212',restoredPens.size>0,'212 通過｜切換後已恢復手寫筆的獨立參數。','請調整一款筆的參數、切到另一款再切回。');
+$('g213').onclick=()=>{if(drawing)return;checked('s213',replayedErase&&confirmErasers().size>0,'213 通過｜擦除筆跡，且已復原與重做。','請實際擦除一段筆跡，緊接著按復原與重做。');};
+function alphaBounds(data,w,h){let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};}
+// Style rendering is deliberately separate from the live drawing path.
+const STYLE_PAD=160, fxCanvas=$('effectView'),fxCtx=fxCanvas.getContext('2d');
+const fxIds=['fillMode','fillColorA','fillColorB','fillDirection','fillSplit','outlineEnabled','outlineColor','outlineWidth','outerEnabled','outerColor','outerWidth','shadowEnabled','shadowColor','shadowX','shadowY','shadowBlur','shadowOpacity'];
+function effectConfig(){
+ const mode=$('fillMode').value;
+ return {fill:['solid','split','gradient'].includes(mode)?mode:'original',fa:$('fillColorA').value,fb:$('fillColorB').value,fd:$('fillDirection').value,fs:Number($('fillSplit').value)/100,
+ outline:$('outlineEnabled').checked,oc:$('outlineColor').value,ow:Number($('outlineWidth').value),outer:$('outlineEnabled').checked&&$('outerEnabled').checked,oc2:$('outerColor').value,ow2:Number($('outerWidth').value),
+ shadow:$('shadowEnabled').checked,sc:$('shadowColor').value,sx:Number($('shadowX').value),sy:Number($('shadowY').value),sb:Number($('shadowBlur').value),so:Number($('shadowOpacity').value)/100};
+}
+function styleActive(c=effectConfig()){return c.fill!=='original'||c.outline||c.shadow;}
+function showEffectControls(){
+ const c=effectConfig(),two=c.fill==='split'||c.fill==='gradient';
+ $('fillControls').hidden=c.fill==='original';$('fillColorBWrap').hidden=!two;$('twoColorControls').hidden=!two;$('fillSplitControls').hidden=c.fill!=='split';
+ $('outlineControls').hidden=!c.outline;$('outerControls').hidden=!c.outer;$('shadowControls').hidden=!c.shadow;
+ for(const id of ['outlineWidth','outerWidth','shadowX','shadowY','shadowBlur','shadowOpacity','fillSplit'])$(id+'Label').value=$(id).value+(['shadowOpacity','fillSplit'].includes(id)?'%':' px');
+ const cssDir={vertical:'to bottom',horizontal:'to right',diagonal:'to bottom right',reverseDiagonal:'to bottom left'}[c.fd]||'to bottom';
+ $('fillSwatch').style.background=c.fill==='split'?'linear-gradient('+cssDir+','+c.fa+' '+c.fs*100+'%, '+c.fb+' '+c.fs*100+'%)':'linear-gradient('+cssDir+','+c.fa+', '+c.fb+')';
+ $('viewOriginal').setAttribute('aria-pressed',String(!stylePreview));$('viewEffect').setAttribute('aria-pressed',String(stylePreview));
+ for(const [tab,id,panel] of [['fill','effectFillTab','fillSection'],['outline','effectOutlineTab','outlineSection'],['shadow','effectShadowTab','shadowSection']]){$(id).setAttribute('aria-pressed',String(effectSection===tab));$(panel).hidden=effectSection!==tab;}
+}
+for(const [tab,id] of [['fill','effectFillTab'],['outline','effectOutlineTab'],['shadow','effectShadowTab']])$(id).onclick=()=>{effectSection=tab;showEffectControls();};
+$('swapFill').onclick=()=>{const a=$('fillColorA').value;$('fillColorA').value=$('fillColorB').value;$('fillColorB').value=a;styleChanged();};
+function getStyleSource(){
+ if(styleCache&&styleCache.rev===inkRevision)return styleCache;
+ const raw=snapshot(),b=alphaBounds(raw.data,W,H);if(!b)return null;
+ const pad=STYLE_PAD,w=b.w+2*pad,h=b.h+2*pad,alpha=new Uint8ClampedArray(w*h),src=newCanvas(w,h),ctx=src.getContext('2d');
+ ctx.drawImage(ink,b.x,b.y,b.w,b.h,pad,pad,b.w,b.h);
+ for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)alpha[(y+pad)*w+x+pad]=raw.data[((y+b.y)*W+x+b.x)*4+3];
+ styleCache={rev:inkRevision,b,pad,w,h,alpha,src,x:b.x-pad,y:b.y-pad,dist:null};return styleCache;
+}
+// Exact squared Euclidean distance transform, computed lazily and reused for
+// outline size/color changes; no per-stroke reads or work.
+function edtLine(f,n,d,v,z){
+ let k=0;v[0]=0;z[0]=-Infinity;z[1]=Infinity;
+ for(let q=1;q<n;q++){let t=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*(q-v[k]));while(t<=z[k]){k--;t=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*(q-v[k]));}k++;v[k]=q;z[k]=t;z[k+1]=Infinity;}
+ k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;const a=q-v[k];d[q]=a*a+f[v[k]];}
+}
+function getDistances(src){
+ if(src.dist)return src.dist;
+ const {w,h,alpha}=src,n=Math.max(w,h),f=new Float64Array(n),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),dist=new Float32Array(w*h),INF=1e9;
+ let strong=false;for(const a of alpha)if(a>=16){strong=true;break;}
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++)f[x]=(alpha[y*w+x]>=(strong?16:1))?0:INF;edtLine(f,w,d,v,z);for(let x=0;x<w;x++)dist[y*w+x]=d[x];}
+ for(let x=0;x<w;x++){for(let y=0;y<h;y++)f[y]=dist[y*w+x];edtLine(f,h,d,v,z);for(let y=0;y<h;y++)dist[y*w+x]=d[y];}
+ src.dist=dist;return dist;
+}
+function outlineMask(src,r){
+ const d=getDistances(src),out=new Uint8ClampedArray(d.length),limit=(r+.5)**2,solid=(Math.max(0,r-.5))**2;
+ for(let i=0;i<out.length;i++)out[i]=d[i]<=solid?255:d[i]<limit?Math.round(255*clamp(r+.5-Math.sqrt(d[i]),0,1)):0;
+ return out;
+}
+// Three separable box passes approximate a soft Gaussian shadow without
+// depending on Canvas.filter support in iPad WebKit.
+function softMask(alpha,w,h,r){
+ if(!r)return alpha;
+ const range=Math.max(1,Math.round(r*.58)),a=new Float32Array(alpha),b=new Float32Array(a.length),span=2*range+1;
+ for(let pass=0;pass<3;pass++){
+  for(let y=0;y<h;y++){const base=y*w;let sum=0;for(let x=0;x<=range&&x<w;x++)sum+=a[base+x];for(let x=0;x<w;x++){b[base+x]=sum/span;const leave=x-range,enter=x+range+1;if(leave>=0)sum-=a[base+leave];if(enter<w)sum+=a[base+enter];}}
+  for(let x=0;x<w;x++){let sum=0;for(let y=0;y<=range&&y<h;y++)sum+=b[y*w+x];for(let y=0;y<h;y++){a[y*w+x]=sum/span;const leave=y-range,enter=y+range+1;if(leave>=0)sum-=b[leave*w+x];if(enter<h)sum+=b[enter*w+x];}}
+ }return a;
+}
+function coloredMask(alpha,w,h,color,opacity=1){
+ const cv=newCanvas(w,h),ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),data=im.data;
+ for(let i=0;i<alpha.length;i++){const a=Math.round(alpha[i]*opacity);if(!a)continue;const j=i*4;data[j]=rgb[0];data[j+1]=rgb[1];data[j+2]=rgb[2];data[j+3]=a;}
+ ctx.putImageData(im,0,0);return cv;
+}
+function recoloredInk(src,c){
+ if(c.fill==='original')return src.src;
+ // Use the actual stroke alpha for every fill variant. A hard split is
+ // calculated geometrically instead of relying on duplicate gradient stops
+ // (which are handled differently by some canvas implementations).
+ const {w,h,b,pad,alpha}=src,canvas=newCanvas(w,h),ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),out=im.data;
+ const a=[1,3,5].map(i=>parseInt(c.fa.slice(i,i+2),16)),z=[1,3,5].map(i=>parseInt(c.fb.slice(i,i+2),16));
+ const q=Math.SQRT1_2,[dx,dy]=({horizontal:[1,0],vertical:[0,1],diagonal:[q,q],reverseDiagonal:[-q,q]})[c.fd]||[0,1];
+ const extent=Math.max(.5,(Math.abs(dx)*b.w+Math.abs(dy)*b.h)/2),boundary=(clamp(c.fs,.05,.95)*2-1)*extent;
+ for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){
+  const i=(y+pad)*w+x+pad,opacity=alpha[i];if(!opacity)continue;
+  const pos=(x+.5-b.w/2)*dx+(y+.5-b.h/2)*dy;
+  const t=c.fill==='solid'?0:c.fill==='split'?clamp(pos-boundary+.5,0,1):clamp((pos+extent)/(2*extent),0,1);
+  const j=4*i;out[j]=Math.round(a[0]+(z[0]-a[0])*t);out[j+1]=Math.round(a[1]+(z[1]-a[1])*t);out[j+2]=Math.round(a[2]+(z[2]-a[2])*t);out[j+3]=opacity;
+ }
+ ctx.putImageData(im,0,0);return canvas;
+}
+function buildStyle(c=effectConfig()){
+ const src=getStyleSource();if(!src)return null;
+ const key=inkRevision+':'+JSON.stringify(c);if(renderedStyle?.key===key)return renderedStyle;
+ const {w,h,alpha}=src,out=newCanvas(w,h),ctx=out.getContext('2d');
+ const border=c.outline?outlineMask(src,c.ow):null,outer=c.outline&&c.outer?outlineMask(src,c.ow+c.ow2):null,shape=outer||border||alpha;
+ if(c.shadow)ctx.drawImage(coloredMask(softMask(shape,w,h,c.sb),w,h,c.sc,c.so),c.sx,c.sy);
+ if(outer)ctx.drawImage(coloredMask(outer,w,h,c.oc2),0,0);
+ if(border)ctx.drawImage(coloredMask(border,w,h,c.oc),0,0);
+ ctx.drawImage(recoloredInk(src,c),0,0);
+ renderedStyle={key,canvas:out,x:src.x,y:src.y,c};return renderedStyle;
+}
+function hideStyle(){fxCanvas.hidden=true;ink.classList.toggle('under-effect',false);}
+function syncStylePreview(){
+ showEffectControls();$('stage').classList.toggle('effects',toolTab==='effect');clearTimeout(styleTimer);
+ if(selecting||toolTab!=='effect'||drawing||!stylePreview||!styleActive()||!hasInk){hideStyle();return;}
+ // A pause on the effect controls coalesces rapid slider events. The
+ // original canvas remains displayed until the next preview is ready.
+ styleTimer=setTimeout(renderStylePreview,75);
+}
+function renderStylePreview(){
+ if(selecting||toolTab!=='effect'||drawing||!stylePreview){hideStyle();return;}
+ const c=effectConfig();if(!styleActive(c)){hideStyle();$('effectStatus').textContent='目前顯示原始筆跡。';return;}
+ const f=buildStyle(c);if(!f){hideStyle();$('effectStatus').textContent='請先寫台詞，再套用效果。';return;}
+ fxCtx.clearRect(0,0,W,H);fxCtx.drawImage(f.canvas,f.x,f.y);fxCanvas.hidden=false;ink.classList.toggle('under-effect',true);
+ styleStats.styledRevision=inkRevision;if((c.fill==='split'||c.fill==='gradient')&&c.fa!==c.fb)styleStats.fillModes.add(c.fill);if(c.outline&&c.outer&&c.oc!==c.oc2)styleStats.doubleOutline=true;
+ $('effectStatus').textContent='造型預覽已更新；原始筆跡未修改。';
+}
+function styleChanged(){revision++;renderedStyle=null;invalidateExport();stylePreview=true;syncStylePreview();}
+for(const id of fxIds)$(id).addEventListener('input',styleChanged);
+$('outlineWhite').onclick=()=>{$('outlineColor').value='#ffffff';styleChanged();};$('outlineDark').onclick=()=>{$('outlineColor').value='#292929';styleChanged();};
+$('shadowHard').onclick=()=>{$('shadowX').value=10;$('shadowY').value=12;$('shadowBlur').value=0;$('shadowOpacity').value=85;styleChanged();};
+$('shadowSoft').onclick=()=>{$('shadowX').value=5;$('shadowY').value=8;$('shadowBlur').value=10;$('shadowOpacity').value=55;styleChanged();};
+$('viewOriginal').onclick=()=>{stylePreview=false;if(styleStats.styledRevision===inkRevision){styleStats.originalRevision=inkRevision;styleStats.compared=true;}syncStylePreview();$('effectStatus').textContent='原始筆跡（效果設定仍保留）。';};
+$('viewEffect').onclick=()=>{stylePreview=true;syncStylePreview();};
+$('resetEffects').onclick=()=>{$('fillMode').value='original';$('outlineEnabled').checked=false;$('outerEnabled').checked=false;$('shadowEnabled').checked=false;styleChanged();$('effectStatus').textContent='已清除造型，原筆跡保持不變。';};
+$('styleExport').onchange=()=>{revision++;invalidateExport();};
+$('g215').onclick=()=>{if(drawing)return;const c=effectConfig(),f=c.outline&&buildStyle({...c,shadow:false});if(f)styleStats.outline=true;checked('s215',!!f,'215 通過｜描邊已產生，請確認外框樣式。','請先寫字並啟用描邊。');};
+$('g216').onclick=()=>{if(drawing)return;const c=effectConfig(),f=c.shadow&&buildStyle(c);if(f)styleStats.shadow=true;checked('s216',!!f,'216 通過｜陰影已產生，請確認位移與柔化。','請先寫字並啟用陰影。');};
+$('g217').onclick=()=>checked('s217',styleStats.compared&&styleStats.originalRevision===inkRevision&&styleStats.styledRevision===inkRevision,'217 通過｜同一份原稿與造型可分開預覽。','請在造型預覽完成後切換原始筆跡。');
+$('g225').onclick=()=>checked('s225',styleStats.fillModes.has('split'),'225 通過｜雙色已套用於原手寫筆跡。','請選擇雙色、使用不同的 A/B 色並顯示造型預覽。');
+$('g226').onclick=()=>checked('s226',styleStats.fillModes.has('gradient'),'226 通過｜漸層已套用於原手寫筆跡。','請選擇漸層、使用不同的 A/B 色並顯示造型預覽。');
+$('g227').onclick=()=>checked('s227',styleStats.doubleOutline,'227 通過｜兩層不同顏色的描邊已預覽。','請勾選第一、第二層描邊，使用不同顏色並顯示造型預覽。');
+async function exportPng(){if(drawing||selecting)return;const serial=++exportSerial,at=revision;try{setStatus('s236','wait','正在產生並讀回核對 PNG…');
+ const styled=$('styleExport').checked&&styleActive(),frame=styled?buildStyle():{canvas:ink,x:0,y:0};if(!frame)throw Error('目前沒有可匯出的手繪筆跡');
+ const source=frame.canvas,sw=source.width,sh=source.height,srcctx=source.getContext('2d'),b=alphaBounds(srcctx.getImageData(0,0,sw,sh).data,sw,sh);if(!b)throw Error('目前沒有可匯出的手繪筆跡');
+ const cropped=$('crop').checked,c=cropped?newCanvas(b.w+4,b.h+4):newCanvas(),ctx=c.getContext('2d');if(cropped)ctx.drawImage(source,b.x,b.y,b.w,b.h,2,2,b.w,b.h);else ctx.drawImage(source,frame.x,frame.y);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(Error('無法產生 PNG')),'image/png'));const im=await decode(blob);if(at!==revision||serial!==exportSerial)return;const check=newCanvas(c.width,c.height),cc=check.getContext('2d',{willReadFrequently:true});cc.drawImage(im,0,0);const actual=cc.getImageData(0,0,c.width,c.height).data,expected=ctx.getImageData(0,0,c.width,c.height).data;let clear=0,filled=0;for(let i=3;i<actual.length;i+=4){if(actual[i]!==expected[i])throw Error('PNG 透明度讀回不一致');if(actual[i]===0)clear++;else filled++;}if(!filled)throw Error('PNG 筆跡為空');if(exportURL)URL.revokeObjectURL(exportURL);exportURL=URL.createObjectURL(blob);$('preview').src=exportURL;$('download').href=exportURL;$('download').download='小工坊_手繪素材_'+Date.now()+'.png';$('exportInfo').textContent=c.width+' × '+c.height+' px · '+(blob.size/1024).toFixed(1)+' KB · '+(clear?'具有透明區域':'筆跡覆滿整張畫布')+' · '+(styled?'含台詞造型':'原始筆跡')+' · 不含方格紙及參考圖'+(styled&&!cropped?' · 固定畫布可能裁去超出邊緣的效果':'');$('exportArea').hidden=false;
+ setStatus('s236','pass','✓ 236 通過｜筆跡 PNG 已讀回驗證；匯出來源與參考底圖、方格紙分離。');$('exportArea').scrollIntoView({block:'nearest',behavior:'smooth'});
+ }catch(err){if(serial===exportSerial&&at===revision)setStatus('s236','fail','PNG 未產生：'+err.message)}}
+$('export').onclick=exportPng;$('crop').onchange=()=>{revision++;invalidateExport()};
+// Independent, non-exportable writing guide. Grid changes never modify ink,
+// history, effect revisions, or previously generated PNGs.
+const gridCanvas=$('gridView'),gridCtx=gridCanvas.getContext('2d'),GRID_PREF='SWCB126_GRID_V1';
+const gridStats={min:Infinity,max:-Infinity,modes:new Set(),hidden:false,shownAfterHide:false,marksAtStart:strokeSerial,movedX:false,movedY:false,lockedAfterMove:false,lockAt:-1};
+let gridSaveTimer=0,gridX=0,gridY=0,gridMoveMode=false,gridDrag=null;
+const gridDragSurface=$('gridDragSurface');
+const wrapGrid=(n,g)=>((n%g)+g)%g;
+function normalizeGrid(n,g){return Math.round(wrapGrid(n+g/2,g)-g/2);}
+function gridUI(){
+ const active=gridMoveMode&&$('gridEnabled').checked;
+ gridDragSurface.hidden=!active;gridDragSurface.classList.toggle('dragging',!!gridDrag);
+ $('gridMove').setAttribute('aria-pressed',String(active));$('gridMove').textContent=active?'完成・鎖定':'移動方格';
+ $('gridHint').classList.toggle('moving',active);
+ $('gridHint').textContent=active?'移動中：用手指、觸控筆或滑鼠拖曳格線；調好後按「完成・鎖定」再寫字。':'格距可調；按「移動方格」後拖曳對準台詞位置。方格紙僅供參考，不會匯出。';
+ $('gridCenter').disabled=gridX===0&&gridY===0;
+}
+function setGridMove(on){
+ if(on&&(drawing||selecting||!$('gridEnabled').checked))return;if(!!on===gridMoveMode)return;
+ if(on)setRefMove(false);
+ if(!on&&gridDrag){const id=gridDrag.id;gridDrag=null;try{gridDragSurface.releasePointerCapture(id)}catch{}}
+ if(gridMoveMode&&!on&&(gridStats.movedX||gridStats.movedY)){gridStats.lockedAfterMove=true;gridStats.lockAt=strokeSerial;}
+ gridMoveMode=!!on;
+ if(on&&picking){picking=false;updateControls();}
+ gridUI();
+ if(!on)saveGrid();
+}
+function moveGuide(x,y){
+ const g=gridConfig().size,deltaX=x-gridX,deltaY=y-gridY;
+ if(Math.abs(deltaX)>1)gridStats.movedX=true;if(Math.abs(deltaY)>1)gridStats.movedY=true;
+ gridX=normalizeGrid(x,g);gridY=normalizeGrid(y,g);renderGrid();
+}
+function endGridDrag(e){
+ if(!gridDrag||gridDrag.id!==e.pointerId)return;
+ const a=gridDrag,id=a.id;if(e.type==='pointerup')moveGuide(a.x+(e.clientX-a.cx)*a.scaleX,a.y+(e.clientY-a.cy)*a.scaleY);gridDrag=null;e.preventDefault();gridUI();saveGrid();try{gridDragSurface.releasePointerCapture(id)}catch{}
+}
+gridDragSurface.addEventListener('pointerdown',e=>{
+ if(!gridMoveMode||gridDrag||e.button>0)return;e.preventDefault();
+ const r=gridDragSurface.getBoundingClientRect();if(!r.width||!r.height)return;
+ gridDrag={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:gridX,y:gridY,scaleX:W/r.width,scaleY:H/r.height};gridUI();
+ try{gridDragSurface.setPointerCapture(e.pointerId)}catch{}
+},{passive:false});
+gridDragSurface.addEventListener('pointermove',e=>{
+ if(!gridDrag||gridDrag.id!==e.pointerId)return;e.preventDefault();const a=gridDrag;
+ moveGuide(a.x+(e.clientX-a.cx)*a.scaleX,a.y+(e.clientY-a.cy)*a.scaleY);
+},{passive:false});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])gridDragSurface.addEventListener(name,endGridDrag,{passive:false});
+gridDragSurface.addEventListener('contextmenu',e=>e.preventDefault());
+for(const name of ['touchstart','touchmove'])gridDragSurface.addEventListener(name,e=>e.preventDefault(),{passive:false});
+gridDragSurface.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();setGridMove(false);return;}
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!gridMoveMode||!d)return;e.preventDefault();const n=e.shiftKey?1:5;moveGuide(gridX+d[0]*n,gridY+d[1]*n);saveGrid();
+});
+$('gridMove').onclick=()=>setGridMove(!gridMoveMode);
+$('gridCenter').onclick=()=>{gridX=gridY=0;gridChanged();};
+function gridConfig(){return {enabled:$('gridEnabled').checked,size:clamp(Number($('gridSize').value)||180,40,320),style:['square','cross','rice'].includes($('gridStyle').value)?$('gridStyle').value:'square',opacity:clamp(Number($('gridOpacity').value)||32,10,70),x:gridX,y:gridY};}
+function restoreGrid(){try{const p=JSON.parse(localStorage.getItem(GRID_PREF)||'null');if(!p)return;if(typeof p.enabled==='boolean')$('gridEnabled').checked=p.enabled;if(Number.isFinite(p.size))$('gridSize').value=clamp(Math.round(p.size),40,320);if(['square','cross','rice'].includes(p.style))$('gridStyle').value=p.style;if(Number.isFinite(p.opacity))$('gridOpacity').value=clamp(Math.round(p.opacity),10,70);const g=gridConfig().size;if(Number.isFinite(p.x))gridX=normalizeGrid(p.x,g);if(Number.isFinite(p.y))gridY=normalizeGrid(p.y,g);}catch{}}
+function saveGrid(){try{localStorage.setItem(GRID_PREF,JSON.stringify(gridConfig()));}catch{}}
+function gridChanged(){
+ renderGrid();
+ clearTimeout(gridSaveTimer);gridSaveTimer=setTimeout(saveGrid,350);
+}
+function renderGrid(){
+ const c=gridConfig(),g=c.size;
+ gridCanvas.hidden=!c.enabled;$('gridSettings').hidden=!c.enabled;$('gridHint').hidden=!c.enabled;$('stage').classList.toggle('grid-on',c.enabled);$('white').disabled=c.enabled;$('white').title=c.enabled?'方格紙使用白底預覽，關閉方格紙後可調整背景。':'';
+ $('gridSizeLabel').value=g+' px';$('gridOpacityLabel').value=c.opacity+'%';
+ $('gridMinus').disabled=g<=40;$('gridPlus').disabled=g>=320;
+ if(!c.enabled){gridStats.hidden=true;if(gridMoveMode)setGridMove(false);else gridUI();return;}
+ gridUI();
+ if(gridStats.hidden)gridStats.shownAfterHide=true;
+ gridStats.min=Math.min(gridStats.min,g);gridStats.max=Math.max(gridStats.max,g);gridStats.modes.add(c.style);
+ gridCtx.clearRect(0,0,W,H);gridCtx.save();gridCtx.lineWidth=1.5;gridCtx.strokeStyle='#537a65';gridCtx.globalAlpha=c.opacity/100;
+ // Center whole cells on the canvas so horizontal and vertical writing both
+ // have balanced margins. All coordinates remain square in source pixels.
+ const ox=wrapGrid((W%g)/2+gridX,g),oy=wrapGrid((H%g)/2+gridY,g);
+ gridCtx.beginPath();for(let x=ox;x<=W;x+=g){gridCtx.moveTo(x,0);gridCtx.lineTo(x,H);}
+ for(let y=oy;y<=H;y+=g){gridCtx.moveTo(0,y);gridCtx.lineTo(W,y);}
+ gridCtx.stroke();
+ if(c.style!=='square'){
+  gridCtx.globalAlpha=c.opacity/100*.62;gridCtx.lineWidth=1;gridCtx.setLineDash([5,5]);gridCtx.beginPath();
+  for(let x=wrapGrid(ox+g/2,g);x<=W;x+=g){gridCtx.moveTo(x,0);gridCtx.lineTo(x,H);}
+  for(let y=wrapGrid(oy+g/2,g);y<=H;y+=g){gridCtx.moveTo(0,y);gridCtx.lineTo(W,y);}
+  if(c.style==='rice')for(let y=oy-g;y<H;y+=g)for(let x=ox-g;x<W;x+=g){gridCtx.moveTo(x,y);gridCtx.lineTo(x+g,y+g);gridCtx.moveTo(x+g,y);gridCtx.lineTo(x,y+g);}
+  gridCtx.stroke();
+ }
+ gridCtx.restore();
+}
+for(const id of ['gridEnabled','gridSize','gridStyle','gridOpacity'])$(id).addEventListener('input',gridChanged);
+$('gridMinus').onclick=()=>{$('gridSize').value=clamp(gridConfig().size-10,40,320);gridChanged();};
+$('gridPlus').onclick=()=>{$('gridSize').value=clamp(gridConfig().size+10,40,320);gridChanged();};
+window.addEventListener('pagehide',()=>{if(gridSaveTimer)saveGrid();});
+$('g219').onclick=()=>checked('s219',gridStats.max>gridStats.min&&strokeSerial>gridStats.marksAtStart,'219 通過｜方格格距可調，已完成書寫。','請調整格距並試寫幾筆。');
+$('g220').onclick=()=>checked('s220',gridStats.modes.size===3&&gridStats.shownAfterHide,'220 通過｜三種格線及顯示開關已操作。','請試三種格線，將方格紙關閉後再開啟。');
+$('g222').onclick=()=>checked('s222',gridStats.movedX&&gridStats.movedY,'222 通過｜方格已完成上下及左右移動。','請按移動方格，向上下及左右拖曳。');
+$('g223').onclick=()=>checked('s223',gridStats.lockedAfterMove&&!gridMoveMode&&strokeSerial>gridStats.lockAt,'223 通過｜方格已鎖定，並重新完成書寫。','請完成移動、鎖定方格後寫幾筆。');
+$('g229').onclick=()=>checked('s229',stabilityStats.longStroke,'229 通過｜已完成高平滑長筆畫；線條是否符合手感請實機確認。','請用 40% 以上平滑度寫一筆長線（約 120 px 以上）。');
+$('g230').onclick=()=>checked('s230',refStats.movedX&&refStats.movedY&&refStats.scaled,'230 通過｜已移動底圖並調整縮放。','請調整底圖，上下左右拖曳並改變縮放。');
+$('g231').onclick=()=>checked('s231',refStats.locked&&!refMoveMode&&strokeSerial>refStats.lockAt&&!drawing,'231 通過｜底圖鎖定後已完成筆畫；請確認底圖未受影響。','請先移動或縮放底圖，完成鎖定後畫一筆。');
+
+// Local rectangle selection of actual ink only. The authoritative ink
+// surface is unchanged until the single atomic transform history command.
+const selView=$('selectionView'),selCtx=selView.getContext('2d'),selSurface=$('selectionSurface');
+const selPrompt='從字外的空白處拖曳一個方框，完整框住想調整的字；勿碰到旁邊的字。';
+function selectionUI(){
+ $('selectInk').setAttribute('aria-pressed',String(selecting));
+ $('selectInk').textContent=selecting?'框選中':'框選文字';
+ $('selectionPanel').hidden=!selecting;selSurface.hidden=!selecting;
+ $('selectionControls').hidden=!selection;
+ for(const id of ['selApply','selReset','selReselect'])$(id).disabled=!selection;
+ selSurface.classList.toggle('has-selection',!!selection);selSurface.classList.toggle('dragging',!!selGesture);
+ // While adjusting, leave only selection controls active for edits.
+ for(const id of ['toolBrush','toolColor','toolErase','toolEffect','quickColor','eraser','picker','refAdjust','gridMove']) {
+  if(selecting)$(id).disabled=true;
+  else if(id==='refAdjust')$(id).disabled=!hasRef||!refVisible||!!drawing;
+  else if(id==='gridMove')$(id).disabled=false;
+  else $(id).disabled=false;
+ }
+ if(selection){
+  $('selScale').value=Math.round(selection.scale*100);
+  $('selScaleLabel').value=Math.round(selection.scale*100)+'%';
+  $('selAngle').value=selection.angle;$('selAngleLabel').value=selection.angle+'°';
+ }
+}
+function showSelectionBox(x,y,w,h,angle=0,marquee=false){
+ const b=$('selectionBox');b.hidden=false;b.classList.toggle('marquee',marquee);
+ b.style.left=x/W*100+'%';b.style.top=y/H*100+'%';b.style.width=w/W*100+'%';b.style.height=h/H*100+'%';b.style.transform='rotate('+angle+'deg)';
+}
+function hideSelectionPreview(){
+ if(selFrame){cancelAnimationFrame(selFrame);selFrame=0;}
+ selView.hidden=true;ink.classList.toggle('under-selection',false);$('selectionBox').hidden=true;
+}
+function discardSelection(){
+ if(selGesture){const id=selGesture.id;selGesture=null;try{selSurface.releasePointerCapture(id)}catch{}}
+ selection=null;hideSelectionPreview();selectionUI();
+}
+function setSelectionMode(on){
+ if(on&&(selecting||drawing||!hasInk))return;
+ if(!on&&!selecting)return;
+ if(on){setGridMove(false);setRefMove(false);picking=false;selecting=true;hideStyle();$('selectionHint').textContent=selPrompt+' 調整時顯示原始筆跡，套用後恢復造型。';}
+ else {discardSelection();selecting=false;}
+ updateControls();
+}
+function selPoint(e){const r=selSurface.getBoundingClientRect();return {x:clamp((e.clientX-r.left)*W/r.width,0,W),y:clamp((e.clientY-r.top)*H/r.height,0,H)}}
+function rectFrom(a,b){
+ const x=Math.floor(Math.min(a.x,b.x)),y=Math.floor(Math.min(a.y,b.y));
+ return {x,y,w:Math.ceil(Math.max(a.x,b.x))-x,h:Math.ceil(Math.max(a.y,b.y))-y};
+}
+function cropInk(source,b){
+ const c=newCanvas(b.w,b.h),ctx=c.getContext('2d');ctx.drawImage(source,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return c;
+}
+function selectRect(r){
+ if(r.w<3||r.h<3){$('selectionBox').hidden=true;return;}
+ const d=ict.getImageData(r.x,r.y,r.w,r.h).data,b=alphaBounds(d,r.w,r.h);
+ if(!b){$('selectionBox').hidden=true;$('selectionHint').textContent='這個範圍沒有手寫筆跡，請重新框選。';return;}
+ // Avoid silently cutting a character or neighboring stroke at the border.
+ if((b.x===0&&r.x>0)||(b.y===0&&r.y>0)||(b.x+b.w===r.w&&r.x+r.w<W)||(b.y+b.h===r.h&&r.y+r.h<H)){
+  $('selectionBox').hidden=true;$('selectionHint').textContent='框線碰到了筆畫，請重新拉大一點，完整框住整個字，避開其他字。';return;
+ }
+ const src={x:r.x+b.x,y:r.y+b.y,w:b.w,h:b.h};
+ selection={src,sprite:cropInk(ink,src),cx:src.x+src.w/2,cy:src.y+src.h/2,scale:1,angle:0};
+ $('selectionHint').textContent='拖曳藍框內的字，或用箭頭、大小及旋轉微調。完成後按「套用調整」。';
+ selectionUI();renderSelectionPreview();
+}
+function limitTransform(s){
+ const a=s.angle*Math.PI/180,cos=Math.abs(Math.cos(a)),sin=Math.abs(Math.sin(a));
+ const ew=s.src.w*cos+s.src.h*sin,eh=s.src.w*sin+s.src.h*cos;
+ // Keep all selected ink within the fixed canvas, even at oblique angles.
+ const limit=Math.min(2,W/ew,H/eh);
+ s.scale=Math.min(limit,Math.max(.25,s.scale));
+ const hx=ew*s.scale/2,hy=eh*s.scale/2;
+ s.cx=clamp(s.cx,hx,W-hx);s.cy=clamp(s.cy,hy,H-hy);
+}
+function drawTransformed(ctx,cmd,sprite){
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.translate(cmd.cx,cmd.cy);ctx.rotate(cmd.angle*Math.PI/180);ctx.scale(cmd.scale,cmd.scale);
+ ctx.drawImage(sprite,-cmd.src.w/2,-cmd.src.h/2);ctx.restore();
+}
+function applyTransform(ctx,cmd,sprite=null){
+ const r=cmd.src,c=sprite||cropInk(ctx.canvas,r);
+ ctx.clearRect(r.x,r.y,r.w,r.h);drawTransformed(ctx,cmd,c);
+}
+function renderSelectionPreview(){
+ if(!selection||!selecting)return;
+ const s=selection;selCtx.clearRect(0,0,W,H);selCtx.drawImage(ink,0,0);applyTransform(selCtx,s,s.sprite);
+ selView.hidden=false;ink.classList.toggle('under-selection',true);
+ showSelectionBox(s.cx-s.src.w*s.scale/2,s.cy-s.src.h*s.scale/2,s.src.w*s.scale,s.src.h*s.scale,s.angle);
+}
+function scheduleSelectionPreview(){
+ if(!selFrame)selFrame=requestAnimationFrame(()=>{selFrame=0;renderSelectionPreview()});
+}
+function adjustSelection(x,y,scale,angle){
+ if(!selection)return;
+ Object.assign(selection,{cx:x,cy:y,scale,angle});limitTransform(selection);
+ selectionUI();scheduleSelectionPreview();
+}
+function moveSelection(dx,dy){
+ const s=selection;if(s)adjustSelection(s.cx+dx,s.cy+dy,s.scale,s.angle);
+}
+function hasTransform(s){
+ return !!s&&(Math.abs(s.cx-s.src.x-s.src.w/2)>.01||Math.abs(s.cy-s.src.y-s.src.h/2)>.01||Math.abs(s.scale-1)>.0001||s.angle!==0);
+}
+function resetSelection(){
+ const s=selection;if(s)adjustSelection(s.src.x+s.src.w/2,s.src.y+s.src.h/2,1,0);
+}
+function finishSelection(){
+ if(!selection||selGesture)return;
+ const s=selection;
+ if(hasTransform(s)){
+  const cmd={kind:'transform',src:{...s.src},cx:s.cx,cy:s.cy,scale:s.scale,angle:s.angle};
+  // A single raster transform of the original selection, never of prior previews.
+  applyTransform(ict,cmd,s.sprite);addHistory(cmd);
+  selStats.move||=Math.abs(s.cx-s.src.x-s.src.w/2)>.01||Math.abs(s.cy-s.src.y-s.src.h/2)>.01;
+  selStats.scale||=Math.abs(s.scale-1)>.0001;selStats.rotate||=s.angle!==0;
+  setSelectionMode(false);changed();msg('已套用文字調整；其他筆跡保留。可按復原或重做。');
+ }else{setSelectionMode(false);msg('已完成框選，原筆跡未改變。');}
+}
+function cancelSelection(){
+ if(selection&&hasTransform(selection))selStats.cancel=true;
+ setSelectionMode(false);msg('已取消文字調整，原筆跡完全保留。');
+}
+function pointerInSelection(p,s){
+ const a=-s.angle*Math.PI/180,dx=p.x-s.cx,dy=p.y-s.cy;
+ const x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);
+ return Math.abs(x)<=s.src.w*s.scale/2+6&&Math.abs(y)<=s.src.h*s.scale/2+6;
+}
+selSurface.addEventListener('pointerdown',e=>{
+ if(!selecting||selGesture||e.button>0)return;e.preventDefault();const p=selPoint(e);
+ if(selection){
+  if(!pointerInSelection(p,selection)){ $('selectionHint').textContent='請拖曳藍框內的字；要換另一個字，請先套用或重新框選。';return; }
+  selGesture={id:e.pointerId,kind:'move',start:p,cx:selection.cx,cy:selection.cy};
+ }else{selGesture={id:e.pointerId,kind:'box',start:p};showSelectionBox(p.x,p.y,0,0,0,true);}
+ try{selSurface.setPointerCapture(e.pointerId)}catch{}selectionUI();
+},{passive:false});
+function selPointerMove(e){
+ if(!selGesture||selGesture.id!==e.pointerId)return;e.preventDefault();
+ const p=selPoint(e),g=selGesture;
+ if(g.kind==='box'){const b=rectFrom(g.start,p);showSelectionBox(b.x,b.y,b.w,b.h,0,true);}
+ else if(selection)adjustSelection(g.cx+p.x-g.start.x,g.cy+p.y-g.start.y,selection.scale,selection.angle);
+}
+selSurface.addEventListener('pointermove',selPointerMove,{passive:false});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])selSurface.addEventListener(type,e=>{
+ if(!selGesture||selGesture.id!==e.pointerId)return;e.preventDefault();const g=selGesture;
+ if(type==='pointerup')selPointerMove(e);
+ selGesture=null;try{selSurface.releasePointerCapture(g.id)}catch{}
+ if(g.kind==='box'){if(type==='pointerup')selectRect(rectFrom(g.start,selPoint(e)));else $('selectionBox').hidden=true;}
+ else if(selection&&type!=='pointerup'){selection.cx=g.cx;selection.cy=g.cy;renderSelectionPreview();}
+ selectionUI();
+},{passive:false});
+for(const type of ['touchstart','touchmove','contextmenu','selectstart'])selSurface.addEventListener(type,e=>e.preventDefault(),{passive:false});
+selSurface.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();cancelSelection();return;}
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!selection)return;
+ e.preventDefault();const n=e.shiftKey?5:1;moveSelection(d[0]*n,d[1]*n);
+});
+$('selectInk').onclick=()=>{if(!selecting)setSelectionMode(true);else $('selectionHint').textContent='請按「套用調整」保留變更，或按「取消」。';};
+$('selApply').onclick=finishSelection;$('selReset').onclick=resetSelection;$('selCancel').onclick=cancelSelection;
+$('selReselect').onclick=()=>{discardSelection();$('selectionHint').textContent=selPrompt;};
+for(const [id,dx,dy] of [['selLeft',-2,0],['selRight',2,0],['selUp',0,-2],['selDown',0,2]])$(id).onclick=()=>moveSelection(dx,dy);
+$('selScale').addEventListener('input',()=>{const s=selection;if(s)adjustSelection(s.cx,s.cy,Number($('selScale').value)/100,s.angle);});
+$('selAngle').addEventListener('input',()=>{const s=selection;if(s)adjustSelection(s.cx,s.cy,s.scale,Number($('selAngle').value));});
+$('g233').onclick=()=>checked('s233',selStats.move,'233 通過｜已套用框選筆跡的位置調整。','請完整框選其中一個字，移動，再按套用調整。');
+$('g234').onclick=()=>checked('s234',selStats.scale&&selStats.rotate,'234 通過｜已套用筆跡縮放及旋轉。','請框選、改變大小及角度，再按套用調整。');
+$('g235').onclick=()=>checked('s235',selStats.cancel&&selStats.undone&&selStats.redone,'235 通過｜已操作局部調整的取消、復原與重做。','請套用後復原及重做，再框選調整一個字並取消。');
+
+restoreGrid();renderGrid();
+warmBrush();renderPalette();updateControls();
+</script>
+</body>
+</html>
