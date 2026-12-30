@@ -1655,7 +1655,7 @@ const sw349Restored=localStorage.getItem(SW349_RESTORE)!==null;
 let sw349Lease=false,sw349Release=null,sw349Booted=false,sw349Ready=false,sw349Stopped=false,sw349Starting=false,sw349Transfer=null;
 const sw349NativeFetch=window.fetch.bind(window);
 const sw349Worker='https://sticker-r2-test.wpf610.workers.dev';
-function sw349Path(method,path){return ['GET','POST'].includes(method)&&(path==='/sync-formal'||/^\/asset-formal\?sha=[a-f0-9]{64}$/.test(path))}
+function sw349Path(method,path){return ['GET','POST'].includes(method)&&(path==='/sync-formal'||method==='POST'&&path==='/delete-formal-144'||/^\/asset-formal\?sha=[a-f0-9]{64}$/.test(path))}
 window.fetch=function(input,init){const raw=typeof input==='string'?input:input instanceof URL?input.href:input?.url;let u;try{u=new URL(raw,location.href)}catch{}if(u?.origin===sw349Worker)return Promise.reject(Error('本版僅允許作品安全同步；其他雲端操作暫停。'));return sw349NativeFetch(input,init)};
 function sw349Banner(msg,tone=''){const n=document.getElementById('sw349Banner');if(n){n.textContent=String(msg).replace(/^349｜/,"");n.dataset.tone=tone}}
 function sw349Fail(msg){sw349Stopped=true;sw349Ready=false;sw349Banner('349｜安全停止：'+msg+'。本機資料保留，請截圖給小樂。','error');document.getElementById('app').inert=true}
@@ -1737,7 +1737,9 @@ async function sw349VerifyStartup(){
 function sw349AuthGuard(uid){if(!sw349Ready||!sw349Lease||sw349Stopped||!s110Enabled||!sw349Approved(uid)||s110User?.uid!==uid||s110Auth?.currentUser?.uid!==uid)throw Error('登入或同步已變更，保留本機與待辦')}
 async function sw349HTTP(method,path,uid,body,baseRevision=null){
  sw349AuthGuard(uid);if(!sw349Path(method,path))throw Error('本版僅開放作品同步');
- if(method==='POST'){
+ if(method==='POST'&&path==='/delete-formal-144'){
+  const q=sw350DeletePermit;if(!q||q.uid!==uid||q.body!==body||q.sent)throw Error('未經本人確認，不允許移除作品');q.sent=true;
+ }else if(method==='POST'){
   const q=sw349Transfer;if(!q||q.uid!==uid)throw Error('未經安全核對，不允許發布');
   if(path==='/sync-formal'){
    if(q.manifestSent||body?.base!==q.base.revision||body?.manifest!==q.pending.manifest)throw Error('發佈範圍不符');q.manifestSent=true;
@@ -1783,7 +1785,7 @@ async function sw349Sync(){
   if(!remote.revision)throw Error('空白雲端，本版不自動初始化');
   const emptyHash=await s110HashString('[]');
   if(base?!(await sw161Clean(base,start)):rows.length!==0||start!==emptyHash)throw Error('本機有未同步作品或草稿，保留兩端');
-  if(rows.some(r=>!remote.manifest.projects.some(p=>p.id===r.id)))throw Error('雲端缺少本機作品，保留兩端');
+  sw350RemovalAllowed(rows,remote,base);
   const fresh=await sw349Remote(uid);if(!sw349SameRemote(remote,fresh))throw Error('雲端接收前已變動');
   sw110Status('正在安全接收另一台裝置的作品…');
   await s110Receive(uid,remote,start,base,base&&start!==base.rawHash?{pendingHash:null,comparison:{viewOnlyVerified:true}}:null);
@@ -1791,6 +1793,138 @@ async function sw349Sync(){
  }catch(e){sw110Status('同步暫停：'+e.message+'。本機資料與待辦保留。','error','SYNC_BLOCKED',{reason:e.message});sw349Banner('349｜'+e.message+'；不會直接覆蓋。','error')}
  finally{sw349Transfer=null;s110Busy=false}
 }
+// Optional, explicitly confirmed cabinet cleanup. All deletion requests are bound to
+// the user's verified whole-cabinet file and a fresh formal cloud CAS revision.
+let sw350DeletePermit=null,sw350Plan=null,sw350Working=false;
+function sw350Assert(v,msg){if(!v)throw Error(msg)}
+function sw350RemovalAllowed(localRows,remote,base){
+ const missing=localRows.filter(r=>!remote.manifest.projects.some(p=>p.id===r.id));
+ if(!missing.length)return [];
+ sw350Assert(base?.uid&&base.sw164Manifest&&remote.revision>base.revision,'缺少可信的作品移除基準');
+ return missing.map(r=>{
+  const old=base.sw164Manifest.projects.find(p=>p.id===r.id);
+  const hits=remote.archived.filter(a=>a.id===r.id);
+  const a=hits[0];
+  sw350Assert(old&&old.title===r.title&&hits.length===1&&a.deleted===true&&a.title===old.title&&Number.isSafeInteger(a.archivedRevision)&&a.archivedRevision>base.revision&&a.archivedRevision<=remote.revision&&sw349Hash(a.proof),'雲端缺少本機作品或移除證明不符，保留兩端');
+  return a;
+ });
+}
+async function sw350CutManifest(m,id){
+ const projects=m.projects.filter(p=>p.id!==id);
+ sw350Assert(projects.length===m.projects.length-1&&projects.length>=1,'至少保留一套作品');
+ const refs=new Set([...m.fonts,...m.accents].map(a=>a.sha));
+ function walk(v){if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset'))refs.add(v.$asset);else for(const x of Object.values(v))walk(x)}}
+ for(const p of projects)walk(p.work);
+ const next=s110Canon({format:m.format,active:m.active===id?projects[0].id:m.active,projects,assets:m.assets.filter(a=>refs.has(a.sha)),fonts:m.fonts,accents:m.accents});
+ return {...next,hash:await s110HashString(JSON.stringify(next))};
+}
+async function sw350StartCheck(){
+ sw350Assert(sw349Ready&&sw349Lease&&s110Enabled&&s110User&&navigator.onLine,'請先登入並啟用同步');
+ const uid=s110User.uid;sw349AuthGuard(uid);
+ const {base,rows}=await sw349LocalBase(uid);
+ sw350Assert(base&&rows.length>1&&!await dbGet('work',S110_PENDING),'請先完成作品同步');
+ const start=await s110LocalHash();
+ sw350Assert(await sw161Clean(base,start),'本機有未同步草稿，請先保存');
+ const remote=await sw349Remote(uid);
+ sw350Assert(remote.revision===base.revision&&remote.manifest.hash===base.hash,'雲端有更新，請先完成同步');
+ return {uid,base,rows,start,remote};
+}
+async function sw350ValidateBackup(result,local){
+ sw350Assert(result?.summary&&sw349Hash(result.summary.seal)&&result.raw?.projects&&result.summary.pending===false,'請選已完成同步時下載的整櫃備份');
+ sw350Assert(await s110HashString(s110Raw(result.raw.projects.map(s110Row)))===local.base.rawHash,'備份作品和目前已保存作品不同，請重新備份');
+ return result.summary.seal;
+}
+async function sw350DeleteSelected(local,ids,seal,onProgress=()=>{}){
+ sw349AuthGuard(local.uid);
+ sw350Assert(sw349Hash(seal)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length&&local.rows.length-ids.length>=1&&ids.every(id=>local.rows.some(r=>r.id===id)),'未選作品或保留作品不足');
+ let r=local.remote;
+ const initialRemote=r,done=[];
+ for(const id of ids){
+  sw349AuthGuard(local.uid);
+  sw350Assert(await sw161Clean(local.base,await s110LocalHash())&&!await dbGet('work',S110_PENDING),'本機有新修改，已停止整理');
+  const fresh=await sw349Remote(local.uid);
+  sw350Assert(sw349SameRemote(fresh,r),'雲端作品已改變，已停止整理');
+  const p=r.manifest.projects.find(p=>p.id===id);
+  sw350Assert(p,'指定作品不存在');
+  const expected=await sw350CutManifest(r.manifest,id);
+  const projectDigest=await s110HashString(JSON.stringify(p));
+  const proof=await s110HashString(JSON.stringify(s110Canon({format:'SWCB350_BACKUP_DELETE_V1',seal,id,revision:r.revision,hash:r.manifest.hash,projectDigest})));
+  const body={id,base:r.revision,hash:r.manifest.hash,projectDigest,proof,confirm:'PERMANENT_DELETE'};
+  sw350DeletePermit={uid:local.uid,body,sent:false};
+  onProgress(done.length,ids.length);
+  try{
+   const reply=await s110Http('POST','/delete-formal-144',local.uid,body);
+   sw350Assert(['DELETED','DELETED_CLEANUP_PENDING'].includes(reply.status),'雲端尚未確認移除');
+  }finally{sw350DeletePermit=null}
+  const back=await sw349Remote(local.uid);
+  sw350Assert(back.revision===r.revision+1&&back.manifest.hash===expected.hash&&back.archived.some(a=>a.id===id&&a.deleted===true&&a.proof===proof&&a.archivedRevision===back.revision),'移除回讀未確認，請勿重複操作');
+  done.push(id);r=back;
+ }
+ // All surviving cloud records (including assets references) were checked after each exact projection.
+ sw350Assert(r.manifest.projects.length===initialRemote.manifest.projects.length-done.length,'移除數量不符');
+ return r;
+}
+function sw350Msg(t,tone=''){const n=document.getElementById('sw350Status');if(n){n.textContent=t;n.dataset.tone=tone}}
+function sw350Lock(on){
+ sw350Working=on;
+ for(const id of ['sw350Backup','sw350Apply','sw146Close','sw110Login','sw110Logout','sw110Enable']){
+  const n=document.getElementById(id);if(n){if(on){n.dataset.sw350Before=String(n.disabled);n.disabled=true}else if(n.dataset.sw350Before!==undefined){n.disabled=n.dataset.sw350Before==='true';delete n.dataset.sw350Before}}
+ }
+}
+function sw350Clear(){
+ sw350Plan=null;
+ document.getElementById('sw350List').replaceChildren();
+ document.getElementById('sw350Apply').hidden=true;
+}
+async function sw350Prepare(files){
+ if(sw350Working||!files?.[0])return;
+ sw350Clear();
+ if(!storageReady||state.page==='wizard'&&state.step===2||sw165ChangingBlocked()){sw350Msg('請先回作品櫃，等儲存與同步完成，再整理。','error');return}
+ sw350Lock(true);s110Busy=true;document.getElementById('app').inert=true;
+ try{
+  await storageWrite;await s110QueueTail;
+  sw350Msg('正在核對備份及作品清單…');
+  const local=await sw350StartCheck();
+  const verified=await window.sw350InspectBackup(files[0]);
+  const seal=await sw350ValidateBackup(verified,local);
+  const list=document.getElementById('sw350List');
+  for(const p of local.remote.manifest.projects){
+   const row=document.createElement('label');row.className='sw350-row';
+   const box=document.createElement('input');box.type='checkbox';box.value=p.id;
+   const title=document.createElement('span');title.textContent=p.title||'未命名作品';
+   row.append(box,title);list.append(row);
+  }
+  sw350Plan={local,seal};document.getElementById('sw350Apply').hidden=false;
+  sw350Msg('備份已通過核對。請只勾選確定要移除的測試作品；沒勾選的作品將完整保留。','ok');
+ }catch(e){sw350Clear();sw350Msg(e.message+'。未移除任何作品。','error')}
+ finally{s110Busy=false;sw350Lock(false);document.getElementById('app').inert=false;document.getElementById('sw350Backup').value=''}
+}
+async function sw350Apply(){
+ if(sw350Working||!sw350Plan)return;
+ const {local,seal}=sw350Plan;
+ const ids=Array.from(document.querySelectorAll('#sw350List input:checked')).map(n=>n.value);
+ const titles=local.remote.manifest.projects.filter(p=>ids.includes(p.id)).map(p=>p.title);
+ const keep=local.remote.manifest.projects.filter(p=>!ids.includes(p.id)).map(p=>p.title);
+ if(!ids.length||keep.length<1){sw350Msg('請選擇要移除的作品，至少保留一套。','error');return}
+ if(!confirm('將永久移出 '+ids.length+' 套作品及其雲端專用素材：\n'+titles.join('\n')+'\n\n完整保留 '+keep.length+' 套：\n'+keep.join('\n')+'\n\n備份已核對。確定整理？'))return;
+ if(sw165ChangingBlocked()){sw350Msg('請先等儲存或同步完成。','error');return}
+ sw350Lock(true);s110Busy=true;document.getElementById('app').inert=true;let done=false;
+ try{
+  await storageWrite;await s110QueueTail;
+  const again=await sw350StartCheck();
+  sw350Assert(again.uid===local.uid&&again.base.rawHash===local.base.rawHash&&sw349SameRemote(again.remote,local.remote),'清單已變更，請重新選擇');
+  await sw350DeleteSelected(again,ids,seal,(n,total)=>sw350Msg('正在整理 '+(n+1)+' / '+total+' 套作品，請勿關閉頁面…'));
+  done=true;sw350Clear();sw350Msg('雲端移除已確認，正在更新本機作品櫃…');
+ }catch(e){sw350Clear();sw350Msg('整理已停止：'+e.message+'。可能已有部分完成，請先檢查同步，不要重複刪除。','error')}
+ finally{s110Busy=false;sw350DeletePermit=null;sw350Lock(false);document.getElementById('app').inert=false}
+ await sw349Sync();
+ if(done){
+  const rows=await s110Rows(false);
+  const ok=rows.every(r=>!ids.includes(r.id))&&s110El('sw110Status').dataset.tone==='ok';
+  sw350Msg(ok?'已移出 '+ids.length+' 套作品，保留 '+keep.length+' 套。另台裝置同步後也會更新。':'雲端已確認移除；本機同步待確認，請保留備份。',ok?'ok':'error');
+ }
+}
+
 </script>
 </head><body>
 <style>
@@ -1842,7 +1976,7 @@ async function sw349Sync(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.87（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.88（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -1873,7 +2007,13 @@ async function sw349Sync(){
   <p class="sw114-info">儲存作品後自動同步；等右上角顯示「已同步・可換裝置」再換裝置。請避免兩台同時修改；若兩邊有不同變更，會暫停同步並保留資料。</p>
   <div class="sw114-actions"><button type="button" class="sw114-main" onclick="sw114CheckSync()">立即檢查同步</button><button id="sw161MergeQuick" type="button" hidden onclick="sw160Merge()">保留兩邊作品並同步</button><button id="sw145RecoveryQuick" type="button" hidden onclick="sw111Receive158()">接收雲端新版（自動備份本機）</button></div>
  </details></section>
- <section class="sw114-section" aria-labelledby="sw114StorageTitle"><details class="sw196-group"><summary id="sw114StorageTitle">📦 雲端空間</summary>
+ <section class="sw114-section"><details class="sw196-group"><summary id="sw350Title">🧹 整理測試作品</summary>
+<p>選擇剛下載的整櫃備份，核對後勾選要移除的測試作品。未勾選的作品不會刪除；請讓另一台裝置先完成同步並關閉編輯頁面。</p>
+<label class="sw350-file">選擇整櫃備份<input type="file" id="sw350Backup" accept=".json,application/json" onchange="sw350Prepare(this.files)"></label>
+<div id="sw350List"></div><p id="sw350Status" role="status" aria-live="polite"></p>
+<button id="sw350Apply" type="button" hidden onclick="sw350Apply()">確認整理所勾選的作品</button>
+</details></section>
+<section class="sw114-section" aria-labelledby="sw114StorageTitle"><details class="sw196-group"><summary id="sw114StorageTitle">📦 雲端空間</summary>
   <p id="sw145CapacitySimple">尚未確認目前素材容量</p><div class="sw114-actions"><button type="button" id="sw119Read" onclick="sw119Capacity()">更新容量</button></div><p id="sw119CapacityWarning" class="sw119-status" hidden></p><p id="sw119CapacityStatus" role="status" class="sw119-status">尚未讀取。請先登入並啟用同步。</p><details><summary>容量詳細資料</summary><p id="sw110Quota">雲端素材預留：尚未確認</p>
   <div id="sw119Metrics" class="sw119-grid" hidden></div>
   <p id="sw119CapacityMeta" class="sw114-info"></p>
@@ -2077,7 +2217,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
   </div>
  </section>
 </dialog>
-<style>#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw145RecoveryQuick,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.87</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw145RecoveryQuick,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.88</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -10932,7 +11072,7 @@ async function s110Receive(uid,remote,startHash,base,recovery=null){
  for(const f of fonts){const face=new FontFace('SW_'+f.id,await f.blob.arrayBuffer());await face.load();}
  for(const a of accents){const img=new Image();img.src=a.source;await img.decode();}
  const oldRows=await s110Rows(false),oldRaw=s110Raw(oldRows),archivedMissing=oldRows.filter(r=>!rows.some(n=>n.id===r.id));
- if(archivedMissing.length)throw Error('本機有雲端未包含且無有效封存紀錄的作品，停止覆蓋');
+ const removed350=sw350RemovalAllowed(oldRows,remote,base);
  const expectedSavedHash=recovery?.expectedSavedHash??(!recovery||recovery.comparison?.viewOnlyVerified?(base?.rawHash||await s110HashString('[]')):null);
  if(expectedSavedHash!==null&&await s110HashString(oldRaw)!==expectedSavedHash)throw Error('接收前作品櫃已變更；保留兩邊作品');
  const chars=state.characters||[];
@@ -10967,7 +11107,8 @@ async function s110Receive(uid,remote,startHash,base,recovery=null){
  let reason=null;
  function writeAll(){
   if(recovery){os.put(archive,archiveKey);os.put(archive.archiveIndex,'sw111-recovery-index');os.delete(S110_PENDING);}
-  // 349 refuses every remote removal; there is no project deletion on receive.
+  // Verified server deletion receipt only; save the exact previous record atomically before removing it from the cabinet.
+  for(const a of removed350){const prior=savedCheck.result.find(r=>r.id===a.id);if(!prior){reason=Error('找不到待保護的作品');tx.abort();return;}os.put({format:'SWCB350_LOCAL_REMOVED_V1',receipt:a,project:prior},'sw350-removed-'+a.id+'-'+a.archivedRevision);proj.delete(a.id);}
   for(const f of fonts)if(!existingFonts349.has(f.id))tx.objectStore('fonts').put(f);for(const a of accents)if(!existingAccents349.has(a.id))tx.objectStore('accents').put(a);
   for(const r of hydratedRows){if(unchanged349.has(r.id))continue;proj.put({id:r.id,title:r.title,updatedAt:r.id===m.active?Date.now():Date.now()-1,work:r.work});}
   os.put(data,'current');os.put(meta,S110_META);
@@ -11823,7 +11964,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.87',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.88',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -20671,6 +20812,7 @@ window.sw335ResumeTrial=sw335ResumeTrial;
 
 
 window.sw329Inspect=previewCabinet;
+window.sw350InspectBackup=file=>inspect(file,true);
 window.sw326Download=download;window.sw326Verify=verify;
 // Read-only whole-cabinet snapshot for the separate cloud backup route.
 // FIX3: preserve the original snapshot and guard, classify known safe errors.
@@ -21439,4 +21581,4 @@ document.querySelectorAll('#sw110Panel [data-sw320-engineering]').forEach(n=>{n.
 #sw110Panel .sw114-section button:not([hidden]){min-height:40px}
 #sw110Panel .sw114-info{line-height:1.65}
 @media(max-width:600px){header .sw-version{font-size:12px}header .sw-header-controls{flex-wrap:wrap}}
-</style></body></html>
+</style><style>#sw350List{display:grid;gap:6px;margin:12px 0}.sw350-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #ccd8ce;border-radius:9px;overflow-wrap:anywhere}.sw350-row input{flex-shrink:0}.sw350-file{display:grid;gap:8px}#sw350Apply{background:#9a4140;color:white;border-color:#9a4140}#sw350Status[data-tone="error"]{color:#9a4140}#sw350Status[data-tone="ok"]{color:#366747}</style></body></html>
