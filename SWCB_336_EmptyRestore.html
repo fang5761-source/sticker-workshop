@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>貼圖小工坊｜336 空白裝置還原</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif;color:#263c32;background:#eef2eb;font-size:17px}
+*{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,44px)}main{max-width:650px;margin:auto;background:#fefdf9;padding:clamp(18px,4vw,34px);border:1px solid #d7dfd4;border-radius:18px}
+header{border-bottom:1px solid #dbe4d8;margin-bottom:20px;padding-bottom:15px}h1{font-size:1.4rem;margin:8px 0 0;line-height:1.35}h2{font-size:1.1rem;margin:0 0 10px}.brand{font-weight:700;color:#527b64}.hint{color:#596d60;font-size:.96rem;line-height:1.6}
+button{font:inherit;font-weight:700;border:none;border-radius:12px;padding:16px 14px;cursor:pointer;width:100%;background:#537e65;color:#fff}button:disabled{background:#a9bab0;cursor:not-allowed}
+[hidden]{display:none!important}
+.status{padding:14px 16px;border-left:5px solid #8fadb1;background:#eff2ec;border-radius:10px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;margin:16px 0}
+.status[data-tone=ok]{border-color:#507d63;background:#e1f1e6;color:#284c3b}
+.status[data-tone=pending]{border-color:#bf9446;background:#fff3d8;color:#72511e}
+.status[data-tone=error]{border-color:#b45657;background:#fae8e6;color:#883f3e}
+progress{width:100%;height:8px;margin:10px 0 2px;accent-color:#537e65}
+.details{border-top:1px solid #dbe4d8;padding-top:12px;margin-top:20px;color:#576b60;line-height:1.5}summary{cursor:pointer;font-weight:600}
+label{display:flex;align-items:flex-start;gap:10px;margin:16px 0;font-size:1rem;line-height:1.5}input[type=checkbox]{margin-top:4px;width:19px;height:19px;accent-color:#537e65;flex-shrink:0}code{overflow-wrap:anywhere}
+</style></head><body><main>
+<header><div class="brand">🌿 貼圖小工坊</div><h1>336｜空白裝置正式還原（測試）</h1></header>
+<p class="hint">僅在全新的瀏覽器個人資料中使用。這裡只還原本機備份，不會登入、啟用同步或連接雲端。</p>
+<p id="status" class="status" role="status" aria-live="polite" data-tone="pending">正在檢查這個瀏覽器是否為空白環境…</p>
+<div id="actions" hidden>
+<label><input id="consent" type="checkbox">這是全新且專用的瀏覽器個人資料，目前沒有開啟其他貼圖小工坊頁面。</label>
+<button id="choose" type="button" disabled>336｜選擇整櫃備份</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<progress id="progress" value="0" max="6" aria-label="還原進度" hidden></progress>
+<p id="note" class="hint" hidden></p>
+<details class="details" id="detail" hidden><summary>小樂進階說明</summary><code id="code"></code></details>
+</main>
+<script>
+'use strict';
+function usedCustomFontIds(work){const ids=new Set();const add=l=>{const id=l?.fontFamily;if(typeof id==='string'&&id.startsWith('custom_'))ids.add(id)};
+ add({fontFamily:work.testFontFamily});(work.extraLayers||[]).forEach(add);
+ Object.values(work.stickerEdits||{}).forEach(v=>{add({fontFamily:v.testFontFamily});(v.extraLayers||[]).forEach(add)});
+ // 後悔快照裡的原字型仍可能被還原使用，不能提前刪除或漏出備份。
+ Object.values(work.batchTextStyleUndo?.items||{}).forEach(item=>{const f=item?.before?.testFontFamily;if(f?.had)add({fontFamily:f.value});});
+ return [...ids];
+}
+
+function usedMyAccentIds(work){const found=new Set(),scan=ls=>(ls||[]).forEach(l=>{if(l.kind==='accent'&&l.accentType==='custom'&&l.accentVariant)found.add(l.accentVariant);});
+ scan(work.extraLayers);Object.values(work.stickerEdits||{}).forEach(edit=>scan(edit.extraLayers));
+ return [...found];
+}
+
+const CHARACTER_RHYTHMS={bounce:'俏皮跳跳',sweet:'撒嬌歪歪',cheer:'活潑歡呼',soft:'微微可愛'};
+function textRecipeSafeName(name){return String(name??'').trim().slice(0,32);}
+function textRecipeClamp(n,min,max,def){return Number.isFinite(Number(n))?Math.min(max,Math.max(min,Number(n))):def;}
+function textRecipeFromData(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const name=textRecipeSafeName(raw.name),id=String(raw.id||'');
+ if(!name||!/^tr_[a-z0-9_]{8,40}$/i.test(id))return null;
+ const rhythm=Object.hasOwn(CHARACTER_RHYTHMS,raw.charRhythm)?raw.charRhythm:'none';
+ const pattern=Array.isArray(raw.charScalePattern)?raw.charScalePattern.slice(0,120).map(x=>textRecipeClamp(x,60,180,100)):[];
+ return {
+  id,name,fontFamily:typeof raw.fontFamily==='string'&&raw.fontFamily.length<90?raw.fontFamily:'rounded',
+  boldness:textRecipeClamp(raw.boldness,0,3,0),
+  textScaleX:textRecipeClamp(raw.textScaleX,70,150,100),textScaleY:textRecipeClamp(raw.textScaleY,70,150,100),
+  textSkew:textRecipeClamp(raw.textSkew,-20,20,0),spacing:textRecipeClamp(raw.spacing,-4,20,0),
+  curve:textRecipeClamp(raw.curve,-100,100,0),charLayout:raw.charLayout==='stagger'?'stagger':'normal',
+  charRhythm:rhythm,charRhythmStrength:textRecipeClamp(raw.charRhythmStrength,0,100,65),
+  charScalePattern:pattern,savedAt:textRecipeClamp(raw.savedAt,0,Date.now()+86400000,Date.now())
+ };
+}
+function cleanTextRecipeBook(items){
+ const seen=new Set(),out=[];
+ for(const raw of Array.isArray(items)?items:[]){
+  const r=textRecipeFromData(raw);if(!r||seen.has(r.id))continue;
+  seen.add(r.id);out.push(r);if(out.length>=120)break;
+ }
+ return out;
+}
+
+function sw157Clean(d){
+ if(!d)return null;const recipe=textRecipeFromData(d.recipe);if(!recipe)return null;
+ const hex=(v,f)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
+ return {recipe,color:hex(d.color,'#a80b0b'),stroke:hex(d.stroke,'#ffffff'),size:textRecipeClamp(d.size,8,160,30),strokeWidth:textRecipeClamp(d.strokeWidth,0,30,5)};
+}
+
+function sw158ValidValue(v){
+ const obj=(x,keys)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===keys;
+ const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b, bool=x=>typeof x==='boolean';
+ const pen=(x,ids)=>x===null||obj(x,'brush,color,opacity,pressure,size,smooth')&&ids.includes(x.brush)&&typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color)&&int(x.size,2,120)&&int(x.opacity,10,100)&&int(x.smooth,0,100)&&bool(x.pressure);
+ if(!obj(v,'art,controls,eraser,letter'))return false;
+ const e=v.eraser,c=v.controls;
+ return pen(v.letter,['letter-round','letter-fine','letter-flex','letter-angle'])&&pen(v.art,['ink','pencil','pastel','crayon','dry','water'])&&
+ (e===null||obj(e,'mode,size')&&['hard','soft'].includes(e.mode)&&int(e.size,2,180))&&
+ (c===null||obj(c,'enabled,opacity,penOnly,size,style')&&bool(c.enabled)&&bool(c.penOnly)&&int(c.size,40,320)&&int(c.opacity,10,70)&&['square','cross','rice'].includes(c.style));
+}
+
+function sw158Clean(v){
+ if(!sw158ValidValue(v))throw Error('手繪預設資料格式不符');
+ // Canonical order for comparisons across devices.
+ const order=x=>x===null?null:Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]]));
+ return {art:order(v.art),controls:order(v.controls),eraser:order(v.eraser),letter:order(v.letter)};
+}
+
+function paletteHex(value){
+ let s=String(value??'').trim().toUpperCase();if(s.startsWith('#'))s=s.slice(1);
+ if(/^[0-9A-F]{3}$/.test(s))s=[...s].map(c=>c+c).join('');
+ return /^[0-9A-F]{6}$/.test(s)?'#'+s:null;
+}
+function paletteClean(values,max){return [...new Set((Array.isArray(values)?values:[]).map(paletteHex).filter(Boolean))].slice(0,max);}
+
+const SW166_TYPES=[
+ ['role','我的角色','🪪'],['brush','我的筆刷','🖌️'],['accent','我的裝飾','✦'],
+ ['font','我的字型','Aa'],['phrase','我的台詞','💬'],['color','我的色票','🎨'],['recipe','文字配方','✎']
+];
+const SW166_BRUSHES=[['ink','手繪線筆'],['pencil','色鉛筆'],['pastel','粉彩'],['crayon','蠟筆'],['dry','乾刷'],['water','水彩'],['letter-round','圓頭麥克筆'],['letter-fine','細字筆'],['letter-flex','彈性筆尖'],['letter-angle','斜角書寫筆']];
+const SW166_UNTAGGED=':sw166:untagged:';
+const SW166_META='material-catalog-meta-v1:';
+const sw166Scope=()=>SW166_META+(sw157Uid()?'uid:'+sw157Uid():'local');
+const sw166Text=(v,n=48)=>String(v??'').trim().slice(0,n);
+function sw166Tags(values){
+ if(!Array.isArray(values)||values.length>3000||values.some(t=>typeof t!=='string'))throw Error('收藏分類格式異常，已停止寫入');
+ return [...new Set(values.map(t=>sw166Text(t,32)).filter(t=>t&&t!=='未分類'&&t!==SW166_UNTAGGED))];
+}
+function sw166ItemTags(item){return sw166Tags(item.tags===undefined?(item.tag?[item.tag]:[]):item.tags);}
+// SWCB168: durable category redirects. A retired name is never silently recreated.
+function sw168Name(t){return typeof t==='string'&&t.length>0&&t.length<=32&&t===t.trim()&&t!=='未分類'&&t!==':sw166:untagged:';}
+function sw168Rules(raw){
+ if(raw===undefined)return [];
+ if(!Array.isArray(raw)||raw.length>3000)throw Error('分類管理資料異常');
+ const seen=new Set(),out=[];
+ for(const r of raw){
+  if(!r||Object.keys(r).sort().join(',')!=='from,to'||!sw168Name(r.from)||!(r.to===null||sw168Name(r.to)&&r.to!==r.from)||seen.has(r.from))throw Error('分類管理資料異常');
+  seen.add(r.from);out.push({from:r.from,to:r.to});
+ }
+ return out.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+}
+function sw168Resolver(rules){
+ const map=new Map(rules.map(r=>[r.from,r.to])),memo=new Map();
+ return name=>{
+  if(memo.has(name))return memo.get(name);
+  let at=name;const path=[],seen=new Map();
+  while(at!==null&&map.has(at)&&!memo.has(at)){
+   if(seen.has(at)){at=path.slice(seen.get(at)).sort()[0];break;}
+   seen.set(at,path.length);path.push(at);at=map.get(at);
+  }
+  if(memo.has(at))at=memo.get(at);
+  for(const p of path)memo.set(p,at);
+  memo.set(name,at);return at;
+ };
+}
+function sw168Normalize(v,rules=sw168Rules(v.categoryRules)){
+ const resolve=sw168Resolver(rules),convert=xs=>[...new Set(xs.map(resolve).filter(x=>x!==null))].sort();
+ const items=v.items.map(x=>{const tags=convert(x.tags);return {...x,tags,tag:tags[0]||''};});
+ const categories=convert([...v.categories,...items.flatMap(x=>x.tags)]);
+ return {...v,items,categories,categoryRules:rules};
+}
+function sw168MergeRules(base,local,remote){
+ const maps=[base,local,remote].map(v=>new Map(sw168Rules(v.categoryRules).map(r=>[r.from,r.to])));
+ const keys=[...new Set(maps.flatMap(m=>[...m.keys()]))],out=[];
+ for(const from of keys){
+  const [b,l,r]=maps.map(m=>m.get(from));let to;
+  if(l===r)to=l;else if(l===undefined)to=r;else if(r===undefined)to=l;else if(l===b)to=r;else if(r===b)to=l;else if(l===null||r===null)to=null;else to=[l,r].sort()[0];
+  if(to!==undefined)out.push({from,to});
+ }
+ return sw168Rules(out);
+}
+// Stable category identity: old names may be reused without reattaching retired memberships.
+const sw169Legacy=n=>'L:'+n;
+const sw169Id=id=>typeof id==='string'&&(id.startsWith('L:')&&sw168Name(id.slice(2))||/^N:[0-9a-f-]{36}$/.test(id));
+function sw169Graph(raw){
+ if(!Array.isArray(raw)||raw.length>3000)throw Error('分類識別格式異常');
+ const nodes=new Map();
+ for(const x of raw){
+  if(!x||Object.keys(x).sort().join(',')!=='history,id,name,to'||!sw169Id(x.id)||nodes.has(x.id)||!sw168Name(x.name)||!(x.to===null||x.to===''||sw169Id(x.to)&&x.to!==x.id)||!Array.isArray(x.history)||x.history.length>3000||x.history.some(n=>!sw168Name(n)))throw Error('分類識別格式異常');
+  nodes.set(x.id,{id:x.id,name:x.name,to:x.to,history:[...new Set(x.history)].sort()});
+ }
+ for(const x of nodes.values())if(x.to&& !nodes.has(x.to))throw Error('分類識別不完整');
+ // Normalize cycles; deterministic survivor, including concurrent opposite merges.
+ for(const x of nodes.values()){
+  let at=x;const path=[],seen=new Map();
+  while(at?.to){if(seen.has(at.id)){nodes.get(path.slice(seen.get(at.id)).sort()[0]).to='';break;}seen.set(at.id,path.length);path.push(at.id);at=nodes.get(at.to);}
+ }
+ const active=new Map();
+ for(const x of [...nodes.values()].sort((a,b)=>a.id<b.id?-1:1))if(x.to===''){if(active.has(x.name))x.to=active.get(x.name);else active.set(x.name,x.id);}
+ return [...nodes.values()].sort((a,b)=>a.id<b.id?-1:1);
+}
+function sw169Project(v,raw){
+ const categoryGraph=sw169Graph(raw),map=new Map(categoryGraph.map(x=>[x.id,x]));
+ const resolve=id=>{let x=map.get(id);if(!x)throw Error('素材分類識別不完整');while(x.to)x=map.get(x.to);return x.to===null?null:x.id;};
+ const items=v.items.map(x=>{
+  const ids=x.tagIds===undefined&&x.tags.length===0?[]:x.tagIds;
+  if(!Array.isArray(ids)||ids.length>3000||ids.some(id=>!sw169Id(id)))throw Error('素材分類識別異常');
+  const tagIds=[...new Set(ids.map(resolve).filter(Boolean))].sort(),tags=[...new Set(tagIds.map(id=>map.get(id).name))].sort();
+  return {...x,tagIds,tags,tag:tags[0]||''};
+ });
+ const categories=categoryGraph.filter(x=>x.to==='').map(x=>x.name).sort();
+ return {...v,items,categories,categoryGraph};
+}
+function sw169Migrate(v){
+ if(v.categoryGraph!==undefined)return sw169Project(v,v.categoryGraph);
+ const rules=sw168Rules(v.categoryRules),names=new Set([...v.categories,...v.items.flatMap(x=>x.tags),...rules.flatMap(r=>r.to===null?[r.from]:[r.from,r.to])]),m=new Map(rules.map(r=>[r.from,r.to]));
+ const graph=[...names].map(name=>({id:sw169Legacy(name),name,to:m.has(name)?m.get(name)===null?null:sw169Legacy(m.get(name)):'',history:[]}));
+ return sw169Project({...v,items:v.items.map(x=>({...x,tagIds:x.tags.map(sw169Legacy)}))},graph);
+}
+function sw169NeedsReuse(v,name){return !v.categories.includes(name)&&v.categoryGraph.some(x=>x.name===name||x.history.includes(name));}
+function sw169EnsureName(v,name,allowed){
+ const found=v.categoryGraph.find(x=>x.name===name&&x.to==='');if(found)return found.id;
+ const reuse=sw169NeedsReuse(v,name);if(reuse&&!allowed)throw Error('請先確認重新使用舊分類名稱');
+ const id=reuse?'N:'+globalThis.crypto.randomUUID():sw169Legacy(name);
+ v.categoryGraph.push({id,name,to:'',history:[]});v.categories.push(name);return id;
+}
+function sw169MergeGraph(base,local,remote){
+ const maps=[base,local,remote].map(v=>new Map(v.categoryGraph.map(x=>[x.id,x]))),ids=[...new Set(maps.flatMap(m=>[...m.keys()]))];
+ const pick=(b,l,r)=>l===r?l:l===b?r:r===b?l:[l,r].sort()[0];
+ return sw169Graph(ids.map(id=>{
+  const [b,l,r]=maps.map(m=>m.get(id));if(!l||!r)return l||r||b;
+  const name=pick(b?.name,l.name,r.name);
+  const to=l.to===r.to?l.to:l.to===b?.to?r.to:r.to===b?.to?l.to:l.to===null||r.to===null?null:l.to===''?r.to:r.to===''?l.to:[l.to,r.to].sort()[0];
+  return {id,name,to,history:[...new Set([...(b?.history||[]),...l.history,...r.history,...[b?.name,l.name,r.name].filter(n=>n&&n!==name)])].sort()};
+ }));
+}
+
+function sw168EditCategory(scope,from,to,mode,confirmed=false){
+ if(scope!==sw166Scope())throw Error('帳號已切換，請重新開啟收藏庫');
+ const record=sw167Read(scope),v=record.value,active=new Set(v.categories);
+ if(!active.has(from)||!sw168Name(from))throw Error('分類已變更，請重新選取');
+ if(mode==='delete'){to=null;}
+ else if(mode==='rename'||mode==='merge'){
+  if(!sw168Name(to)||from===to)throw Error('請輸入不同的有效分類名稱');
+  if(mode==='rename'&&active.has(to))throw Error('名稱已存在，請改用「合併」');
+  if(mode==='merge'&&!active.has(to))throw Error('合併目標已變更，請重新選取');
+  if(mode==='rename'&&sw169NeedsReuse(v,to)&&!confirmed)throw Error('請先確認重新使用舊分類名稱');
+ }else throw Error('未知的分類操作');
+ const node=v.categoryGraph.find(x=>x.name===from&&x.to==='');
+ if(mode==='rename'){node.history.push(from);node.name=to;}else node.to=mode==='delete'?null:v.categoryGraph.find(x=>x.name===to&&x.to==='').id;
+ const value=sw169Project(v,v.categoryGraph);
+ sw167Write(scope,{...record,value});sw167Changed();
+ return value;
+}
+
+function sw166CleanMeta(raw){
+ if(raw===null)return sw167Empty();
+ const obj=JSON.parse(raw);
+ if(obj?.format!=='SW166_META_V1'||!Array.isArray(obj.items)||obj.items.length>3000)throw Error('收藏設定格式異常，已停止寫入');
+ const seen=new Set(),items=[];
+ for(const v of obj.items){
+  if(!v||typeof v.key!=='string'||v.key.length>300||!SW166_TYPES.some(t=>v.key.startsWith(t[0]+':'))||seen.has(v.key))throw Error('收藏設定識別異常，已停止寫入');
+  seen.add(v.key);const tags=sw166ItemTags(v);items.push({...(v.tagIds!==undefined?{tagIds:v.tagIds}:{}),key:v.key,alias:sw166Text(v.alias),tag:tags[0]||'',tags,favorite:v.favorite===true,favoriteKnown:v.favoriteKnown===true||v.favorite===true,hidden:v.hidden===true,used:Number.isSafeInteger(v.used)&&v.used>=0?v.used:0});
+ }
+ const categories=[...new Set([...(Array.isArray(obj.categories)?obj.categories.map(t=>sw166Text(t,32)):[]),...items.flatMap(x=>x.tags)].filter(t=>t&&t!=='未分類'&&t!==SW166_UNTAGGED))];
+ if(categories.length>3000)throw Error('分類數量異常，已停止寫入');
+ return sw169Migrate({format:'SW166_META_V1',items,categories,categoryRules:sw168Rules(obj.categoryRules),...(obj.categoryGraph!==undefined?{categoryGraph:obj.categoryGraph}:{})});
+}
+
+function sw139BlobFromData(src,limit=12*1024*1024){
+ if(typeof src!=='string'||src.length>limit*1.38+100)throw Error('原稿素材大小超出限制');
+ const m=/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(src);if(!m)throw Error('原稿素材格式不符');
+ const raw=atob(m[2]),b=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)b[j]=raw.charCodeAt(j);return {type:m[1],bytes:b};
+}
+async function sw139HashBytes(data){const d=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');}
+async function sw139VerifyImage(src,hash,w,h,limit){
+ const b=sw139BlobFromData(src,limit);if(await sw139HashBytes(b.bytes)!==hash)throw Error('手繪素材完整性檢查未通過');
+ const im=await loadPhoto(src);if((w&&im.naturalWidth!==w)||(h&&im.naturalHeight!==h)||!im.naturalWidth||!im.naturalHeight)throw Error('手繪素材尺寸錯誤');return im;
+}
+function sw139PacketMeta(r){return {format:r.format,rev:r.rev,width:r.width,height:r.height,layers:r.layers.map(l=>({key:l.key,visible:l.visible,hash:l.hash,controls:l.controls,preview:l.preview})),reference:r.reference?{hash:r.reference.hash,visible:r.reference.visible,x:r.reference.x,y:r.reference.y,zoom:r.reference.zoom}:null,active:r.active,caption:r.caption,decor:r.decor,styleExport:r.styleExport,previewHash:r.previewHash};}
+async function sw139ValidateRow(r,expected){
+ if(!r||r.format!=='SWCB_HANDDRAW_V1'||r.slot!=='A'||r.width!==1110||r.height!==960||!Number.isSafeInteger(r.rev)||r.rev!==expected||!Array.isArray(r.layers)||r.layers.length<3||r.layers.length>13)throw Error('手繪格式或版本不符');
+ const keys=r.layers.map(l=>l.key);if(new Set(keys).size!==keys.length||!['main','decor','text'].every(k=>keys.includes(k))||keys.some(k=>!(/^(main|decor[2-6]?|text[2-6]?)$/).test(k))||!keys.includes(r.active)||!keys.includes(r.caption)||!keys.includes(r.decor))throw Error('圖層結構不完整');
+ if(JSON.stringify(r).length>86*1024*1024)throw Error('單張原稿超出容量，未覆蓋您的作品');
+ for(const l of r.layers){if(typeof l.visible!=='boolean'||(l.png===null&&l.hash!==null))throw Error('圖層資料不符');if(l.key.startsWith('text')&&(!l.controls||typeof l.preview!=='boolean'))throw Error('台詞造型不完整');if(l.png)await sw139VerifyImage(l.png,l.hash,1110,960,8000000);}
+ if(r.reference)await sw139VerifyImage(r.reference.blob,r.reference.hash,0,0,8000000);
+ const image=await sw139VerifyImage(r.preview,r.previewHash,370,320,3*1024*1024);
+ const digest=await sw139HashBytes(new TextEncoder().encode(JSON.stringify(s110Canon(sw139PacketMeta(r)))));
+ return {image,digest};
+}
+
+function s110Canon(v){
+ if(Array.isArray(v))return v.map(s110Canon);
+ if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v).sort()){if(['__proto__','constructor','prototype'].includes(k))throw Error('不支援的備份欄位');if(v[k]!==undefined)o[k]=s110Canon(v[k]);}return o;}return v;
+}
+
+function loadPhoto(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('圖片無法載入'));im.src=src})}
+async function sw141ValidateHanddrawRows(rows){
+ let packets=0;
+ for(const r of rows)for(const [index,e] of Object.entries(r.work?.stickerEdits||{})){
+  const p=e?.handdraw;if(!p)continue;
+  if(!/^\d+$/.test(index)||Number(index)>=r.work.scripts.length||p.format!==SW139_KIND||typeof p.enabled!=='boolean'||p.safeVersion!==1||!p.row||!Number.isSafeInteger(p.row.rev)||p.row.rev<1)throw Error('手繪原稿資料格式不正確');
+  const checked=await sw139ValidateRow(p.row,p.row.rev);
+  if(checked.digest!==p.digest)throw Error('手繪原稿摘要不一致，資料未覆蓋');
+  packets++;
+ }
+ return packets;
+}
+
+const SW139_KIND="SWCB139_HANDDRAW_PACKET_V1";
+
+const FORMAT='SWCB326_LOCAL_CREATIVE_BACKUP_V1', LIMIT=300000000, META_LIMIT=32000000, ITEM_LIMIT=64000000, MAX_ASSETS=2000;
+const enc=new TextEncoder(), badKeys=/^(?:__proto__|prototype|constructor|password|passwd|api[_-]?key|gemini[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|session[_-]?token|oauth[_-]?token|client[_-]?secret|token|authorization|private[_-]?key|cookie|credentials)$/i;
+const need=(ok,msg)=>{if(!ok)throw Error(msg)};
+const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(x))),n=>n.toString(16).padStart(2,'0')).join('');
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const json=x=>JSON.stringify(x);
+const readJSON=(raw,label)=>{if(raw===null)return null;try{return JSON.parse(raw)}catch{throw Error(label+'無法讀取，請先保留原資料')}};
+const unique=(rows,label)=>{need(Array.isArray(rows),label+'格式不符');const seen=new Set();for(const x of rows){need(isObj(x)&&typeof x.id==='string'&&x.id.length>0&&x.id.length<=200&&!seen.has(x.id),label+'識別不符或重複');seen.add(x.id)}return seen};
+const b64=bytes=>{const a=[];for(let i=0;i<bytes.length;i+=8192)a.push(String.fromCharCode(...bytes.subarray(i,i+8192)));return btoa(a.join(''))};
+function checkSources(s){
+ const f=unique(s.fonts,'字型庫'),a=unique(s.accents,'PNG 裝飾庫');unique(s.projects,'作品櫃');need(s.projects.every(p=>isObj(p.work)),'作品櫃含不完整作品');
+ for(const row of s.fonts)need(row.blob instanceof Blob&&row.blob.size>0,'有字型檔未保存完整');
+ for(const row of s.accents)need(typeof row.source==='string'&&/^data:image\/png[;,]/i.test(row.source),'有 PNG 裝飾未保存完整');
+ for(const w of [...s.projects.map(x=>x.work),s.live,s.storedCurrent].filter(x=>x!=null)){
+  need(isObj(w),'有作品格式無法辨識');
+  for(const id of usedCustomFontIds(w))need(f.has(id),'有作品引用的自訂字型不在本機字型庫');
+  for(const id of usedMyAccentIds(w))need(a.has(id),'有作品引用的 PNG 裝飾不在本機裝飾庫');
+ }
+}
+async function pack(raw,at,sealOnly=false){
+ checkSources(raw);
+ let total=0,nodes=0;const assets=[],byText=new Map(),seen=new Set();
+ async function add(kind,type,data){
+  need(typeof data==='string'&&data.length<=ITEM_LIMIT,'單一素材太大，請保留原資料');
+  const key=kind+'\0'+type,byValue=byText.get(key)||new Map();byText.set(key,byValue);
+  if(byValue.has(data))return {$sw326Asset:byValue.get(data)};
+  const bytes=enc.encode(data).length;total+=bytes;
+  need(total<=LIMIT-1000000&&assets.length<MAX_ASSETS,'備份超出本版安全容量，請勿清除原資料');
+  const id=assets.length,sha256=await digest(data);assets.push({id,kind,type,bytes,sha256,data});byValue.set(data,id);return {$sw326Asset:id};
+ }
+ async function walk(v,depth=0){
+  need(depth<=90&&++nodes<=1000000,'備份資料層級或數量超出限制');
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number'){need(Number.isFinite(v),'備份含非有限數值');return v}
+  if(typeof v==='string'){need(!/^blob:/i.test(v),'資料含尚未保存的暫時圖片，請先儲存');return /^data:/i.test(v)||v.length>65536?add('text','',v):v}
+  if(v instanceof Blob){need(v.size<=47000000,'字型或素材太大');return add('blob',v.type,b64(new Uint8Array(await v.arrayBuffer())))}
+  need(v&&typeof v==='object','備份含無法保存的資料格式');
+  if(v instanceof Uint8Array){need(v.byteLength<=47000000,'素材太大');return add('bytes','',b64(v))}
+  need(!seen.has(v),'備份含循環資料');seen.add(v);
+  let out;if(Array.isArray(v)){out=[];for(const x of v)out.push(await walk(x,depth+1))}
+  else{need(Object.prototype.toString.call(v)==='[object Object]','備份含未知物件格式');out=Object.create(null);for(const k of Object.keys(v).sort()){need(!badKeys.test(k)&&k!=='$sw326Asset','資料含未支援或敏感欄位；停止備份，不會輸出');if(v[k]!==undefined)out[k]=await walk(v[k],depth+1)}}
+  seen.delete(v);return out;
+ }
+ const data=await walk(raw),index=assets.map(({data,...a})=>a);
+ const meta={format:FORMAT,createdAt:at,data,index};const mt=json(meta);need(enc.encode(mt).length<=META_LIMIT,'備份清單過大，請保留原資料');
+ const seal=await digest(mt);
+ // A verified-source round trip only needs its canonical seal, not another giant file.
+ if(sealOnly===true)return {seal,count:raw.projects.length,assetCount:assets.length,draft:raw.live!==null,pending:raw.status.pending||raw.status.blocked||raw.status.conflict};
+ // Blob parts avoid making a second giant concatenated JSON string.
+ const parts=['{"meta":',mt,',"sha256":',json(seal),',"assets":['];
+ for(let i=0;i<assets.length;i++){if(i)parts.push(',');parts.push(json(assets[i].data))}
+ parts.push(']}');const blob=new Blob(parts,{type:'application/json'});need(blob.size<=LIMIT,'備份超出本版安全容量');
+ return {blob,seal,count:raw.projects.length,assetCount:assets.length,draft:raw.live!==null,pending:raw.status.pending||raw.status.blocked||raw.status.conflict};
+}
+async function inspect(file,forTrial=false){
+ need(file&&file.size>0&&file.size<=LIMIT,'請選擇不超過 300 MB 的整櫃備份檔');
+ const root=readJSON(await file.text(),'備份檔');need(isObj(root)&&Object.keys(root).sort().join(',')==='assets,meta,sha256','不是完整的整櫃備份檔');
+ const m=root.meta;need(isObj(m)&&Object.keys(m).sort().join(',')==='createdAt,data,format,index'&&m.format===FORMAT&&typeof m.createdAt==='string'&&Number.isFinite(Date.parse(m.createdAt)),'不是本版整櫃備份檔');
+ const mt=json(m);need(enc.encode(mt).length<=META_LIMIT&&/^[a-f0-9]{64}$/.test(root.sha256)&&await digest(mt)===root.sha256,'備份清單核對不符');
+ need(Array.isArray(m.index)&&Array.isArray(root.assets)&&m.index.length===root.assets.length&&m.index.length<=MAX_ASSETS,'備份素材數量不符');
+ const used=new Set();let nodes=0;
+ function walk(v,depth=0){need(depth<=90&&++nodes<=1000000,'備份層級異常');if(!v||typeof v!=='object')return;if(Array.isArray(v)){for(const x of v)walk(x,depth+1);return}if(Object.hasOwn(v,'$sw326Asset')){const id=v.$sw326Asset;need(Object.keys(v).length===1&&Number.isInteger(id)&&id>=0&&id<m.index.length,'備份素材引用不符');used.add(id);return}for(const k of Object.keys(v)){need(!badKeys.test(k),'備份包含不安全欄位');walk(v[k],depth+1)}}
+ walk(m.data);need(used.size===m.index.length,'備份包含未引用素材');
+ let total=0;
+ for(let i=0;i<m.index.length;i++){
+  const a=m.index[i],d=root.assets[i];need(isObj(a)&&Object.keys(a).sort().join(',')==='bytes,id,kind,sha256,type'&&a.id===i&&['blob','bytes','text'].includes(a.kind)&&typeof a.type==='string'&&a.type.length<=200&&typeof d==='string'&&d.length<=ITEM_LIMIT&&/^[a-f0-9]{64}$/.test(a.sha256),'備份素材格式不符');
+  const n=enc.encode(d).length;total+=n;need(n===a.bytes&&total<=LIMIT&&await digest(d)===a.sha256,'備份素材核對不符');
+  if(a.kind!=='text')need(d.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(d),'備份二進位資料格式不符');
+ }
+ const d=m.data;need(isObj(d)&&Object.keys(d).sort().join(',')==='accents,fonts,live,preferences,projects,status,storedCurrent'&&isObj(d.preferences)&&isObj(d.status),'備份內容不完整');
+ unique(d.projects,'作品櫃');unique(d.fonts,'字型庫');unique(d.accents,'PNG 裝飾庫');
+ need(d.projects.every(p=>isObj(p.work))&&(d.live===null||isObj(d.live))&&(d.storedCurrent===null||isObj(d.storedCurrent)),'備份作品或草稿格式不符');
+ need(Object.keys(d.status).sort().join(',')==='blocked,conflict,pending,syncEnabled'&&Object.values(d.status).every(v=>typeof v==='boolean'),'備份狀態格式不符');
+ for(const f of d.fonts)need(isObj(f.blob)&&m.index[f.blob.$sw326Asset]?.kind==='blob','備份字型資料不符');
+ for(const a of d.accents)need(isObj(a.source)&&m.index[a.source.$sw326Asset]?.kind==='text'&&/^data:image\/png[;,]/i.test(root.assets[a.source.$sw326Asset]),'備份裝飾資料不符');
+ const summary={seal:root.sha256,count:d.projects.length,assetCount:m.index.length,draft:d.live!==null,pending:!!(d.status.pending||d.status.blocked||d.status.conflict),createdAt:m.createdAt,fontCount:d.fonts.length,accentCount:d.accents.length};
+ return forTrial===true?{summary,raw:sw330UnpackVerified(root)}:summary;
+}
+
+function sw330UnpackVerified(root){
+ const m=root.meta,decoded=[];
+ for(let i=0;i<m.index.length;i++){
+  const a=m.index[i],data=root.assets[i];
+  if(a.kind==='text'){need(a.type===''&&(!/^blob:/i.test(data))&&(/^data:/i.test(data)||data.length>65536),'還原文字素材不符');decoded.push(data);continue}
+  need(a.kind==='blob'||a.kind==='bytes','還原素材格式不符');
+  need(data.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(data),'還原二進位格式不符');
+  const pad=data.endsWith('==')?2:data.endsWith('=')?1:0;
+  const len=data.length/4*3-pad;need(len>=0&&len<=47000000,'還原素材容量不符');
+  const bytes=new Uint8Array(len);let offset=0;
+  // Decode in a multiple-of-four block to avoid a giant binary string.
+  for(let j=0;j<data.length;j+=32768){
+   const block=data.slice(j,j+32768),bin=atob(block);
+   need(btoa(bin)===block&&offset+bin.length<=len,'還原二進位編碼不符');
+   for(let k=0;k<bin.length;k++)bytes[offset++]=bin.charCodeAt(k);
+  }
+  need(offset===len,'還原素材長度不符');
+  if(a.kind==='bytes'){need(a.type==='','還原位元組格式不符');decoded.push(bytes)}
+  else{const blob=new Blob([bytes],{type:a.type});need(blob.type===a.type,'還原檔案類型不符');decoded.push(blob)}
+ }
+ let nodes=0;
+ function visit(v,depth=0){
+  need(depth<=90&&++nodes<=1000000,'還原資料層級異常');
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number'){need(Number.isFinite(v),'還原數值不符');return v}
+  if(typeof v==='string'){need(!/^blob:/i.test(v)&&!/^data:/i.test(v)&&v.length<=65536,'還原資料含未封裝素材');return v}
+  if(Array.isArray(v))return v.map(x=>visit(x,depth+1));
+  need(isObj(v),'還原資料格式不符');
+  if(Object.hasOwn(v,'$sw326Asset')){
+   const i=v.$sw326Asset;need(Object.keys(v).length===1&&Number.isInteger(i)&&i>=0&&i<decoded.length,'還原素材引用不符');return decoded[i];
+  }
+  const o=Object.create(null);for(const k of Object.keys(v)){need(!badKeys.test(k),'還原包含不安全欄位');o[k]=visit(v[k],depth+1)}return o;
+ }
+ const raw=visit(m.data);checkSources(raw);
+ return raw;
+}
+
+const SW331_LIMIT=1024*1024*1024;
+function sw331ExpandedEstimate(raw){
+ // Conservative estimate: count repeated references per stored record, not
+ // just compressed/deduplicated bytes in the portable backup. UTF-16 upper bound.
+ let bytes=0,nodes=0;
+ function walk(v,depth=0){
+  need(depth<=90&&++nodes<=1000000,'SW331_EXPANDED_LIMIT');
+  bytes+=48;
+  if(typeof v==='string')bytes+=v.length*2;
+  else if(v instanceof Blob)bytes+=v.size;
+  else if(v instanceof Uint8Array)bytes+=v.byteLength;
+  else if(v&&typeof v==='object'){
+   if(Array.isArray(v)){for(const x of v)walk(x,depth+1)}
+   else for(const [k,x] of Object.entries(v)){bytes+=k.length*2+16;walk(x,depth+1)}
+  }
+  need(bytes<=SW331_LIMIT,'SW331_EXPANDED_LIMIT');
+ }
+ walk(raw);return bytes;
+}
+async function sw331CheckSpace(estimate,fileSize){
+ // Quota is an estimate, not a reservation. Keep headroom for existing live data.
+ let q=null;
+ try{if(typeof navigator!=='undefined'&&typeof navigator.storage?.estimate==='function')q=await navigator.storage.estimate()}catch{}
+ if(q&&Number.isFinite(q.quota)&&Number.isFinite(q.usage)&&q.quota>=0&&q.usage>=0){
+  need(q.quota-q.usage>=Math.max(estimate,fileSize)+64*1024*1024,'SW331_SPACE');
+ }
+}
+function sw331SameSeal(summary,packed){
+ return packed.seal===summary.seal&&packed.count===summary.count&&packed.assetCount===summary.assetCount&&packed.draft===summary.draft&&packed.pending===summary.pending;
+}
+
+const sw333Schema=Object.freeze({
+ MAIN:{version:4,stores:{work:null,projects:'id',fonts:'id',accents:'id'}},
+ PHRASES:{version:1,stores:{phrases:'key'}},
+ CONTROL:{version:1,stores:{journal:null,settings:null}}
+});
+const sw333Own=new WeakSet();
+const sw333Prefix='SWCB333_DEVICE_TRIAL_';
+const sw333Stored='sw333-restore-stored-draft-v1';
+const sw333Recipe='text-character-recipes-v1',sw333Palette='color-palette-v1';
+const sw333Names=['fontPreferences','brushPresets','drawingColors','textDefault','drawingDefault','materialCatalog','textRecipes','colorPalette','phrases'];
+const sw333PrefKeys=Object.freeze({
+ fontPreferences:'SWCB_FORMAL_V1__sticker-workshop-font-prefs-11938',
+ brushPresets:'SWCB_BRUSH_LIBRARY_V1',drawingColors:'SWCB123_BRUSH_LAB_PREFS_V1',
+ textDefault:'SWCB_FORMAL_V1__personal-text-default-v2:local',
+ drawingDefault:'SWCB_FORMAL_V1__personal-drawing-default-v1:local',
+ materialCatalog:'SWCB_FORMAL_V1__material-catalog-meta-v1:local'
+});
+const sw333SyncKey='SWCB_FORMAL_V1__syncEnabled';
+const sw333ExactKeys=(o,keys)=>isObj(o)&&Object.keys(o).sort().join('\0')===[...keys].sort().join('\0');
+function sw333Json(v){
+ const x=JSON.stringify(v);need(typeof x==='string','SW333_PREF_FORMAT');
+ // LocalStorage stores text. Keep the payload and reject a changed round trip.
+ need(json(JSON.parse(x))===x,'SW333_PREF_FORMAT');
+ return x;
+}
+function sw333Plan(raw,summary){
+ checkSources(raw);
+ const p=raw.preferences;
+ need(sw333ExactKeys(p,sw333Names),'SW333_PREF_FIELDS');
+ need(sw333ExactKeys(raw.status,['pending','blocked','conflict','syncEnabled'])&&Object.values(raw.status).every(v=>typeof v==='boolean'),'SW333_SOURCE_STATUS');
+ need(Array.isArray(p.phrases)&&p.phrases.every(x=>isObj(x)&&typeof x.key==='string'&&x.key.length>0&&typeof x.text==='string'&&x.text.length>0)&&new Set(p.phrases.map(x=>x.key)).size===p.phrases.length,'SW333_PHRASES');
+ const settings=[[sw333SyncKey,'no']],pending={};
+ for(const [k,key] of Object.entries(sw333PrefKeys)){
+  const value=p[k];if(value===null){pending[k]=null;continue}
+  if(k==='textDefault'||k==='drawingDefault'){
+   need(sw333ExactKeys(value,['value','pending'])&&typeof value.pending==='boolean','SW333_PREF_SCOPE');
+   pending[k]=value.pending;settings.push([key,sw333Json({rev:0,value:value.value,pending:false})]);
+  }else{
+   if(k==='materialCatalog')need(isObj(value)&&value.format==='SW166_META_V1'&&Array.isArray(value.items)&&Object.keys(value).every(x=>['format','items','categories','categoryRules','categoryGraph'].includes(x)),'SW333_CATALOG');
+   if(k==='fontPreferences')need(isObj(value),'SW333_FONT_PREF');
+   if(k==='brushPresets')need(Array.isArray(value),'SW333_BRUSH_PREF');
+   if(k==='drawingColors')need(isObj(value),'SW333_COLOR_PREF');
+   settings.push([key,sw333Json(value)]);
+  }
+ }
+ const hasLive=raw.live!==null,hasStored=raw.storedCurrent!==null,work=[];
+ if(hasLive||hasStored)work.push(['current',hasLive?raw.live:raw.storedCurrent]);
+ if(hasLive&&hasStored)work.push([sw333Stored,raw.storedCurrent]);
+ if(p.textRecipes!==null){need(isObj(p.textRecipes)&&p.textRecipes.format==='StickerTextRecipesV1'&&Array.isArray(p.textRecipes.recipes),'SW333_RECIPES');work.push([sw333Recipe,p.textRecipes]);}
+ if(p.colorPalette!==null){need(isObj(p.colorPalette)&&p.colorPalette.format==='StickerColorPaletteV1','SW333_PALETTE');work.push([sw333Palette,p.colorPalette]);}
+ const ids={projects:raw.projects.map(x=>x.id),fonts:raw.fonts.map(x=>x.id),accents:raw.accents.map(x=>x.id),phrases:p.phrases.map(x=>x.key)};
+ const header={format:'SW333_DEVICE_REVIEW_V1',seal:summary.seal,createdAt:summary.createdAt,hasLive,hasStored,sourceStatus:raw.status,sourcePending:pending,ids,workKeys:work.map(x=>x[0]),settingKeys:settings.map(x=>x[0])};
+ const plan={header,main:{work,projects:raw.projects.map(x=>[x.id,x]),fonts:raw.fonts.map(x=>[x.id,x]),accents:raw.accents.map(x=>[x.id,x])},phrases:{phrases:p.phrases.map(x=>[x.key,x])},settings};
+ return plan;
+}
+
+function sw333Ordered(m,keys){
+ need(m.size===keys.length&&new Set(keys).size===keys.length&&keys.every(k=>m.has(k)),'SW333_READ_KEYS');
+ return keys.map(k=>m.get(k));
+}
+const sw333Maybe=(m,k)=>m.has(k)?m.get(k):null;
+function sw333ReadMain(main,h){
+ sw333Ordered(main.work,h.workKeys);
+ return {projects:sw333Ordered(main.projects,h.ids.projects),fonts:sw333Ordered(main.fonts,h.ids.fonts),accents:sw333Ordered(main.accents,h.ids.accents),live:h.hasLive?main.work.get('current'):null,storedCurrent:h.hasStored?main.work.get(h.hasLive?sw333Stored:'current'):null};
+}
+function sw333DecodeReadback(main,phrase,control,h){
+ need(json(control.journal.get('prepared'))===json(h),'SW333_HEADER_MISMATCH');
+ sw333Ordered(control.journal,['prepared','main','phrases','settings']);sw333Ordered(control.settings,h.settingKeys);
+ need(control.settings.get(sw333SyncKey)==='no','SW333_SYNC_REPLAY');
+ const prefs={};
+ for(const [k,key] of Object.entries(sw333PrefKeys)){
+  if(!control.settings.has(key)){prefs[k]=null;continue}
+  const v=JSON.parse(control.settings.get(key));
+  if(k==='textDefault'||k==='drawingDefault'){
+   need(sw333ExactKeys(v,['rev','value','pending'])&&v.rev===0&&v.pending===false&&typeof h.sourcePending[k]==='boolean','SW333_SYNC_REPLAY');
+   prefs[k]={value:v.value,pending:h.sourcePending[k]};
+  }else prefs[k]=v;
+ }
+ prefs.textRecipes=sw333Maybe(main.work,sw333Recipe);prefs.colorPalette=sw333Maybe(main.work,sw333Palette);prefs.phrases=sw333Ordered(phrase.phrases,h.ids.phrases);
+ return {...sw333ReadMain(main,h),preferences:prefs,status:control.journal.get('prepared').sourceStatus};
+}
+
+function sw334Timed(p,ms,code){
+ let t;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{t=setTimeout(()=>reject(Error(code)),ms)})]).finally(()=>clearTimeout(t));
+}
+function sw334ImageFormat(src){
+ need(typeof src==='string'&&src.length<=ITEM_LIMIT,'SW334_IMAGE_FORMAT');
+ const m=/^data:image\/(png|jpeg|webp);base64,/.exec(src);
+ need(m,'SW334_IMAGE_FORMAT');
+ const b=src.slice(m[0].length);
+ need(b.length>=12&&b.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(b),'SW334_IMAGE_FORMAT');
+ let head;try{head=atob(b.slice(0,24))}catch{throw Error('SW334_IMAGE_FORMAT')}
+ const code=i=>head.charCodeAt(i);
+ const match=m[1]==='png'?code(0)===137&&head.slice(1,4)==='PNG'&&code(4)===13&&code(5)===10&&code(6)===26&&code(7)===10:m[1]==='jpeg'?code(0)===255&&code(1)===216&&code(2)===255:head.slice(0,4)==='RIFF'&&head.slice(8,12)==='WEBP';
+ need(match,'SW334_IMAGE_SIGNATURE');return m[1];
+}
+async function sw334DecodeImage(src,alive){
+ const kind=sw334ImageFormat(src);alive();
+ need(typeof Image==='function','SW334_IMAGE_API');
+ const im=new Image();
+ try{
+  need(typeof im.decode==='function','SW334_IMAGE_API');
+  im.src=src;await sw334Timed(im.decode(),20000,'SW334_IMAGE_TIMEOUT');alive();
+  need(Number.isSafeInteger(im.naturalWidth)&&im.naturalWidth>0&&Number.isSafeInteger(im.naturalHeight)&&im.naturalHeight>0,'SW334_IMAGE_DIMENSIONS');
+  return {kind,width:im.naturalWidth,height:im.naturalHeight};
+ }finally{im.removeAttribute?.('src')}
+}
+async function sw334DecodeFont(row,i,alive){
+ need(row&&typeof row.id==='string'&&row.id.startsWith('custom_')&&row.blob instanceof Blob&&row.blob.size>0,'SW334_FONT_FORMAT');
+ need(typeof FontFace==='function','SW334_FONT_API');alive();
+ // ArrayBuffer source only, unique temporary family, never add to document.fonts.
+ const bytes=await row.blob.arrayBuffer();alive();
+ const face=new FontFace('SW334_trial_'+i+'_'+crypto.randomUUID(),bytes,{style:'normal',weight:'400'});
+ await sw334Timed(face.load(),30000,'SW334_FONT_TIMEOUT');alive();
+ need(face.status==='loaded','SW334_FONT_STATUS');
+}
+function sw334CollectImages(raw){
+ const images=new Set(),works=[...raw.projects.map(x=>x.work),raw.live,raw.storedCurrent].filter(x=>x!==null);
+ function required(v){if(v!==null&&v!==undefined&&v!==''){need(typeof v==='string'&&/^data:image\//i.test(v),'SW334_IMAGE_REFERENCE');images.add(v)}}
+ function root(w){
+  if(w.photos!==undefined){need(Array.isArray(w.photos),'SW334_PHOTO_FORMAT');for(const s of w.photos)required(s)}
+  for(const k of ['cutouts','stickerShots'])if(w[k]!=null){need(isObj(w[k])||Array.isArray(w[k]),'SW334_IMAGE_REFERENCE');for(const s of Object.values(w[k]))required(s)}
+  if(Array.isArray(w.characters))for(const c of w.characters)if(isObj(c)){if(c.photos!==undefined){need(Array.isArray(c.photos),'SW334_PHOTO_FORMAT');for(const s of c.photos)required(s)}if(isObj(c.cutouts))for(const s of Object.values(c.cutouts))required(s)}
+ }
+ let nodes=0;
+ function scan(v,depth=0){
+  need(depth<=90&&++nodes<=1000000,'SW334_IMAGE_SCAN');
+  if(typeof v==='string'){if(/^data:image\//i.test(v))images.add(v);return}
+  if(!v||typeof v!=='object'||v instanceof Blob||v instanceof Uint8Array)return;
+  for(const [k,x] of Object.entries(v)){if(k==='customEditedSource'&&x)required(x);scan(x,depth+1)}
+ }
+ for(const w of works){root(w);scan(w)}
+ scan(raw.preferences);
+ need(images.size<=MAX_ASSETS,'SW334_IMAGE_SCAN');return {images,works};
+}
+function sw334CheckPreferences(p){
+ // Reuse the app's current pure validators/normalizers, never its storage readers.
+ // Empty/absent settings are valid; normalization is not a claim of visual equality.
+ if(p.fontPreferences!==null){
+  need(isObj(p.fontPreferences)&&['order','pinned','hidden'].every(k=>Array.isArray(p.fontPreferences[k])&&p.fontPreferences[k].every(v=>typeof v==='string')),'SW334_PREF_FONT');
+ }
+ if(p.brushPresets!==null){
+  try{sw334ParseBrushPresets(p.brushPresets)}catch{throw Error('SW334_PREF_BRUSH')}
+ }
+ if(p.drawingColors!==null){
+  need(isObj(p.drawingColors),'SW334_PREF_COLORS');
+  for(const [k,max] of [['mine',24],['recent',12]])if(p.drawingColors[k]!==undefined){const xs=p.drawingColors[k];need(Array.isArray(xs)&&xs.every(v=>!!paletteHex(v))&&paletteClean(xs,max).length===new Set(xs.map(paletteHex)).size,'SW334_PREF_COLORS')}
+ }
+ if(p.textDefault!==null&&p.textDefault.value!==null){
+  need(!!sw157Clean(p.textDefault.value),'SW334_PREF_TEXT');
+ }
+ if(p.drawingDefault!==null){
+  try{sw158Clean(p.drawingDefault.value)}catch{throw Error('SW334_PREF_DRAWING')}
+ }
+ if(p.textRecipes!==null){
+  const rows=p.textRecipes.recipes;
+  need(Array.isArray(rows)&&cleanTextRecipeBook(rows).length===rows.length,'SW334_PREF_RECIPES');
+ }
+ if(p.colorPalette!==null){
+  for(const [k,max] of [['recent',8],['favorites',20]]){
+   const xs=p.colorPalette[k];need(Array.isArray(xs)&&xs.every(v=>!!paletteHex(v))&&paletteClean(xs,max).length===new Set(xs.map(paletteHex)).size,'SW334_PREF_PALETTE')
+  }
+ }
+ if(p.materialCatalog!==null){
+  try{const c=sw166CleanMeta(json(p.materialCatalog));need(Array.isArray(c.items)&&c.items.length===p.materialCatalog.items.length,'SW334_PREF_CATALOG')}catch{throw Error('SW334_PREF_CATALOG')}
+ }
+ return Object.keys(p).filter(k=>k!=='phrases'&&p[k]!==null).length;
+}
+function sw334ParseBrushPresets(rows){
+ // Same accepted shape and limits as sw166ReadBrushes, without accessing localStorage.
+ const seen=new Set();
+ need(Array.isArray(rows)&&rows.length<=100,'SW334_PREF_BRUSH');
+ for(const p of rows){
+  const q=p?.params;
+  need(typeof p?.id==='string'&&!!p.id&&p.id.length<=96&&!seen.has(p.id)&&typeof p.name==='string'&&!!p.name.trim()&&SW166_BRUSHES.some(b=>b[0]===p.brush)&&q&&Number.isFinite(q.size)&&q.size>=2&&q.size<=120&&Number.isFinite(q.opacity)&&q.opacity>=10&&q.opacity<=100&&Number.isFinite(q.smooth)&&q.smooth>=0&&q.smooth<=100&&typeof q.pressure==='boolean','SW334_PREF_BRUSH');
+  seen.add(p.id);
+ }
+ return rows;
+}
+async function sw334Usability(raw,step,alive){
+ // Verify all explicit raster references before any decoder runs. Work images may
+ // repeat between saved projects, drafts, and decoration rows; decode once.
+ const {images,works}=sw334CollectImages(raw),seen=new Map();
+ const image=async src=>{if(!seen.has(src)){const r=await sw334DecodeImage(src,alive);seen.set(src,r)}return seen.get(src)};
+ for(const src of images)sw334ImageFormat(src);
+ for(const row of raw.accents){need(/^my_png_[a-z0-9_]+$/i.test(row.id)&&typeof row.source==='string'&&row.source.startsWith('data:image/png;base64,'),'SW334_ACCENT_FORMAT');sw334ImageFormat(row.source)}
+ step(3,'正在載入備份內的自訂字型…');
+ for(let i=0;i<raw.fonts.length;i++){
+  alive();step(3,'正在載入字型 '+(i+1)+' / '+raw.fonts.length+'…');
+  try{await sw334DecodeFont(raw.fonts[i],i,alive)}catch(e){if(e?.message==='SW334_CANCELLED')throw e;throw Error('SW334_FONT_'+(i+1))}
+ }
+ step(4,'正在解碼 PNG 裝飾和作品圖檔…');
+ for(let i=0;i<raw.accents.length;i++){
+  alive();if(i===0||i%5===0)step(4,'正在解碼 PNG 裝飾 '+(i+1)+' / '+raw.accents.length+'…');
+  try{await image(raw.accents[i].source)}catch(e){if(e?.message==='SW334_CANCELLED')throw e;throw Error('SW334_ACCENT_'+(i+1))}
+ }
+ let n=0;for(const src of images){
+  alive();n++;if(n===1||n%8===0)step(4,'正在解碼作品及草稿圖檔 '+n+' / '+images.size+'…');
+  try{await image(src)}catch(e){if(e?.message==='SW334_CANCELLED')throw e;throw Error('SW334_WORK_IMAGE_'+n)}
+ }
+ step(5,'正在核對手繪原稿與個人設定格式…');
+ let handdraw=0;
+ for(const w of works){
+  alive();
+  if(Object.values(w.stickerEdits||{}).some(e=>e?.handdraw)){
+   // Existing validator compares layer/preview dimensions, image digests and packet digest.
+   // Its inputs are local raster data only. No editor cache/registration.
+   let r;try{r=await sw334Timed(sw141ValidateHanddrawRows([{work:w}]),120000,'SW334_HANDDRAW_TIMEOUT')}catch{throw Error('SW334_HANDDRAW')}
+   alive();need(Number.isSafeInteger(r)&&r>=0,'SW334_HANDDRAW');handdraw+=r;
+  }
+ }
+ const preferences=sw334CheckPreferences(raw.preferences);alive();
+ return {fonts:raw.fonts.length,accents:raw.accents.length,images:images.size,handdraw,preferences};
+}
+
+// SW336 — restore-only entry. No daily app scripts, auth, cloud, or DB deletions.
+// Only an entirely unused origin may start a transaction. Existing data are never overwritten.
+const SW336_MARK='SWCB336_RESTORE_JOURNAL_V1',SW336_LOCK='SWCB336_FORMAL_RESTORE_V1';
+const SW336_NAMES=Object.freeze({MAIN:'StickerWorkshop_Cloud_Projects_V1',PHRASES:'StickerWorkshop_Cloud_Shared_V1'});
+const SW336_PHASES=['PREPARED','MAIN','PHRASES','SETTINGS','COMPLETE'];
+const SW336_KEYS=new Set([sw333SyncKey,...Object.values(sw333PrefKeys)]);
+const SW336_OWN=new WeakSet();
+let sw336Busy=false;
+const sw336Hex=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+function sw336Context(){
+ need(location.origin==='https://fang5761-source.github.io'&&location.pathname==='/sticker-workshop/SWCB_336_EmptyRestore.html'&&window.top===window,'SW336_CONTEXT');
+ need(typeof indexedDB.databases==='function'&&navigator.locks&&typeof navigator.locks.request==='function'&&typeof navigator.storage?.estimate==='function','SW336_BROWSER');
+}
+function sw336Header(h){
+ return sw333ExactKeys(h,['format','seal','createdAt','hasLive','hasStored','sourceStatus','sourcePending','ids','workKeys','settingKeys'])&&
+ h.format==='SW333_DEVICE_REVIEW_V1'&&typeof h.seal==='string'&&/^[a-f0-9]{64}$/.test(h.seal)&&typeof h.createdAt==='string'&&Number.isFinite(Date.parse(h.createdAt))&&
+ typeof h.hasLive==='boolean'&&typeof h.hasStored==='boolean'&&sw333ExactKeys(h.sourceStatus,['pending','blocked','conflict','syncEnabled'])&&Object.values(h.sourceStatus).every(x=>typeof x==='boolean')&&
+ isObj(h.sourcePending)&&Object.keys(h.sourcePending).every(k=>Object.hasOwn(sw333PrefKeys,k))&&Object.values(h.sourcePending).every(x=>x===null||typeof x==='boolean')&&
+ sw333ExactKeys(h.ids,['projects','fonts','accents','phrases'])&&Object.values(h.ids).every(xs=>Array.isArray(xs)&&xs.every(x=>typeof x==='string'&&x.length>0&&x.length<=1000)&&new Set(xs).size===xs.length)&&
+ Array.isArray(h.workKeys)&&h.workKeys.every(k=>['current',sw333Stored,sw333Recipe,sw333Palette].includes(k))&&new Set(h.workKeys).size===h.workKeys.length&&
+ Array.isArray(h.settingKeys)&&h.settingKeys[0]===sw333SyncKey&&h.settingKeys.every(k=>SW336_KEYS.has(k))&&new Set(h.settingKeys).size===h.settingKeys.length;
+}
+function sw336Marker(){
+ const text=localStorage.getItem(SW336_MARK);if(text===null)return null;
+ let m;try{m=JSON.parse(text)}catch{throw Error('SW336_MARKER')}
+ need(sw333ExactKeys(m,['format','id','phase','header','summary'])&&m.format==='SW336_FORMAL_RESTORE_V1'&&sw336Hex(m.id)&&SW336_PHASES.includes(m.phase)&&sw336Header(m.header)&&
+ sw333ExactKeys(m.summary,['seal','createdAt','count','assetCount','draft','pending','fontCount','accentCount'])&&m.summary.seal===m.header.seal&&m.summary.createdAt===m.header.createdAt&&
+ ['count','assetCount','fontCount','accentCount'].every(k=>Number.isSafeInteger(m.summary[k])&&m.summary[k]>=0)&&typeof m.summary.draft==='boolean'&&typeof m.summary.pending==='boolean'&&m.summary.count===m.header.ids.projects.length&&m.summary.fontCount===m.header.ids.fonts.length&&m.summary.accentCount===m.header.ids.accents.length,'SW336_MARKER');
+ return m;
+}
+const sw336KeyList=()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));
+async function sw336Inventory(){
+ const dbs=await indexedDB.databases();
+ need(Array.isArray(dbs)&&dbs.every(x=>typeof x.name==='string'&&Number.isSafeInteger(x.version)&&x.version>0),'SW336_INVENTORY');
+ let workers=[],cachesFound=[];
+ if(navigator.serviceWorker){need(typeof navigator.serviceWorker.getRegistrations==='function','SW336_BROWSER');workers=await navigator.serviceWorker.getRegistrations()}
+ if(typeof caches!=='undefined'){need(typeof caches.keys==='function','SW336_BROWSER');cachesFound=await caches.keys()}
+ need(!workers.length&&!cachesFound.length,'SW336_ORIGIN_USED');
+ return {dbs,keys:sw336KeyList(),session:sessionStorage.length};
+}
+function sw336SameMarker(m){need(json(sw336Marker())===json(m),'SW336_CHANGED')}
+async function sw336Guard(m,plan=null){
+ sw336Context();const inv=await sw336Inventory();sw336SameMarker(m);
+ if(!m){need(inv.dbs.length===0&&inv.keys.length===0&&inv.session===0,'SW336_ORIGIN_USED');return inv}
+ need(inv.session===0,'SW336_ORIGIN_USED');
+ const phase=SW336_PHASES.indexOf(m.phase),allowedDB=phase===0?[SW336_NAMES.MAIN]:Object.values(SW336_NAMES);
+ need(inv.dbs.every(d=>allowedDB.includes(d.name)&&d.version===(d.name===SW336_NAMES.MAIN?4:1))&&new Set(inv.dbs.map(d=>d.name)).size===inv.dbs.length,'SW336_ORIGIN_CHANGED');
+ if(phase>=1)need(inv.dbs.some(d=>d.name===SW336_NAMES.MAIN),'SW336_MAIN_MISSING');
+ if(phase>=2)need(inv.dbs.some(d=>d.name===SW336_NAMES.PHRASES),'SW336_PHRASES_MISSING');
+ const allowedKeys=phase<2?[SW336_MARK,sw333SyncKey]:[SW336_MARK,...m.header.settingKeys];
+ need(inv.keys.every(k=>allowedKeys.includes(k))&&inv.keys.includes(SW336_MARK),'SW336_ORIGIN_CHANGED');
+ const sync=localStorage.getItem(sw333SyncKey);
+ // Only allow the absent sync flag at initial marker-before-first-write interruption.
+ need(sync==='no'||(sync===null&&phase===0&&inv.dbs.length===0),'SW336_SYNC');
+ if(plan){
+  const wanted=new Map(plan.settings);
+  for(const k of inv.keys)if(k!==SW336_MARK)need(wanted.has(k)&&localStorage.getItem(k)===wanted.get(k),'SW336_SETTINGS_MISMATCH');
+  if(phase>=3)need(inv.keys.length===wanted.size+1&&[...wanted].every(([k,v])=>localStorage.getItem(k)===v),'SW336_SETTINGS_MISSING');
+ }
+ return inv;
+}
+function sw336Mark(m,phase,alive){
+ alive();const before=sw336Marker();
+ if(before){need(json(before)===json(m)&&SW336_PHASES.indexOf(phase)===SW336_PHASES.indexOf(m.phase)+1,'SW336_SEQUENCE');need(localStorage.getItem(sw333SyncKey)==='no','SW336_SYNC')}
+ else need(m.phase==='PREPARED'&&phase==='PREPARED'&&localStorage.length===0,'SW336_SEQUENCE');
+ const next={...m,phase};localStorage.setItem(SW336_MARK,json(next));sw336SameMarker(next);return next;
+}
+function sw336SetSyncOff(m,alive){
+ alive();sw336SameMarker(m);const cur=localStorage.getItem(sw333SyncKey);
+ if(cur===null){need(m.phase==='PREPARED','SW336_SYNC');localStorage.setItem(sw333SyncKey,'no')}
+ need(localStorage.getItem(sw333SyncKey)==='no','SW336_SYNC');
+}
+function sw336Scope(h){need(h&&SW336_OWN.has(h)&&h.db.name===SW336_NAMES[h.kind],'SW336_SCOPE');return h.db}
+function sw336Open(kind,allowNew){
+ need(Object.hasOwn(SW336_NAMES,kind),'SW336_SCOPE');
+ const name=SW336_NAMES[kind],schema=sw333Schema[kind],names=Object.keys(schema.stores);
+ return new Promise((resolve,reject)=>{
+  let stopped=false,created=false;const r=indexedDB.open(name,schema.version);
+  r.onupgradeneeded=e=>{
+   if(stopped||!allowNew||e.oldVersion!==0){r.transaction.abort();return}
+   try{for(const [s,k] of Object.entries(schema.stores))r.result.createObjectStore(s,k?{keyPath:k}:undefined);created=true}catch{r.transaction.abort()}
+  };
+  r.onblocked=()=>{stopped=true;reject(Error('SW336_OPEN_BLOCKED'))};r.onerror=()=>reject(Error('SW336_OPEN'));
+  r.onsuccess=()=>{
+   const db=r.result;
+   try{
+    need(!stopped&&db.name===name&&db.version===schema.version&&json(Array.from(db.objectStoreNames).sort())===json(names.slice().sort()),'SW336_SCHEMA');
+    const tx=db.transaction(names,'readonly');
+    for(const s of names){const os=tx.objectStore(s);need(os.keyPath===schema.stores[s]&&os.indexNames.length===0&&os.autoIncrement===false,'SW336_SCHEMA')}
+    db.onversionchange=()=>db.close();const h=Object.freeze({db,kind,created});SW336_OWN.add(h);resolve(h);
+   }catch(e){db.close();reject(e)}
+  };
+ });
+}
+function sw336Close(h){if(h){sw336Scope(h).close();SW336_OWN.delete(h)}}
+function sw336WriteEmpty(h,rows,alive){
+ const db=sw336Scope(h),schema=sw333Schema[h.kind].stores,names=Object.keys(schema);
+ need(sw333ExactKeys(rows,names),'SW336_STORE_SCHEMA');
+ return new Promise((resolve,reject)=>{
+  let code='SW336_WRITE';const tx=db.transaction(names,'readwrite');tx.oncomplete=resolve;tx.onerror=()=>{};tx.onabort=()=>reject(Error(code));
+  const stop=c=>{code=c;try{tx.abort()}catch{reject(Error(c))}};
+  let pending=names.length,occupied=false;
+  try{for(const name of names){const r=tx.objectStore(name).count();r.onsuccess=()=>{
+   if(!Number.isSafeInteger(r.result)||r.result<0){stop('SW336_COUNT');return}
+   occupied=occupied||r.result>0;if(--pending)return;
+   if(occupied){stop('SW336_OCCUPIED');return}
+   try{alive();for(const s of names)for(const [key,value] of rows[s]){const k=schema[s];if(k){need(value[k]===key,'SW336_ROW_KEY');tx.objectStore(s).add(value)}else tx.objectStore(s).add(value,key)}}catch{stop('SW336_WRITE')}
+  }} }catch{stop('SW336_WRITE')}
+ });
+}
+
+function sw336Read(h){
+ const db=sw336Scope(h),names=Object.keys(sw333Schema[h.kind].stores);
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(names,'readonly'),q=Object.fromEntries(names.map(s=>{const os=tx.objectStore(s);return [s,[os.getAllKeys(),os.getAll()]]}));
+  tx.onerror=()=>{};tx.onabort=()=>reject(Error('SW336_READ'));
+  tx.oncomplete=()=>{try{const result=Object.create(null);for(const [s,[ks,vs]] of Object.entries(q)){need(ks.result.length===vs.result.length,'SW336_READ_KEYS');result[s]=new Map(ks.result.map((k,i)=>[k,vs.result[i]]));}resolve(result)}catch(e){reject(e)}};
+ });
+}
+
+
+const sw336Empty=rows=>Object.values(rows).every(x=>x.size===0);
+function sw336ReadSettings(m,plan,partial=false){
+ const cfg=new Map(plan.settings),got=new Map();sw336SameMarker(m);
+ for(const k of sw336KeyList()){
+  if(k===SW336_MARK)continue;
+  const v=localStorage.getItem(k);need(cfg.has(k)&&cfg.get(k)===v,'SW336_SETTINGS_MISMATCH');got.set(k,v);
+ }
+ if(!partial)need(got.size===cfg.size,'SW336_SETTINGS_MISSING');
+ return got;
+}
+function sw336ApplySettings(m,plan,alive){
+ const got=sw336ReadSettings(m,plan,true);
+ for(const [k,v] of plan.settings){alive();sw336SameMarker(m);if(got.has(k))continue;
+  need(localStorage.getItem(k)===null,'SW336_SETTINGS_OCCUPIED');localStorage.setItem(k,v);need(localStorage.getItem(k)===v,'SW336_SETTINGS_WRITE')}
+ return sw336ReadSettings(m,plan);
+}
+async function sw336VerifyMain(h,plan,raw,summary,alive,mayFill){
+ let rows=await sw336Read(h);alive();
+ if(sw336Empty(rows)&&mayFill&&Object.values(plan.main).some(xs=>xs.length)){await sw336WriteEmpty(h,plan.main,alive);rows=await sw336Read(h);alive()}
+ const restored=sw333ReadMain(rows,plan.header);
+ const check=await pack({...restored,preferences:raw.preferences,status:raw.status},summary.createdAt,true);alive();
+ need(sw331SameSeal(summary,check),'SW336_MAIN_MISMATCH');
+}
+async function sw336VerifyPhrases(h,plan,alive,mayFill){
+ let rows=await sw336Read(h);alive();
+ if(sw336Empty(rows)&&mayFill&&plan.phrases.phrases.length){await sw336WriteEmpty(h,plan.phrases,alive);rows=await sw336Read(h);alive()}
+ need(json(sw333Ordered(rows.phrases,plan.header.ids.phrases))===json(plan.phrases.phrases.map(x=>x[1])),'SW336_PHRASES_MISMATCH');
+}
+const sw336Control=(m,settings)=>({journal:new Map([['prepared',m.header],['main',{written:true}],['phrases',{written:true}],['settings',{written:true}]]),settings});
+async function sw336Space(raw,size){
+ const expanded=sw331ExpandedEstimate(raw),q=await navigator.storage.estimate();
+ need(q&&Number.isFinite(q.quota)&&Number.isFinite(q.usage)&&q.quota>=0&&q.usage>=0&&q.quota-q.usage>=Math.max(expanded,size)+64*1024*1024,'SW336_SPACE');
+}
+async function sw336Restore(file,say,alive){
+ let m=sw336Marker(),main=null,phrases=null,verified=null,plan=null;
+ // Check read-only BEFORE reading the backup, and recheck immediately before any writes.
+ await sw336Guard(m);alive();
+ need(!m||m.phase!=='COMPLETE','SW336_ALREADY_COMPLETE');
+ say(1,'正在核對備份檔與內容指紋…');
+ verified=await inspect(file,true);alive();
+ const summary=verified.summary;plan=sw333Plan(verified.raw,summary);
+ need(sw336Header(plan.header),'SW336_HEADER');
+ if(m)need(json(m.header)===json(plan.header)&&json(m.summary)===json(summary),'SW336_WRONG_BACKUP');
+ else await sw336Space(verified.raw,file.size);
+ // Validate the real decoders and settings again before any formal write.
+ await sw334Usability(verified.raw,(n,t)=>say(2,t),alive);alive();
+ await sw336Guard(m,plan);alive();
+ if(!m){
+  m=sw336Mark({format:'SW336_FORMAL_RESTORE_V1',id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),phase:'PREPARED',header:plan.header,summary},'PREPARED',alive);
+ }
+ try{
+  sw336SetSyncOff(m,alive);await sw336Guard(m,plan);alive();
+  const guardedAlive=()=>{alive();sw336SameMarker(m);need(localStorage.getItem(sw333SyncKey)==='no','SW336_SYNC')};
+  say(3,'正在還原作品、草稿、字型與 PNG 素材…');
+  main=await sw336Open('MAIN',m.phase==='PREPARED');alive();await sw336Guard(m,plan);alive();
+  await sw336VerifyMain(main,plan,verified.raw,summary,guardedAlive,m.phase==='PREPARED');
+  if(m.phase==='PREPARED')m=sw336Mark(m,'MAIN',alive);
+  // Source work data no longer needed; release before full readback.
+  verified=null;plan.main=null;
+  say(4,'正在還原台詞及個人設定…');
+  await sw336Guard(m,plan);alive();
+  phrases=await sw336Open('PHRASES',m.phase==='MAIN');alive();await sw336Guard(m,plan);alive();
+  await sw336VerifyPhrases(phrases,plan,guardedAlive,m.phase==='MAIN');
+  if(m.phase==='MAIN')m=sw336Mark(m,'PHRASES',alive);
+  await sw336Guard(m,plan);alive();
+  if(m.phase==='PHRASES'){sw336ApplySettings(m,plan,guardedAlive);m=sw336Mark(m,'SETTINGS',alive)}
+  await sw336Guard(m,plan);alive();
+  say(5,'正在完整讀回正式資料庫與設定，重新核對指紋…');
+  const settings=sw336ReadSettings(m,plan),[rows,ph]=await Promise.all([sw336Read(main),sw336Read(phrases)]);alive();
+  const raw=sw333DecodeReadback(rows,ph,sw336Control(m,settings),m.header);
+  const check=await pack(raw,summary.createdAt,true);alive();
+  need(sw331SameSeal(summary,check),'SW336_READBACK_MISMATCH');
+  await sw336Guard(m,plan);alive();sw336ReadSettings(m,plan);
+  // Durable commit marker is the only launch eligibility signal for the future guarded app.
+  m=sw336Mark(m,'COMPLETE',alive);
+  say(6,'正式還原資料已完整讀回核對。');
+  return {verified:true,count:summary.count,fonts:summary.fontCount,accents:summary.accentCount,phrases:m.header.ids.phrases.length,settings:m.header.settingKeys.length,pending:summary.pending,bytes:file.size};
+ }finally{sw336Close(main);sw336Close(phrases)}
+}
+async function sw336Run(file,say=()=>{}){
+ need(!sw336Busy,'SW336_BUSY');sw336Context();sw336Busy=true;
+ let leaving=false;const leave=()=>{leaving=true},alive=()=>need(!leaving,'SW336_CANCELLED');
+ window.addEventListener('pagehide',leave);
+ try{return await navigator.locks.request(SW336_LOCK,{mode:'exclusive',ifAvailable:true},async lock=>{need(lock,'SW336_LOCK_BUSY');alive();return sw336Restore(file,(n,t)=>{alive();say(n,t);alive()},alive)})}
+ finally{window.removeEventListener('pagehide',leave);sw336Busy=false}
+}
+async function sw336Check(){
+ sw336Context();return navigator.locks.request(SW336_LOCK,{mode:'exclusive',ifAvailable:true},async lock=>{
+  need(lock,'SW336_LOCK_BUSY');const m=sw336Marker();await sw336Guard(m);
+  return !m?{state:'FRESH'}:{state:m.phase==='COMPLETE'?'COMPLETE':'RESUME',phase:m.phase,count:m.summary.count};
+ })
+}
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let mode='checking',inProgress=false;
+function status(t,tone){$('status').textContent=t;$('status').dataset.tone=tone}
+function diagnostic(e){const code=/^SW(?:33[1346])_[A-Z0-9_]+$/.test(e?.message||'')?e.message:'SW336_STOP';$('detail').hidden=false;$('detail').open=true;$('code').textContent=code;return code}
+function controls(enabled){$('actions').hidden=!enabled;$('choose').disabled=!enabled||inProgress||!$('consent').checked}
+function note(t){$('note').hidden=!t;$('note').textContent=t}
+function statusError(e,initial=false){
+ const code=diagnostic(e);
+ if(code==='SW336_ORIGIN_USED'&&initial){
+  mode='protected';controls(false);status('✓ 已保護這個瀏覽器。\n這個環境並非全新空白環境，本次沒有開始還原。\n請使用全新的 Chrome 個人資料，不要清除原有資料。','pending');
+ }else if(code==='SW336_WRONG_BACKUP'){
+  mode='resume';controls(true);status('這不是上次還原使用的備份檔。\n請重新選擇原備份，未改寫已保存的資料。','error');
+ }else{
+  mode='blocked';controls(false);status('還原尚未確認完成，請保留原備份。\n不要開啟其他小工坊版本，也不要清除網站資料。\n'+(initial?'請找小樂確認安全檢查。':'可重新整理本頁，再依提示接續。'),'error');
+ }
+}
+async function initial(){
+ controls(false);try{
+  const r=await sw336Check();
+  if(r.state==='FRESH'){mode='fresh';status('✓ 空白環境安全檢查通過。\n尚未寫入任何作品。確認下方事項後，即可選擇整櫃備份。','ok');controls(true)}
+  else if(r.state==='RESUME'){mode='resume';status('偵測到上次未完成的還原。\n請選擇同一份原始備份，系統會先核對已寫入的資料，再接續未完成的步驟。','pending');controls(true)}
+  else{mode='complete';status('✓ 已有正式還原完成紀錄（'+r.count+' 份作品）。\n本次未重新讀回核對，也不會再次寫入。','pending');note('請保留這個專用瀏覽器個人資料，等待下一關啟動驗收。不要開啟舊版小工坊。')}
+ }catch(e){statusError(e,true)}
+}
+$('consent').addEventListener('change',()=>controls(['fresh','resume'].includes(mode)));
+$('choose').addEventListener('click',()=>{if(!inProgress&&['fresh','resume'].includes(mode)&&$('consent').checked)$('file').click()});
+$('file').addEventListener('change',async()=>{
+ const file=$('file').files?.[0];$('file').value='';
+ if(!file||inProgress||!['fresh','resume'].includes(mode)||!$('consent').checked)return;
+ inProgress=true;controls(true);$('consent').disabled=true;$('detail').hidden=true;note('請保持本頁開啟，原備份檔請保留。');$('progress').hidden=false;$('progress').value=0;
+ status('正在準備正式還原…','pending');
+ try{
+  const r=await sw336Run(file,(n,t)=>{$('progress').value=n;status(t,'pending')});
+  if(!r?.verified)throw Error('SW336_RESULT');
+  mode='complete';$('progress').value=6;controls(false);
+  status('✓ 空白裝置正式還原核對通過。\n'+r.count+' 份作品｜字型：'+r.fonts+' 款｜PNG 裝飾：'+r.accents+' 份\n台詞：'+r.phrases+' 筆｜本機設定：'+r.settings+' 項\n檔案大小：'+(r.bytes/1000000).toFixed(2)+' MB\n正式資料已完整寫入並讀回相符。同步保持關閉。','ok');
+  note('請保留這個專用瀏覽器個人資料及原備份檔。下一關才開啟小工坊驗證；現在不要開啟任何舊版。');
+ }catch(e){statusError(e)}
+ finally{inProgress=false;$('consent').disabled=false;controls(['fresh','resume'].includes(mode))}
+});
+initial();
+
+</script>
+</body></html>
