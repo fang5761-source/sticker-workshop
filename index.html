@@ -1776,7 +1776,7 @@ async function sw349Sync(){
     await s110Receive(uid,remote,start,base,{pendingHash:pending.manifest.hash,expectedSavedHash:base.rawHash,comparison:{redundantPendingVerified:true}});
     if(s110El('sw110Status').dataset.tone==='ok')sw349Banner('349｜已接收最新作品，可接續創作。','ok');return;
    }
-   if(!base||remote.revision!==base.revision||remote.manifest.hash!==base.hash)throw Error('兩台裝置都有不同修改，兩份均保留；請勿強制覆蓋');
+   if(!base||remote.revision!==base.revision||remote.manifest.hash!==base.hash){sw354Offer(remote,pending);throw Error('兩台裝置都有不同修改，兩份均保留；請選擇同步版本');}
    if(remote.manifest.projects.some(r=>!pending.manifest.projects.some(q=>q.id===r.id))||pending.manifest.projects.some(r=>remote.archived.some(a=>a.id===r.id)))throw Error('禁止移除既有作品或取回已封存識別碼');
    const fresh=await sw349Remote(uid);if(!sw349SameRemote(remote,fresh))throw Error('雲端已變動，保留待辦');
    const again=await dbGet('work',S110_PENDING);if(again?.manifest?.hash!==pending.manifest.hash||await s110HashString(s110Raw(await s110Rows(false)))!==pending.rawHash)throw Error('本機已變動，保留待辦');
@@ -2035,7 +2035,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.92（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.93（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2050,7 +2050,7 @@ async function sw350Apply(){
   <p id="sw144DeleteStatus" class="sw119-status" role="status" aria-live="polite">正在讀取作品…</p>
   <div class="sw114-actions"><button id="sw144Delete" type="button" onclick="sw144DeleteSelected()" disabled class="sw146-danger">準備刪除</button><button id="sw147Commit" type="button" hidden class="sw146-danger">確定永久刪除</button><button id="sw147Cancel" type="button" hidden>取消，保留作品</button><button type="button" id="sw146Done" onclick="document.getElementById('sw110Panel').close()">取消</button></div>
  </section>
- <section class="sw114-section" id="sw196Overview"><div id="sw110Status" role="status" aria-live="polite">正在確認同步狀態…</div><div id="sw197Summary" role="status" aria-live="polite" style="margin:8px 0;padding:10px;border-radius:9px;background:#edf3ee"></div><div id="sw197Steps" style="font-size:14px;line-height:1.8"></div><button type="button" class="sw114-main" onclick="sw196OpenGroup('sw114SyncTitle')">同步設定</button><button type="button" id="sw197Retry" hidden onclick="sw114CheckSync()">重新檢查同步</button><div id="sw353Actions" hidden><button type="button" id="sw353Save" class="sw114-main" hidden onclick="sw353SaveDraft()">儲存草稿並同步</button><button type="button" id="sw353Compare" class="sw114-main" hidden onclick="sw159Inspect(false)">查看兩台作品差異</button><p id="sw353Result" role="status" aria-live="polite"></p><button type="button" id="sw353Download" hidden onclick="sw353DownloadReport()">下載差異報告</button><button type="button" id="sw353Receive" hidden onclick="sw353ReceiveCloud()">保留本機備份・接收雲端新版</button></div></section>
+ <section class="sw114-section" id="sw196Overview"><div id="sw110Status" role="status" aria-live="polite">正在確認同步狀態…</div><div id="sw197Summary" role="status" aria-live="polite" style="margin:8px 0;padding:10px;border-radius:9px;background:#edf3ee"></div><div id="sw197Steps" style="font-size:14px;line-height:1.8"></div><button type="button" class="sw114-main" onclick="sw196OpenGroup('sw114SyncTitle')">同步設定</button><button type="button" id="sw197Retry" hidden onclick="sw114CheckSync()">重新檢查同步</button><div id="sw353Actions" hidden><button type="button" id="sw353Save" class="sw114-main" hidden onclick="sw353SaveDraft()">儲存草稿並同步</button><button type="button" id="sw353Compare" class="sw114-main" hidden onclick="sw162Open()">看圖選擇同步版本</button><button id="sw354Inspect" type="button" hidden onclick="sw159Inspect(false)">查看差異報告（唯讀）</button><p id="sw353Result" role="status" aria-live="polite"></p><button type="button" id="sw353Download" hidden onclick="sw353DownloadReport()">下載差異報告</button><button type="button" id="sw353Receive" hidden onclick="sw353ReceiveCloud()">保留本機備份・接收雲端新版</button></div></section>
  <section class="sw114-section" hidden inert data-sw-formal-hidden><details class="sw196-group"><summary>🩺 不知道哪裡出問題？健康檢查</summary><p>檢查這台裝置目前的狀態；安全的同步重試最多一次，其他問題會引導你處理。</p><button type="button" class="sw114-main" onclick="sw199Start()">開始健康檢查與安全修復</button><div id="sw198Result" role="status" aria-live="polite"></div><button id="sw198Action" type="button" hidden onclick="sw198Act()"></button><button type="button" onclick="sw196OpenGroup('sw200Engineering')">仍有問題？找小樂</button><details data-sw320-engineering hidden inert><summary>安全救援演習（不動真實作品）</summary><p>使用假資料檢查診斷與重試條件，不會真的執行同步或修復。</p><button type="button" onclick="sw202Run()">開始安全演習</button><div id="sw202Result" role="status" aria-live="polite" style="white-space:pre-wrap;padding:8px"></div></details></details></section><section class="sw114-section" aria-labelledby="sw114SyncTitle"><details class="sw196-group"><summary id="sw114SyncTitle">☁️ 作品同步</summary>
   <p id="sw110Auth" role="status">正在確認 Google 登入狀態…</p>
   <div class="sw114-actions">
@@ -2291,7 +2291,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.92</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.93</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -11037,7 +11037,12 @@ function sw110Status(msg,tone='',event='',detail={}){
 }
 function sw114OpenSettings(){const name=s110El('sw162DeviceName');if(name)name.textContent=sw162Device().name;const d=s110El('sw110Panel');if(!d.open)d.showModal();sw114LastSync();window.sw119SettingsOpened?.();}
 // SWCB353: user-visible recovery guidance; no blind overwrite or merge.
-let sw353LastReport=null,sw353Mode='',sw353Saving=false;
+let sw353LastReport=null,sw353Mode='',sw353Saving=false,sw354Offered='';
+function sw354Offer(remote,pending){
+ const key=remote.manifest?.hash+':'+pending.manifest?.hash;
+ if(sw354Offered===key)return;
+ setTimeout(()=>{if(sw353Mode==='conflict'&&!sw165ChangingBlocked()&&!sw162Busy&&!sw162Session&&!s110El('sw162Dialog').open){sw354Offered=key;sw162Open();}},250);
+}
 function sw353ClearReport(){
  sw353LastReport=null;for(const id of ['sw353Download','sw353Receive']){const n=s110El(id);if(n)n.hidden=true}
  const out=s110El('sw353Result');if(out)out.textContent='';
@@ -11046,7 +11051,9 @@ function sw353Status(msg,tone,detail={}){
  const box=s110El('sw353Actions'),save=s110El('sw353Save'),compare=s110El('sw353Compare');
  if(!box||!save||!compare)return;
  const mode=s110Enabled&&s110User&&navigator.onLine?(tone==='error'&&/兩台裝置都有不同修改|本機有未同步作品或草稿|雲端版本已變更/.test(msg+' '+(detail.reason||''))?'conflict':tone!=='error'&&/本機有未同步草稿|本機有草稿尚未同步/.test(msg)?'draft':''):'';
+ if(tone==='error'&&/選擇尚未完成|仍有未完成的版本選擇/.test(msg)&&s110Enabled&&s110User&&navigator.onLine){sw353Mode='conflict';box.hidden=false;save.hidden=true;compare.hidden=false;return;}
  if(mode!==sw353Mode){sw353Mode=mode;sw353ClearReport()}
+ const inspect=s110El('sw354Inspect');if(inspect)inspect.hidden=mode!=='conflict';
  box.hidden=!mode;save.hidden=mode!=='draft';compare.hidden=mode!=='conflict';
  if(mode==='draft')save.textContent='儲存草稿並同步';
 }
@@ -11364,7 +11371,7 @@ function sw159CompareLists(local,remote){
 }
 let sw159Comparing=false;
 async function sw159Inspect(download=true){
- const btn=download?s110El('sw159Inspect'):s110El('sw353Compare'),out=download?s110El('sw159InspectResult'):s110El('sw353Result');
+ const btn=download?s110El('sw159Inspect'):s110El('sw354Inspect'),out=download?s110El('sw159InspectResult'):s110El('sw353Result');
  if(sw159Comparing)return;
  if(!s110Enabled||!s110User||!navigator.onLine){out.textContent='請先登入並連線，再檢查作品差異。';return;}
  if(s110Busy||s110Packing||s110Receiving||s110Preparing||savingSticker||sw139Session||sw139Busy){out.textContent='目前正在處理資料，請稍候再按一次。';return;}
@@ -11404,11 +11411,11 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.92',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.93',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
-  const recv=s110El('sw353Receive');if(recv)recv.hidden=!(base&&remote.revision>base.revision);
+  const recv=s110El('sw353Receive');if(recv)recv.hidden=true;
   if(download)sw353DownloadReport(out);
 
  }catch(e){out.textContent='本次未完成核對：'+e.message+'。沒有改動作品，請稍後再試。';}
@@ -11724,17 +11731,7 @@ async function sw164Analyze(base,pending,remote){
   if(sw162Same(a,b))continue;
   if(o&&sw162Same(a,o))continue;
   if(o&&sw162Same(b,o)){projects[i]=structuredClone(a);continue;}
-  if(sw164Eligible(a,b,o)){
-   const merged=projects[i];
-   for(let j=0;j<o.work.scripts.length;j++){
-    const l=sw164Slot(a.work,j),r=sw164Slot(b.work,j),before=sw164Slot(o.work,j),eq=(x,y)=>sw162Exact(x)===sw162Exact(y);
-    if(eq(l,r)||eq(l,before))continue;
-    if(eq(r,before)){sw164SetSlot(merged.work,j,l);continue;}
-    conflicts.push({id:a.id+':'+j,projectId:a.id,slot:j,local:a,cloud:b});
-   }
-   // There is no single device author of the merged project.
-   delete merged.work.sw162Origin;
-  }else conflicts.push({id:a.id,projectId:a.id,slot:null,local:a,cloud:b,legacy:!o});
+  conflicts.push({id:a.id,projectId:a.id,slot:null,local:a,cloud:b,legacy:!o});
  }
  return {projects,conflicts,ancestor:!!ancestor};
 }
@@ -11809,16 +11806,17 @@ let sw162Session=null,sw162Busy=false;
 async function sw162Snapshot(){
  const uid=s110User?.uid;if(!uid||!s110Enabled||!navigator.onLine)throw Error('請先連上網路並登入');
  await s110Ready();await storageWrite;await s110QueueTail.catch(()=>{});
- const base=await dbGet('work',S110_META),pending=await dbGet('work',S110_PENDING);
+ const {base,rows}=await sw349LocalBase(uid),pending=await dbGet('work',S110_PENDING);
  if(!base||base.uid!==uid||!pending?.manifest||await dbGet('work',S110_BLOCK))throw Error('請先儲存目前作品，再重新檢查');
  const savedHash=await s110HashString(s110Raw(await s110Rows(false))),startHash=await s110LocalHash();
  if(savedHash!==pending.rawHash||!await sw161Clean({...base,rawHash:savedHash},startHash))throw Error('這台還有未儲存的內容，請先回畫布保留它');
- const remote=await s110Http('GET','/sync-formal',uid);
+ await sw349PendingOK(pending,base,rows);
+ const remote=await sw349Remote(uid);
  if(remote.revision<=base.revision)throw Error('目前沒有需要選擇的不同版本');
  await sw160CheckedManifest(pending.manifest);await sw160CheckedManifest(remote.manifest);
  if(!Array.isArray(remote.archived)||pending.manifest.projects.some(x=>remote.archived.some(a=>a.id===x.id)))throw Error('有作品已收起或刪除，請先保留原資料');
  const {conflicts}=await sw164Analyze(base,pending,remote);
- if(!conflicts.length)throw Error('目前沒有需要選擇的不同版本');
+ 
  return {uid,base,pending,remote,savedHash,startHash,conflicts,choices:new Map(),labels:{},indices:{},pictures:new Map()};
 }
 async function sw162CheckLocal(s){
@@ -11865,15 +11863,15 @@ function sw162Label(s,c,side){
  const origin=sw162Origin(c[side].work);
  if(side==='local')return {name:sw162Device().name,kind:sw162Device().kind,author:origin?.name};
  if(s.labels[c.id])return {name:s.labels[c.id],kind:s.labels[c.id]==='iPad'?'ipad':s.labels[c.id]==='筆電'?'computer':'other'};
- return origin?{name:origin.name,kind:origin.kind}:{name:'另一份作品',kind:'other'};
+ return origin?{name:origin.name,kind:origin.kind}:{name:'另一台裝置',kind:'other'};
 }
 async function sw162Picture(s,r,i,img,caption){
- const sha=r.work.stickerShots?.[i]?.$asset;
- if(!sha){caption.textContent='尚無已儲存的成品圖';return;}
+ const shot=r.work.stickerShots?.[i]?.$asset;const fallback=r.work.cutouts?.[i]?.$asset||r.work.photos?.[i]?.$asset||r.work.photos?.[0]?.$asset;const sha=shot||fallback;
+ if(!sha){caption.textContent='尚無可預覽圖片';return;}
  try{
   let src=s.pictures.get(sha);
-  if(!src){src=s110Image(await sw162Bytes(s,sha),'png');s.pictures.set(sha,src);}
-  if(sw162Session===s&&img.isConnected){img.src=src;img.hidden=false;caption.textContent='上次儲存的成品';}
+  if(!src){const asset=s.remote.manifest.assets.find(a=>a.sha===sha)||s.pending.manifest.assets.find(a=>a.sha===sha);src=s110Image(await sw162Bytes(s,sha),asset.kind);s.pictures.set(sha,src);}
+  if(sw162Session===s&&img.isConnected){img.src=src;img.hidden=false;caption.textContent=shot?'上次儲存的成品':'主角原圖（非成品）';}
  }catch{if(img.isConnected)caption.textContent='成品圖暫時無法讀取，請稍後重試';}
 }
 function sw162Render(){
@@ -11899,7 +11897,8 @@ function sw162Render(){
    const r=c[side],l=sw162Label(s,c,side),card=sw162Text('div','','sw162-card'),selected=s.choices.get(c.id);
    const checked=selected===side||selected==='both';
    if(checked)card.className+=' sw164-selected';
-   card.append(sw162Text('h4',l.name==='另一份作品'?'另一個版本':l.name+'的版本'));
+   card.append(sw162Text('h4',(side==='local'?'這台・':'雲端・')+l.name));
+   const origin=sw162Origin(r.work);card.append(sw162Text('p',(origin?new Date(origin.at).toLocaleString('zh-TW'):'修改時間未記錄')+' · '+Object.keys(r.work.stickerShots||{}).filter(k=>r.work.stickerShots[k]?.$asset).length+'/'+r.work.count+' 張成品','sw164-note'));
    const raw=r.work.scripts?.[at],line=Array.isArray(raw)?raw[0]:raw;
    const picture=sw162Text('div','','sw162-picture'),img=document.createElement('img');img.alt='第 '+(at+1)+' 張已儲存貼圖';img.hidden=true;picture.append(img);
    const cap=sw162Text('small','正在讀取成品…');
@@ -11926,9 +11925,10 @@ function sw162Render(){
   // Cache hits resolve immediately; attach the image nodes before requesting previews.
   for(const args of previewJobs)sw162Picture(s,...args);
  }
+ if(!s.conflicts.length)host.append(sw162Text('p','兩台修改的是不同作品，可以安全合併，原稿會先完整備份。'));
  const count=s.conflicts.filter(c=>s.choices.has(c.id)).length;
  s110El('sw162Apply').disabled=count!==s.conflicts.length||sw162Busy;
- s110El('sw162Apply').textContent='確認選擇並同步（'+count+' / '+s.conflicts.length+'）';
+ s110El('sw162Apply').textContent=s.conflicts.length?'確認選擇並同步（'+count+' / '+s.conflicts.length+'）':'合併並同步';
 }
 async function sw162Open(){
  if(sw162Busy||s110Busy||s110Packing||s110Preparing||s110Receiving||sw139Session||sw139Busy||savingSticker){alert('正在核對作品，請稍候再按一次。');return;}
@@ -11939,7 +11939,7 @@ async function sw162Open(){
  try{
   if(await dbGet('work',SW162_INTENT)){s110El('sw162Message').textContent='上次選擇尚未完成，小工坊會先核對，不會再次建立副本。';s110El('sw162Retry').hidden=false;s110El('sw162Download').hidden=false;s110El('sw162Restart').hidden=false;return;}
   const s=await sw162Snapshot();await sw162CheckLocal(s);sw162Session=s;
-  s110El('sw162Message').textContent='其他修改會自動合併。以下才需要妳勾選；確認前不會更動作品。';
+  s110El('sw162Message').textContent='選擇要保留的整套作品，再按確認同步。其他不衝突的作品會保留；兩份原始版本會先備份。';
   sw162Render();
  }catch(e){s110El('sw162Message').textContent='目前不能直接比較：'+e.message+'。原作品仍保留。';s110El('sw162Fallback').hidden=false;if(e.message.includes('未儲存的內容'))s110El('sw194DraftLink').hidden=false;}
  finally{sw162Busy=false;if(sw162Session)s110El('sw162Apply').disabled=sw162Session.choices.size!==sw162Session.conflicts.length;}
@@ -11994,24 +11994,31 @@ async function sw162Resume(intent,remote){
  if(!await sw161Clean({...b,rawHash:intent.savedHash},latestHash))throw Error('這台另有未儲存內容，請先保留草稿');
  await sw162CheckLocal(s);
  let back=remote;
+ await sw349ValidateManifest(backup.local.manifest);await sw349ValidateManifest(backup.remote.manifest);await sw349ValidateManifest(intent.target);
+ const resolved=await sw164Target({base:b,pending:backup.local,remote:backup.remote},new Map(backup.choices));
+ if(resolved.hash!==intent.target.hash||backup.remote.revision!==intent.remoteRevision||intent.target.projects.some(r=>remote.archived.some(a=>a.id===r.id))||remote.manifest.projects.some(r=>!intent.target.projects.some(t=>t.id===r.id)))throw Error('保護備份或選擇內容不符，停止同步');
  if(remote.manifest?.hash!==intent.target.hash){
   if(remote.revision!==intent.remoteRevision||remote.manifest?.hash!==intent.remoteHash)throw Error('另一台又修改了作品，已保留備份，請先停在這裡');
   const assets=intent.target.assets.filter(a=>!remote.manifest.assets.some(b=>sw162Exact(a)===sw162Exact(b)));
   for(const a of assets){const bytes=backup.local.bytes?.[a.sha]||backup.remoteBytes?.[a.sha];if(!(bytes instanceof Uint8Array)||bytes.length!==a.bytes||await sw107Sha(bytes)!==a.sha)throw Error('備份素材未通過檢查');}
-  let done=0;for(const a of assets){await sw162CheckLocal(s);sw110Status('正在同步素材 '+done+' / '+assets.length+'，請勿關頁。');await s110Http('POST','/asset-formal?sha='+a.sha,uid,backup.local.bytes?.[a.sha]||backup.remoteBytes[a.sha],remote.revision);done++;}
+  sw349Transfer={uid,base:{revision:remote.revision},pending:{manifest:intent.target},sent:new Set(),manifestSent:false};
+  try{
+  let done=0;for(const a of assets){await sw162CheckLocal(s);sw110Status('正在同步素材 '+done+' / '+assets.length+'，請勿關頁。');const ack=await s110Http('POST','/asset-formal?sha='+a.sha,uid,backup.local.bytes?.[a.sha]||backup.remoteBytes[a.sha],remote.revision);if(ack.sha!==a.sha||!['UPLOADED','REUSED'].includes(ack.status))throw Error('素材未確認');done++;}
   await sw162CheckLocal(s);
   const fresh=await s110Http('GET','/sync-formal',uid);
   if(fresh.revision!==remote.revision||fresh.manifest?.hash!==remote.manifest.hash)throw Error('另一台剛更新，已保留備份，沒有提交新的作品');
   sw110Status('正在同步選好的作品…');
   const ack=await s110Http('POST','/sync-formal',uid,{base:remote.revision,manifest:intent.target});
   back=await s110Http('GET','/sync-formal',uid);
-  if(back.revision!==ack.revision||back.manifest?.hash!==intent.target.hash)throw Error('尚未完成核對，請稍後再試');
+  if(!['COMMITTED','ALREADY_COMMITTED'].includes(ack.status)||back.revision!==ack.revision||back.manifest?.hash!==intent.target.hash)throw Error('尚未完成核對，請稍後再試');
+  }finally{sw349Transfer=null;}
  }
  await sw162CheckLocal(s);
  await s110Receive(uid,back,s.startHash,b,{pendingHash:intent.pendingHash,expectedSavedHash:s.savedHash,comparison:{versionChoice:true,backup:intent.key}});
  const final=await dbGet('work',S110_META);
  if(final?.uid!==uid||final.hash!==intent.target.hash||final.revision!==back.revision||await dbGet('work',S110_PENDING)||!await sw161Clean(final,await s110LocalHash()))throw Error('接收還沒有確認完成，備份仍保留');
  await dbDelete('work',SW162_INTENT);
+ sw349Banner('作品同步完成，可以換裝置。','ok');
  sw110Status('已同步，選好的作品都已保存，可以換裝置。','ok','CURRENT',{revision:back.revision});
  return true;
 }
@@ -12024,7 +12031,6 @@ async function sw162Apply(){
   await sw162CheckLocal(s);
   const target=await sw164Target(s,choices);
   const changes=target.projects.filter(r=>s.remote.manifest.projects.some(x=>x.id===r.id&&x.work.count!==r.work.count)&&s.pending.manifest.projects.some(x=>x.id===r.id&&x.work.count!==r.work.count)).map(r=>r.title+'：'+r.work.count+' 張');
-  if(!confirm('將保留妳勾選的內容，並自動合併其他修改。作品櫃共 '+target.projects.length+' 份。'+(changes.length?'\n調整張數：'+changes.join('、'):'')+'\n相同原始素材會合併收藏與顯示狀態，名稱沿用雲端。兩份原稿會先完整備份。確定同步？')){s110El('sw162Message').textContent='已取消，兩份作品仍保持原樣。';sw193Feedback('已取消，可重新選擇。');return;}
   s.localRows=await s110Rows(false);
   if(await s110HashString(s110Raw(s.localRows))!==s.savedHash)throw Error('作品剛有變動，請重新比較');
   sw193Feedback('正在建立兩份作品的保護備份，請稍候…');
@@ -12034,7 +12040,7 @@ async function sw162Apply(){
   await sw162Resume(intent,s.remote);
   sw163Finish(choices);
  }catch(e){sw193Issue=e.sw193||{reason:String(e.message).slice(0,500)};sw193Feedback('同步尚未完成：'+e.message+'。請下載診斷報告，暫勿刪除作品。','error');s110El('sw193Report').hidden=false;s110Log('SW162_CHOICE_BLOCKED',{reason:e.message});s110El('sw162Message').textContent='還沒有完成：'+e.message+'。請保留作品，稍後再核對。';s110El('sw162Retry').hidden=false;s110El('sw162Download').hidden=!await dbGet('work',SW162_BACKUP);s110El('sw162Restart').hidden=!await dbGet('work',SW162_INTENT);sw110Status('同步暫停：選擇尚未完成，作品與備份保留。','error','SW162_CHOICE_PAUSED');}
- finally{sw162Busy=false;s110Busy=false;s110El('sw162Cards').inert=false;s110El('app').inert=false;s110El('sw162Apply').disabled=!sw162Session||sw162Session.choices.size!==sw162Session.conflicts.length||!!await dbGet('work',SW162_INTENT);s110El('sw162Retry').hidden=!sw162Session;}
+ finally{sw162Busy=false;s110Busy=false;s110El('sw162Cards').inert=false;s110El('app').inert=false;s110El('sw162Apply').disabled=!sw162Session||sw162Session.choices.size!==sw162Session.conflicts.length||!!await dbGet('work',SW162_INTENT);s110El('sw162Retry').hidden=!(sw162Session||await dbGet('work',SW162_INTENT));}
 }
 async function sw162DownloadBackup(){
  const view=sw163View,success=s110El('sw162Dialog').open&&!s110El('sw163Success').hidden;
@@ -12057,8 +12063,13 @@ async function sw162DownloadBackup(){
 
 async function sw162Retry(){
  if(sw162Busy)return;
- if(await dbGet('work',SW162_INTENT)){sw162Close();sw110Schedule();}
- else {sw162Session=null;await sw162Open();}
+ const intent=await dbGet('work',SW162_INTENT);
+ if(!intent){sw162Session=null;await sw162Open();return;}
+ if(sw165ChangingBlocked())return;
+ sw162Busy=true;s110Busy=true;s110El('app').inert=true;
+ try{sw349AuthGuard(intent.uid);await sw162Resume(intent,await sw349Remote(intent.uid));sw163Finish(new Map((await dbGet('work',intent.key)).choices));}
+ catch(e){s110El('sw162Message').textContent=e.message+'；保護備份仍保留。';s110El('sw162Retry').hidden=false;s110El('sw162Restart').hidden=false;}
+ finally{sw349Transfer=null;sw162Busy=false;s110Busy=false;s110El('app').inert=false;}
 }
 
 async function sw162Restart(){
@@ -12183,7 +12194,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.92',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.93',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
