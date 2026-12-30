@@ -1899,6 +1899,56 @@ async function sw350Prepare(files){
  }catch(e){sw350Clear();sw350Msg(e.message+'。未移除任何作品。','error')}
  finally{s110Busy=false;sw350Lock(false);document.getElementById('app').inert=false;document.getElementById('sw350Backup').value=''}
 }
+// SWCB351: explicit single-works removal using the existing verified backup and CAS path.
+async function sw351RemoveOne(id){
+ if(sw350Working||sw165ChangingBlocked()||state.page!=='projects'){alert('請先回作品櫃，等待儲存與同步完成。');return}
+ const card=(await dbAll('projects')).find(p=>p.id===id);
+ if(!card){alert('這套作品已不在作品櫃，請重新整理。');return}
+ const shots=Object.keys(card.work?.stickerShots||{}).length,total=card.work?.scripts?.length||0;
+ if(!confirm('移除這一套作品？\n'+card.title+'\n已保存 '+shots+'/'+total+' 張 · '+(card.updatedAt?new Date(card.updatedAt).toLocaleString('zh-TW'):'')+'\n\n先自動保留整櫃備份，再同步移除。其他作品不變。'))return;
+ if(sw350Working||sw165ChangingBlocked())return;
+ sw350Lock(true);const app=document.getElementById('app');app.inert=true;
+ let bundle=null,started=false,done=false,backupKey=null,ownsBusy=false;
+ try{
+  await storageWrite;await s110QueueTail;
+  sw349Banner('正在核對指定作品及同步狀態…');
+  const local=await sw350StartCheck();
+  sw350Assert(local.rows.some(r=>r.id===id&&s110Raw([r])===s110Raw([s110Row(card)])),'指定作品已變更，請重新選擇');
+  bundle=await window.sw328BWholeBlob(t=>sw349Banner(t));
+  const verified=await window.sw350InspectBackup(bundle.blob);
+  const seal=await sw350ValidateBackup(verified,local);
+  bundle.guardEnd();
+  backupKey='sw351-removal-backup-'+crypto.randomUUID();
+  await dbPut('work',backupKey,{format:'SWCB351_REMOVAL_BACKUP_V1',id,title:card.title,name:bundle.name,seal,blob:bundle.blob,at:new Date().toISOString()});
+  const stored=await dbGet('work',backupKey);
+  const checked=await window.sw350InspectBackup(stored.blob);
+  sw350Assert(checked.summary.seal===seal&&await sw350ValidateBackup(checked,local)===seal,'移除前備份回讀不符');
+  await dbPut('work','sw351-latest-removal-backup',backupKey);
+  sw350Assert(await dbGet('work','sw351-latest-removal-backup')===backupKey,'備份入口未保存');
+  bundle.guardEnd();
+  s110Busy=true;ownsBusy=true;bundle.release();bundle=null;
+  const again=await sw350StartCheck();
+  sw350Assert(again.uid===local.uid&&again.base.rawHash===local.base.rawHash&&sw349SameRemote(again.remote,local.remote),'備份期間同步資料已變動');
+  started=true;
+  await sw350DeleteSelected(again,[id],seal,()=>sw349Banner('正在安全移除指定作品，請勿關頁…'));
+  done=true;
+ }catch(e){alert('未完成移除：'+e.message+(started?'。可能已送出移除；請先檢查同步，不要重複操作。':'。未送出移除，原作品保留。'))}
+ finally{bundle?.release();if(ownsBusy)s110Busy=false;sw350DeletePermit=null;sw350Lock(false);app.inert=false}
+ if(done||started){
+  await sw349Sync();
+  if(done){const rows=await s110Rows(false);alert(rows.every(r=>r.id!==id)?'已移除指定作品。移除前整櫃備份已保留在本機設定內。':'雲端已確認移除，本機仍待同步；請重新檢查同步。')}
+ }
+}
+async function sw351DownloadRemovalBackup(){
+ try{
+  const key=await dbGet('work','sw351-latest-removal-backup'),r=key&&await dbGet('work',key);
+  if(!r?.blob)throw Error('這台尚未建立移除前備份');
+  const checked=await window.sw350InspectBackup(r.blob);
+  if(checked.summary.seal!==r.seal)throw Error('備份核對不符');
+  const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){alert(e.message)}
+}
+
 async function sw350Apply(){
  if(sw350Working||!sw350Plan)return;
  const {local,seal}=sw350Plan;
@@ -1976,7 +2026,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.89（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.90（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2005,7 +2055,7 @@ async function sw350Apply(){
   <p data-sw157-status role="status" class="sw114-info">文字預設：本機保留</p><div data-sw157-conflict hidden class="sw114-actions"><button type="button" onclick="sw157Resolve(false)">使用雲端預設</button><button type="button" onclick="sw157Resolve(true)">使用這台的預設</button></div><p data-sw158-status class="sw114-info" role="status">手繪預設：本機保留</p><div data-sw158-conflict hidden class="sw114-actions"><button type="button" onclick="sw158Resolve(false)">使用雲端手繪預設</button><button type="button" onclick="sw158Resolve(true)">使用這台手繪預設</button></div>
   <p data-sw167-status class="sw114-info" role="status">收藏庫：本機保留</p><p id="sw114LastSync" class="sw114-info">最後成功同步：尚未確認</p>
   <p class="sw114-info">儲存作品後自動同步；等右上角顯示「已同步・可換裝置」再換裝置。請避免兩台同時修改；若兩邊有不同變更，會暫停同步並保留資料。</p>
-  <div class="sw114-actions"><button type="button" class="sw114-main" onclick="sw114CheckSync()">立即檢查同步</button><button id="sw161MergeQuick" type="button" hidden onclick="sw160Merge()">保留兩邊作品並同步</button><button id="sw145RecoveryQuick" type="button" hidden onclick="sw111Receive158()">接收雲端新版（自動備份本機）</button></div>
+  <div class="sw114-actions"><button type="button" class="sw114-main" onclick="sw114CheckSync()">立即檢查同步</button><button id="sw161MergeQuick" type="button" hidden onclick="sw160Merge()">保留兩邊作品並同步</button><button id="sw145RecoveryQuick" type="button" hidden onclick="sw111Receive158()">安全接收雲端新版（保留本機復原包）</button><button type="button" onclick="sw351DownloadRemovalBackup()">下載最近移除前備份</button></div>
  </details></section>
  <section class="sw114-section"><details class="sw196-group"><summary id="sw350Title">🧹 整理測試作品</summary>
 <p>選擇剛下載的整櫃備份，核對後勾選要移除的測試作品。未勾選的作品不會刪除；請讓另一台裝置先完成同步並關閉編輯頁面。</p>
@@ -2217,7 +2267,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
   </div>
  </section>
 </dialog>
-<style>#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw145RecoveryQuick,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.89</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.90</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -2516,7 +2566,7 @@ function projectCard(item){
  const cover=projectCover(work);
  const viewAction=`openEnjoyGallery(decodeURIComponent('${encodeURIComponent(String(item.id))}'))`;
  const preview=cover?`<button type="button" class="cabinet-cover-button" onclick="${viewAction}" title="點圖片欣賞整套作品"><div class="cabinet-cover"><img class="cabinet-project-thumb" src="${cover.src}" alt="${esc(item.title)}的代表圖片" loading="lazy"></div></button><p class="cabinet-cover-note">${esc(cover.label)}</p>`:`<div class="cabinet-cover cabinet-no-cover"><span>🐾</span><small>尚無貼圖縮圖</small></div>`;
- return `<div class="project-tile cabinet-project">${preview}<h3>${esc(item.title)}</h3><p class="hint">${esc(work.name||'未命名')} · ${done}/${total} 張已保存</p><p class="hint">${esc(time)}</p><div class="row"><button type="button" class="btn cabinet-view-btn" onclick="${viewAction}" ${!done?'disabled title="先保存至少一張貼圖即可欣賞"':''}>👀 欣賞作品</button><button type="button" class="btn secondary" onclick="loadSavedProject('${esc(item.id)}')">繼續修改</button></div></div>`;
+ return `<div class="project-tile cabinet-project">${preview}<h3>${esc(item.title)}</h3><p class="hint">${esc(work.name||'未命名')} · ${done}/${total} 張已保存</p><p class="hint">${esc(time)}</p><div class="row"><button type="button" class="btn cabinet-view-btn" onclick="${viewAction}" ${!done?'disabled title="先保存至少一張貼圖即可欣賞"':''}>👀 欣賞作品</button><button type="button" class="btn secondary" onclick="loadSavedProject('${esc(item.id)}')">繼續修改</button><button type="button" class="btn ghost sw351-remove" onclick="sw351RemoveOne(decodeURIComponent('${encodeURIComponent(String(item.id)).replace(/'/g,'%27')}'))">移除作品</button></div></div>`;
 }
 let sw179Items=[],sw179Query='',sw179Sort='recent',sw180Status='all',sw179Request=0;
 function sw180Full(item){const w=item.work||{};const n=w.scripts?.length||0;return n>0&&Object.keys(w.stickerShots||{}).length>=n;}
@@ -12004,7 +12054,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.89',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.90',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
