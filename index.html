@@ -745,6 +745,7 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
 .ux-font-shortcut[hidden],#uxQuickFontBtn[hidden]{display:none!important}
 .ux-font-shortcut button{background:#e7f0e8;color:#27573b;border:1px solid #9cbca5;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:750;cursor:pointer;min-height:36px}
 .ux-font-shortcut .ux-font-note{font-size:11px;color:#698071}
+.ux-font-shortcut button:disabled{opacity:.45;cursor:default}.ux-font-shortcut button[aria-pressed=true]{background:#cce3d6;border-color:#57866d}
 #uxQuickFontBtn{font-weight:750}
 
 
@@ -2212,7 +2213,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.110（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.111（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2468,7 +2469,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.110</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.111</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -4122,7 +4123,7 @@ function sw157Scope(uid=sw157Uid()){return sw349PrefScope(SW157_KEY,uid);}
 function sw157Clean(d){
  if(!d)return null;const recipe=textRecipeFromData(d.recipe);if(!recipe)return null;
  const hex=(v,f)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
- return {recipe,color:hex(d.color,'#a80b0b'),stroke:hex(d.stroke,'#ffffff'),size:textRecipeClamp(d.size,8,160,30),strokeWidth:textRecipeClamp(d.strokeWidth,0,30,5)};
+ return {recipe,color:hex(d.color,'#a80b0b'),stroke:hex(d.stroke,'#ffffff'),size:textRecipeClamp(d.size,8,160,30),strokeWidth:textRecipeClamp(d.strokeWidth,0,30,5),...(Object.hasOwn(d,'opacity')?{opacity:textRecipeClamp(d.opacity,0,100,100)}:{}),...(Object.hasOwn(d,'fillEffect')?{fillEffect:sw364Fill(d.fillEffect)}:{})};
 }
 function sw157Load(uid=sw157Uid()){
  const key=sw157Scope(uid),raw=sw094Storage.getItem(key);
@@ -4160,7 +4161,7 @@ function sw157Set(value){
  showSaveToast(value?'✓ 已設定個人文字預設':'✓ 已恢復系統預設');
  if(uid&&s110Enabled)sw157Sync();
 }
-function sw156Store(){const l=layerProps();if(l.kind!=='text')return;try{sw157Set(sw157Clean({recipe:{...textRecipeDraft(l),name:'我的文字預設'},color:l.color,stroke:l.stroke,strokeWidth:l.strokeWidth,size:l.size}));}catch(e){alert('預設未保存：'+e.message);}}
+function sw156Store(){const l=layerProps();if(l.kind!=='text')return;try{sw157Set(sw157Clean({recipe:{...textRecipeDraft(l),name:'我的文字預設'},color:l.color,stroke:l.stroke,strokeWidth:l.strokeWidth,size:l.size,opacity:l.opacity??100,fillEffect:sw364Fill(l.fillEffect)}));}catch(e){alert('預設未保存：'+e.message);}}
 function sw156Clear(){try{sw157Set(null);}catch(e){alert('無法清除預設：'+e.message);}}
 function sw156ApplyNew(target,main=false){
  const d=sw156Read(),r=d&&d.recipe;if(!r)return;
@@ -4169,6 +4170,8 @@ function sw156ApplyNew(target,main=false){
   if(k==='fontFamily'&&!allStickerFontOptions().some(f=>f.id===v))v='rounded';
   target[main?SW157_MAP[k]:k]=v;
  }
+ if(Object.hasOwn(d,'opacity'))target[main?'testTextOpacity':'opacity']=d.opacity;
+ if(Object.hasOwn(d,'fillEffect'))sw364Assign(target,main?'testTextFill':'fillEffect',d.fillEffect);
 }
 // Only explicitly created slots. Loading, previewing, importing or receiving an old work never calls this.
 function sw157SeedSlots(from,to){
@@ -4343,7 +4346,7 @@ function textRecipePanel(l){
   <div class="text-recipe-title">✦ 我的個性文字配方 <small style="font-weight:400">（${count} 款）</small></div>
   <div class="recipe-line"><select id="textRecipePicker" aria-label="選擇個性配方" onchange="textRecipeSelectedId=this.value;updateTextRecipeControls()">${options}</select><button type="button" id="textRecipeApply" class="btn secondary" onclick="applyTextRecipe()" ${selected?'':'disabled'}>一鍵套用</button></div>
   <div class="recipe-line"><input type="text" maxlength="32" id="textRecipeNameInput" placeholder="新配方名稱，例如：胖胖療癒" aria-label="新配方名稱"><button type="button" class="btn ghost" id="textRecipeSave" onclick="saveCurrentTextRecipe()">＋ 存成新配方</button></div>
-  <div class="recipe-line"><button type="button" class="btn secondary" onclick="sw156Store()">設為文字預設</button><button type="button" class="btn ghost" onclick="sw156Clear()" ${sw156Read()?'':'disabled'}>恢復系統預設</button></div><p class="recipe-tip">${sw156Read()?'已設定個人文字預設':'尚未設定個人預設'}；新建貼圖及新增台詞自動套用，不改既有文字。<span data-sw157-status role="status">${esc(sw157Message)}</span>${sw156Read()&&!allStickerFontOptions().some(f=>f.id===sw156Read().recipe.fontFamily)?'<span> 此裝置缺少預設字型；先使用圓體，匯入原字型後新文字即可使用。</span>':''}</p>
+  <div class="recipe-line"><button type="button" class="btn secondary" onclick="sw156Store()">設為文字預設</button><button type="button" class="btn ghost" onclick="sw156Clear()" ${sw156Read()?'':'disabled'}>恢復系統預設</button></div><p class="recipe-tip">${sw156Read()?'已設定個人文字預設':'尚未設定個人預設'}；新建貼圖使用預設；同張新增台詞優先沿用已選取的文字樣式，不改既有文字。<span data-sw157-status role="status">${esc(sw157Message)}</span>${sw156Read()&&!allStickerFontOptions().some(f=>f.id===sw156Read().recipe.fontFamily)?'<span> 此裝置缺少預設字型；先使用圓體，匯入原字型後新文字即可使用。</span>':''}</p>
   <p class="recipe-tip">保留這張貼圖的文字外觀與字形規律，換台詞也能直接套用。</p>
   <details id="textRecipeManage"><summary>管理配方・備份／匯入</summary><div class="recipe-manage-actions"><button type="button" class="btn ghost" id="textRecipeRename" onclick="renameTextRecipe()" ${selected?'':'disabled'}>改名</button><button type="button" class="btn ghost" id="textRecipeDelete" onclick="deleteTextRecipe()" ${selected?'':'disabled'}>刪除</button><button type="button" class="btn ghost" onclick="exportTextRecipeBook()" ${count?'':'disabled'}>匯出配方備份</button><button type="button" class="btn ghost" onclick="document.getElementById('textRecipeImportFile').click()">匯入配方</button></div><input hidden type="file" id="textRecipeImportFile" accept=".json,application/json" onchange="importTextRecipeBook(this.files)"><div class="recipe-meta" id="textRecipeStatus">${selected?'目前選擇：'+esc(selected.name):'配方只保存文字樣式，不會複製文字 PNG'}</div></details>
  </section>`;
@@ -4452,15 +4455,16 @@ function charLayoutPanel(l){
    <label for="charScaleSlider">✦ 這個字的大小 <output id="charScaleValue">${characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text?characterScalePercent(l,selectedCharacterGlyph.index):100}%</output></label>
    <input id="charScaleSlider" aria-label="這個字的大小" type="range" min="60" max="180" step="5" value="${characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text?characterScalePercent(l,selectedCharacterGlyph.index):100}" ${!(characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text)?'disabled':''} oninput="selectedCharacterScaleChanged(this.value)">
    <button type="button" class="btn ghost" id="charScaleReset" ${!(characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text)?'disabled':''} onclick="resetSelectedCharacterScale()">↶ 選中字大小歸零（100%）</button>
-   <p class="hint" style="margin:5px 0 0">先按逐字拖移、點選畫布上的字，再調整大小；相鄰文字會自動留出空間。</p>
+   <p class="hint" style="margin:5px 0 0">點選單字後，拖曳白色角點或滑桿縮放；相鄰文字會自動留出空間。</p>
   </div>
   <div class="char-layout-buttons"><button type="button" id="charPositionResetBtn" class="btn ghost" ${!(characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text)?'disabled':''} onclick="resetCharacterPositions()" title="只讓選中的單字回到這種排列原本的位置；不改角度">↶ 選中字位置歸零</button><button type="button" id="charAngleResetBtn" class="btn ghost" ${!(characterDragMode&&selectedCharacterGlyph?.id===l.id&&selectedCharacterGlyph.text===l.text)?'disabled':''} onclick="resetSelectedCharacterRotation()" title="只取消選中字額外旋轉的角度；不改位置">🟠 選中字角度歸零</button></div>
-  <p class="hint" id="charDragHint">${characterDragMode?'在右側畫布直接抓住一個字拖動；完成後按「完成逐字調整」，便可恢復整段拖曳。':'想讓字更有戲？先按「自動錯落」，再搭配活潑彎；開啟逐字拖移後，點一下單字可出現橘點旋轉。'}</p>
+  <p class="hint" id="charDragHint">${characterDragMode?'在右側畫布直接抓住一個字拖動；完成後按「完成逐字調整」，便可恢復整段拖曳。':'想讓字更有戲？先按「自動錯落」，再搭配活潑彎；開啟逐字拖移後，點一下單字可用白點縮放、橘點旋轉。'}</p>
  </div>`;
 }
 function updateCharacterPanel(){
+ sw372RefreshTextTools();
  const btn=document.getElementById('charDragButton');if(btn){btn.textContent=characterDragMode?'✓ 完成逐字調整':'☝ 逐字拖移';btn.setAttribute('aria-pressed',String(characterDragMode));btn.classList.toggle('secondary',characterDragMode);btn.classList.toggle('ghost',!characterDragMode);}
- const hint=document.getElementById('charDragHint');if(hint)hint.textContent=characterDragMode?(selectedCharacterGlyph?`可直接拖動目前選中的字，或拖曳橘點旋轉「${selectedCharacterGlyph.char||''}」；完成後按「完成逐字調整」。`:'在右側畫布直接抓住一個字拖動；點一下單字可選中並顯示橘點旋轉；完成後按「完成逐字調整」。'):'想讓字更有戲？先按「自動錯落」，再搭配活潑彎；開啟逐字拖移後，點一下單字可出現橘點旋轉。';
+ const hint=document.getElementById('charDragHint');if(hint)hint.textContent=characterDragMode?(selectedCharacterGlyph?`拖曳白點縮放、橘點旋轉，或移動「${selectedCharacterGlyph.char||''}」；完成後按「完成逐字調整」。`:'在右側畫布直接抓住一個字拖動；點一下單字可用白點縮放、橘點旋轉；完成後按「完成逐字調整」。'):'想讓字更有戲？先按「自動錯落」，再搭配活潑彎；開啟逐字拖移後，點一下單字可用白點縮放、橘點旋轉。';
  const picked=selectedCharacterGlyph&&characterDragMode&&selectedCharacterGlyph.id===state.selectedLayer&&selectedCharacterGlyph.text===layerProps().text?selectedCharacterGlyph:null;
  const pickedLabel=document.getElementById('charPickedLabel');if(pickedLabel)pickedLabel.textContent=picked?`目前這個字：「${picked.char}」（第 ${picked.index+1} 字）`:'尚未選到單字：開啟逐字拖移後，在畫布點一下要調整的字';
  for(const id of ['charPositionResetBtn','charAngleResetBtn']){const resetButton=document.getElementById(id);if(resetButton){resetButton.disabled=!picked;resetButton.title=!picked?'請先開啟逐字拖移，再點選右邊畫布的一個字':id==='charPositionResetBtn'?'將選中字的手動拖移歸零，不改旋轉':'將選中字的額外旋轉歸零，不改位置';}}
@@ -4530,13 +4534,13 @@ function resetAllCharacterStyling(){
 }
 function textLayerForCharacterDrag(){return allLayers(Number(state.testStickerIndex||0)).find(l=>l.id===state.selectedLayer&&l.kind==='text');}
 function characterHitAt(p,canvas,l){
- const ctx=canvas.getContext('2d'),local=localPoint(p,l),arr=layerGlyphPositions(ctx,l).positions;
+ const ctx=canvas.getContext('2d'),local=localPoint(p,l),arr=layerGlyphPositions(ctx,l).positions;let best=-1,bestDistance=Infinity;
  for(let i=arr.length-1;i>=0;i--){
   const g=arr[i],dx=local.x-g.x,dy=local.y-g.y,cs=Math.cos(g.angle),sn=Math.sin(g.angle);
   const x=dx*cs+dy*sn,y=-dx*sn+dy*cs;
-  if(textShapeHasChange(l)||hasCharacterScaleChanges(l)||hasCharacterRhythmChanges(l)){const sx=textShapeX(l),sy=textShapeY(l),cscl=g.scale||characterScaleFactor(l,i),sh=Math.tan(textShapeSkew(l)*Math.PI/180);const rawY=y/(sy*cscl),rawX=x/(sx*cscl)-sh*rawY;if(Math.abs(rawX)<=Math.max(g.width/(2*sx*cscl),l.size*.35)+7&&Math.abs(rawY)<=l.size*.55+7)return i;}else if(Math.abs(x)<=Math.max(g.width/2,l.size*.35)+5&&Math.abs(y)<=l.size*.55+5)return i;
+  if(textShapeHasChange(l)||hasCharacterScaleChanges(l)||hasCharacterRhythmChanges(l)){const sx=textShapeX(l),sy=textShapeY(l),cscl=g.scale||characterScaleFactor(l,i),sh=Math.tan(textShapeSkew(l)*Math.PI/180);const rawY=y/(sy*cscl),rawX=x/(sx*cscl)-sh*rawY;if(Math.abs(rawX)<=Math.max(g.width/(2*sx*cscl),l.size*.35)+7&&Math.abs(rawY)<=l.size*.55+7){const d=dx*dx+dy*dy;if(d<bestDistance){best=i;bestDistance=d;}}}else if(Math.abs(x)<=Math.max(g.width/2,l.size*.35)+5&&Math.abs(y)<=l.size*.55+5){const d=dx*dx+dy*dy;if(d<bestDistance){best=i;bestDistance=d;}}
  }
- return -1;
+ return best;
 }
 function storeCharacterOffset(id,index,x,y,source){
  const target=id==='main'?state:(state.extraLayers||[]).find(v=>v.id===id);if(!target)return;
@@ -4558,6 +4562,18 @@ function characterRotateHandleForGlyph(l,g){
  const dy=Number(l.size||40)*(l.kind==='text'?textShapeY(l):1)*(g.scale||1)*.62+11;
  return {x:g.x+Math.cos(g.angle)*dx-Math.sin(g.angle)*(-dy),y:g.y+Math.sin(g.angle)*dx+Math.cos(g.angle)*(-dy)};
 }
+function sw372GlyphScaleHandle(l,g){
+ const dx=Math.max(g.width*.5,l.size*.35*(g.scale||1))+4;
+ const dy=l.size*(g.scale||1)*textShapeY(l)*.55+4;
+ return {x:g.x+Math.cos(g.angle)*dx-Math.sin(g.angle)*dy,y:g.y+Math.sin(g.angle)*dx+Math.cos(g.angle)*dy};
+}
+function sw372ScaleFromPointer(d,p){
+ // Fixed initial geometry prevents jumping when neighboring glyphs reflow.
+ const vx=d.start.x-d.center.x,vy=d.start.y-d.center.y,den=vx*vx+vy*vy;
+ if(den<1)return d.originScale;
+ const ratio=((p.x-d.center.x)*vx+(p.y-d.center.y)*vy)/den;
+ return shapeValue(Math.round(d.originScale*ratio),100,60,180);
+}
 function drawCharacterMoveGuides(ctx,l){
  if(!characterDragMode||l.kind!=='text')return;
  const canvas=document.getElementById('stickerCanvas');if(!canvas)return;
@@ -4570,7 +4586,9 @@ function drawCharacterMoveGuides(ctx,l){
   const glyphHeight=l.size*(g.scale||1)*(textShapeHasChange(l)?textShapeY(l):1),halfWidth=Math.max(g.width*.5,l.size*.35*(g.scale||1));
   ctx.strokeRect(-halfWidth-4,-glyphHeight*.55-4,halfWidth*2+8,glyphHeight*1.1+8);
   ctx.restore();
-  if(selected){const h=characterRotateHandleForGlyph(l,g);ctx.save();ctx.setLineDash([]);ctx.strokeStyle='#e08a16';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(g.x,g.y-l.size*.18);ctx.lineTo(h.x,h.y);ctx.stroke();ctx.beginPath();ctx.arc(h.x,h.y,7,0,Math.PI*2);ctx.fillStyle='#ffcb78';ctx.fill();ctx.strokeStyle='#2799bd';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
+  if(selected){const h=characterRotateHandleForGlyph(l,g);ctx.save();ctx.setLineDash([]);ctx.strokeStyle='#e08a16';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(g.x,g.y-l.size*.18);ctx.lineTo(h.x,h.y);ctx.stroke();ctx.beginPath();ctx.arc(h.x,h.y,7,0,Math.PI*2);ctx.fillStyle='#ffcb78';ctx.fill();ctx.strokeStyle='#2799bd';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
+   const sh=sw372GlyphScaleHandle(l,g);ctx.save();ctx.setLineDash([]);ctx.beginPath();ctx.arc(sh.x,sh.y,7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#2799bd';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  }
  }
  ctx.restore();
 }
@@ -4579,13 +4597,19 @@ function installCharacterDragEvents(canvas){
  if(canvas.dataset.charDragReady)return;canvas.dataset.charDragReady='1';
  canvas.addEventListener('pointerdown',e=>{
   if(!characterDragMode)return;
+  if(activeCharacterDrag){e.preventDefault();e.stopImmediatePropagation();return;}
   const l=textLayerForCharacterDrag();if(!l)return;
   const p=canvasPoint(e,canvas),local=localPoint(p,l),positions=layerGlyphPositions(canvas.getContext('2d'),l).positions;
   if(selectedCharacterGlyph&&selectedCharacterGlyph.id===l.id&&selectedCharacterGlyph.text===(l.text||'')&&positions[selectedCharacterGlyph.index]){
+   const g0=positions[selectedCharacterGlyph.index],sh=sw372GlyphScaleHandle(l,g0);
+   if(Math.hypot(local.x-sh.x,local.y-sh.y)<13){
+    activeCharacterDrag={kind:'scale',id:l.id,index:selectedCharacterGlyph.index,text:l.text||'',center:{x:g0.x,y:g0.y},start:{x:local.x,y:local.y},originScale:characterScalePercent(l,selectedCharacterGlyph.index),pointerId:e.pointerId,before:editorEditSnapshot()};
+    canvas.setPointerCapture(e.pointerId);canvas.style.cursor='nwse-resize';e.preventDefault();e.stopImmediatePropagation();return;
+   }
    const handle=characterRotateHandleForGlyph(l,positions[selectedCharacterGlyph.index]);
    if(Math.hypot(local.x-handle.x,local.y-handle.y)<12){
     const g=positions[selectedCharacterGlyph.index],existing=(Array.isArray(l.charAngles)?Number(l.charAngles[selectedCharacterGlyph.index]||0):0);
-    activeCharacterDrag={kind:'rotate',id:l.id,index:selectedCharacterGlyph.index,text:l.text||'',center:{x:g.x,y:g.y},startAngle:Math.atan2(local.y-g.y,local.x-g.x),originAngle:existing,before:editorEditSnapshot()};
+    activeCharacterDrag={kind:'rotate',id:l.id,index:selectedCharacterGlyph.index,text:l.text||'',center:{x:g.x,y:g.y},startAngle:Math.atan2(local.y-g.y,local.x-g.x),originAngle:existing,pointerId:e.pointerId,before:editorEditSnapshot()};
     canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();e.stopImmediatePropagation();return;
    }
   }
@@ -4593,22 +4617,24 @@ function installCharacterDragEvents(canvas){
   if(index<0)return;
   selectedCharacterGlyph={id:l.id,index,text:l.text||'',char:(positions[index]||{}).char||''};
   const src=l.text||'',existing=(Array.isArray(l.charOffsets)?l.charOffsets[index]:null)||{x:0,y:0};
-  activeCharacterDrag={kind:'move',id:l.id,index,text:src,start:localPoint(p,l),originX:Number(existing.x)||0,originY:Number(existing.y)||0,before:editorEditSnapshot()};
+  activeCharacterDrag={kind:'move',id:l.id,index,text:src,start:localPoint(p,l),originX:Number(existing.x)||0,originY:Number(existing.y)||0,pointerId:e.pointerId,before:editorEditSnapshot()};
   updateCharacterPanel();drawDragFrame();
   canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();e.stopImmediatePropagation();
  },true);
  canvas.addEventListener('pointermove',e=>{
-  const drag=activeCharacterDrag;if(!drag)return;
+  const drag=activeCharacterDrag;if(!drag||drag.pointerId!==e.pointerId)return;
   const l=allLayers(Number(state.testStickerIndex||0)).find(v=>v.id===drag.id);if(!l)return;
   const p=localPoint(canvasPoint(e,canvas),l);
-  if(drag.kind==='rotate'){
+  if(drag.kind==='scale'){
+   storeCharacterScale(drag.id,drag.index,sw372ScaleFromPointer(drag,p),drag.text);
+  }else if(drag.kind==='rotate'){
    const a=Math.atan2(p.y-drag.center.y,p.x-drag.center.x),delta=(a-drag.startAngle)*180/Math.PI;
    storeCharacterAngle(drag.id,drag.index,drag.originAngle+delta,drag.text);
   }else storeCharacterOffset(drag.id,drag.index,drag.originX+p.x-drag.start.x,drag.originY+p.y-drag.start.y,drag.text);
   drawDragFrame();updateCharacterPanel();e.preventDefault();e.stopImmediatePropagation();
  },true);
  const finish=e=>{
-  const drag=activeCharacterDrag;if(!drag)return;
+  const drag=activeCharacterDrag;if(!drag||drag.pointerId!==e.pointerId)return;
   activeCharacterDrag=null;canvas.style.cursor='crosshair';
   pushEditorUndo(drag.before,'character-'+drag.kind+'-'+drag.id+'-'+drag.index);save();drawDragFrame();updateCharacterPanel();
   e.preventDefault();e.stopImmediatePropagation();
@@ -4800,20 +4826,79 @@ function moveSelectedLayer(way){
  showSaveToast('✓ 已調整圖層順序（前後關係也會保存到 PNG）');
 }
 function selectLayer(id){uxEditorOverride=null;uxAccentView='edit';if(inlineTextEdit)endInlineTextEdit();state.selectedLayer=id;save();render()}
+// 372: style-only clipboard; never stores text, images, position, layer IDs or manual glyph offsets.
+let sw372StyleClipboard=null;
+const SW372_STYLE_MAP={...SW157_MAP,opacity:'testTextOpacity'};
+function sw372SelectedText(){return allLayers(Number(state.testStickerIndex||0)).find(x=>x.id===state.selectedLayer&&x.kind==='text')||null;}
+function sw372CaptureStyle(l){
+ if(l?.kind!=='text')return null;
+ const recipe=textRecipeDraft(l),out={};
+ for(const k of Object.keys(SW372_STYLE_MAP)){
+  if(k==='color')out[k]=sw364Hex(l[k],'#a80b0b');
+  else if(k==='stroke')out[k]=sw364Hex(l[k],'#ffffff');
+  else if(k==='size')out[k]=textRecipeClamp(l[k],8,160,30);
+  else if(k==='strokeWidth')out[k]=textRecipeClamp(l[k],0,30,5);
+  else if(k==='opacity')out[k]=textRecipeClamp(l[k]??100,0,100,100);
+  else out[k]=recipe[k];
+ }
+ out.fillEffect=sw364Fill(l.fillEffect);
+ return out;
+}
+function sw372ApplyStyle(target,style,main=false){
+ if(!target||!style)return false;
+ if(!allStickerFontOptions().some(f=>f.id===style.fontFamily))return false;
+ for(const [k,v] of Object.entries(SW372_STYLE_MAP))target[main?v:k]=style[k];
+ sw364Assign(target,main?'testTextFill':'fillEffect',style.fillEffect);
+ return true;
+}
+function sw372NewTextStyle(){
+ const layers=allLayers(Number(state.testStickerIndex||0)).filter(l=>l.kind==='text');
+ const selected=layers.find(l=>l.id===state.selectedLayer);
+ // An explicitly selected blank text may already have its style prepared.
+ const prior=selected&&(selected.id!=='main'||String(selected.text||'').trim())?selected:layers.slice().reverse().find(l=>String(l.text||'').trim());
+ return sw372CaptureStyle(prior);
+}
+function sw372InheritNew(target,prior){sw156ApplyNew(target);if(prior)sw372ApplyStyle(target,prior);}
+function sw372Clip(){return sw372StyleClipboard?.uid===sw157Uid()?sw372StyleClipboard.style:null;}
+function sw372RefreshTextTools(){
+ const l=sw372SelectedText(),on=!!l;
+ const p=document.getElementById('sw372PasteStyle'),g=document.getElementById('sw372GlyphMode');
+ if(p)p.disabled=!on||!sw372Clip();
+ if(g){g.disabled=!on||!String(l.text||'').trim();g.textContent=characterDragMode?'✓ 完成逐字調整':'逐字調整';g.setAttribute('aria-pressed',String(characterDragMode));}
+}
+function sw372CopyStyle(){
+ const l=sw372SelectedText();if(!l)return showSaveToast('請先選取文字');
+ sw372StyleClipboard={uid:sw157Uid(),style:sw372CaptureStyle(l)};
+ sw372RefreshTextTools();showSaveToast('✓ 已複製文字樣式，選另一段文字後貼上');
+}
+function sw372PasteStyle(){
+ const l=sw372SelectedText(),style=sw372Clip();if(!l||!style)return showSaveToast('請先複製樣式並選取文字');
+ const target=l.id==='main'?state:chosenLayer(),before=editorEditSnapshot();
+ if(!sw372ApplyStyle(target,style,l.id==='main'))return showSaveToast('此裝置缺少樣式使用的字型，未變更文字');
+ pushEditorUndo(before);save();render();refreshSelectedStickerFont();showSaveToast('✓ 已貼上樣式，文字、位置與逐字手動調整保留');
+}
+function sw372SetDefault(){
+ if(!sw372SelectedText())return showSaveToast('請先選取文字');
+ sw156Store();
+}
+function sw372GlyphToggle(){
+ if(!sw372SelectedText())return;
+ toggleCharacterDragMode();sw372RefreshTextTools();
+}
 function addLayer(kind,value){const editBefore=editorEditSnapshot();ensureLayers();if(kind==='bubble'){
   const id='b'+Date.now()+Math.floor(Math.random()*10000);
   state.extraLayers.push({id,kind:'bubble',text:value||'好喔！',x:185,y:165,size:27,rotation:0,spacing:0,color:'#a80b0b',stroke:'#34463b',strokeWidth:2,vertical:false,fontFamily:'rounded',bubbleType:'round',tail:'right',tailOffset:0,tailLength:25,tailAngle:0,textOffsetX:0,textOffsetY:0,textRotationMode:'follow',textRotation:0,curve:0,bubbleFill:'#ffffff',boxWidth:158,boxHeight:104,textFit:'auto'});
   state.selectedLayer=id;editorSections.text=true;pushEditorUndo(editBefore);save();render();refreshSelectedStickerFont();return;
  }
-const id='l'+Date.now()+Math.floor(Math.random()*1000);state.extraLayers.push({id,kind,text:value,x:185,y:260,size:kind==='symbol'?38:30,rotation:0,spacing:0,color:kind==='symbol'?'#d76d74':'#a80b0b',stroke:'#ffffff',strokeWidth:kind==='symbol'?0:5,curve:0,vertical:false,fontFamily:'rounded'});if(kind==='text')sw156ApplyNew(state.extraLayers.at(-1));state.selectedLayer=id;uxAccentView='edit';uxEditorOverride=null;pushEditorUndo(editBefore);save();render()}
+const prior=kind==='text'?sw372NewTextStyle():null;const id='l'+Date.now()+Math.floor(Math.random()*1000);state.extraLayers.push({id,kind,text:value,x:185,y:260,size:kind==='symbol'?38:30,rotation:0,spacing:0,color:kind==='symbol'?'#d76d74':'#a80b0b',stroke:'#ffffff',strokeWidth:kind==='symbol'?0:5,curve:0,vertical:false,fontFamily:'rounded'});if(kind==='text')sw372InheritNew(state.extraLayers.at(-1),prior);state.selectedLayer=id;uxAccentView='edit';uxEditorOverride=null;pushEditorUndo(editBefore);save();render()}
 // V11.9.16: 原位編輯只存在目前編輯頁；不增加作品資料欄位。
 let inlineTextEdit=null,inlinePointerCandidate=null;
 function isEditableTextLayer(l){return !!l&&['text','bubble'].includes(l.kind);}
 function addBlankTextOnCanvas(target='canvas'){
- const before=editorEditSnapshot();ensureLayers();
+ const before=editorEditSnapshot();ensureLayers();const prior=sw372NewTextStyle();
  const id='l'+Date.now()+Math.floor(Math.random()*1000);
  state.extraLayers.push({id,kind:'text',text:'',x:185,y:170,size:30,rotation:0,spacing:0,color:'#a80b0b',stroke:'#ffffff',strokeWidth:5,curve:0,vertical:false,fontFamily:'rounded',boldness:0});
- sw156ApplyNew(state.extraLayers.at(-1));
+ sw372InheritNew(state.extraLayers.at(-1),prior);
  state.selectedLayer=id;editorSections.text=true;
  pushEditorUndo(before);save();render();
  if(target==='panel'){sw150RevealComposer(true);document.getElementById('layerTextInput')?.focus({preventScroll:true});}
@@ -6531,6 +6616,11 @@ function drawSelection(){
    if(label)label.textContent='目前選取：🔗 '+(l.groupName||'圖層群組')+'（'+members.length+' 層｜拖任一成員移動；拖藍框角點縮放；拖橘點旋轉整組）';
    return;
   }
+  if(characterDragMode&&l.kind==='text'){
+   drawCharacterMoveGuides(ctx,l);
+   if(label)label.textContent='逐字調整：點字選取・白點縮放・橘點旋轉';
+   return;
+  }
   const r=selectionRect(ctx,l);
   ctx.save();ctx.translate(l.x,l.y);ctx.rotate((l.rotation||0)*Math.PI/180);
  ctx.strokeStyle='#2799bd';ctx.lineWidth=1.6;ctx.setLineDash([6,4]);if(l.kind==='bubble'){const b=bubbleRect(l);ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);}else ctx.strokeRect(r.left,r.top,r.width,r.height);
@@ -6569,7 +6659,7 @@ function attachCanvasDrag(canvas){installCharacterDragEvents(canvas);if(canvas.d
  if(state.selectedLayer==='photo'&&photoHitRect){for(const h of photoHandles()){if(Math.hypot(p.x-h.x,p.y-h.y)<14){if(sw359HitGeometry){dragMode=h.id==='scale'?'art-scale':'art-rotate';dragStart=sw359DragStart(p,h);canvas.setPointerCapture(e.pointerId);e.preventDefault();return;}const r=photoHitRect,cx=r.x+r.w/2,cy=r.y+r.h/2;dragMode=h.id==='scale'?'photo-scale':'photo-rotate';dragStart={scale:Number(state.testPhotoScale??100),rotation:Number(state.testPhotoRotation||0),distance:Math.max(1,Math.hypot(p.x-cx,p.y-cy)),angle:Math.atan2(p.y-cy,p.x-cx),cx,cy,startX:p.x,startY:p.y,handleX:h.x,handleY:h.y};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();return}}}if(current&&current.kind==='bubble'&&current.tail!=='none'){
  const tip=bubbleTailHandle(current),q=localPoint(p,current);
  if(tip&&Math.hypot(q.x-tip.x,q.y-tip.y)<14){state.selectedLayer=current.id;dragMode='bubble-tail';dragStart={};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';e.preventDefault();return;}
- }if(current){const r=selectionRect(ctx,current),q=localPoint(p,current);const hs=decorationGroupMembers(current).length>1?[]:current.kind==='bubble'?[...bubbleResizeHandles(current),bubbleRotateHandle(current)]:handlesForRect(r);for(const h of hs){if(Math.hypot(q.x-h.x,q.y-h.y)<13){hit=current;mode=h.id;dragHandle=h;break}}}if(!hit){for(const l of layers.slice().reverse()){const q=localPoint(p,l),r=selectionRect(ctx,l);if(q.x>=r.left&&q.x<=r.left+r.width&&q.y>=r.top&&q.y<=r.top+r.height){hit=l;break}}}if(!hit&&photoHitRect&&(sw359HitGeometry?sw359PointHit(p):p.x>=photoHitRect.x&&p.x<=photoHitRect.x+photoHitRect.w&&p.y>=photoHitRect.y&&p.y<=photoHitRect.y+photoHitRect.h)){state.selectedLayer='photo';if(sw359HitGeometry){if(uxEditorOverride)canvasSelectionBefore=null;uxEditorOverride=null;dragMode='art-move';dragStart=sw359DragStart(p);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault();return;}dragMode='photo';dragOffset={x:p.x-Number(state.testPhotoX||0),y:p.y-Number(state.testPhotoY||0)};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault();return}if(!hit){const previousId=state.selectedLayer;state.selectedLayer=null;dragMode=null;drawSelection();save();refreshCanvasSelectedLayerControls(previousId);return}inlinePointerCandidate=null;state.selectedLayer=hit.id;dragMode=mode;dragOffset={x:p.x-hit.x,y:p.y-hit.y};dragStart={size:hit.size,boxWidth:hit.boxWidth,boxHeight:hit.boxHeight,rotation:hit.rotation||0,x:hit.x,y:hit.y,startPointerX:p.x,startPointerY:p.y,axisX:dragHandle?.axisX||0,axisY:dragHandle?.axisY||0,distance:Math.max(1,Math.hypot(p.x-hit.x,p.y-hit.y)),angle:Math.atan2(p.y-hit.y,p.x-hit.x),groupPoints:mode==='move'?decorationGroupMembers(hit).map(m=>({id:m.id,x:Number(m.x||0),y:Number(m.y||0)})):[]};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault()});const liveMove=e=>{if(!dragMode)return;if(e.cancelable)e.preventDefault();const p=canvasPoint(e,canvas);if(inlinePointerCandidate&&Math.hypot(p.x-inlinePointerCandidate.x,p.y-inlinePointerCandidate.y)>7)inlinePointerCandidate=null;
+ }if(current&&!(characterDragMode&&current.kind==='text')){const r=selectionRect(ctx,current),q=localPoint(p,current);const hs=decorationGroupMembers(current).length>1?[]:current.kind==='bubble'?[...bubbleResizeHandles(current),bubbleRotateHandle(current)]:handlesForRect(r);for(const h of hs){if(Math.hypot(q.x-h.x,q.y-h.y)<13){hit=current;mode=h.id;dragHandle=h;break}}}if(!hit){for(const l of layers.slice().reverse()){const q=localPoint(p,l),r=selectionRect(ctx,l);if(q.x>=r.left&&q.x<=r.left+r.width&&q.y>=r.top&&q.y<=r.top+r.height){hit=l;break}}}if(!hit&&photoHitRect&&(sw359HitGeometry?sw359PointHit(p):p.x>=photoHitRect.x&&p.x<=photoHitRect.x+photoHitRect.w&&p.y>=photoHitRect.y&&p.y<=photoHitRect.y+photoHitRect.h)){state.selectedLayer='photo';if(sw359HitGeometry){if(uxEditorOverride)canvasSelectionBefore=null;uxEditorOverride=null;dragMode='art-move';dragStart=sw359DragStart(p);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault();return;}dragMode='photo';dragOffset={x:p.x-Number(state.testPhotoX||0),y:p.y-Number(state.testPhotoY||0)};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault();return}if(!hit){const previousId=state.selectedLayer;state.selectedLayer=null;dragMode=null;drawSelection();save();refreshCanvasSelectedLayerControls(previousId);return}inlinePointerCandidate=null;state.selectedLayer=hit.id;dragMode=mode;dragOffset={x:p.x-hit.x,y:p.y-hit.y};dragStart={size:hit.size,boxWidth:hit.boxWidth,boxHeight:hit.boxHeight,rotation:hit.rotation||0,x:hit.x,y:hit.y,startPointerX:p.x,startPointerY:p.y,axisX:dragHandle?.axisX||0,axisY:dragHandle?.axisY||0,distance:Math.max(1,Math.hypot(p.x-hit.x,p.y-hit.y)),angle:Math.atan2(p.y-hit.y,p.x-hit.x),groupPoints:mode==='move'?decorationGroupMembers(hit).map(m=>({id:m.id,x:Number(m.x||0),y:Number(m.y||0)})):[]};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';drawSelection();e.preventDefault()});const liveMove=e=>{if(!dragMode)return;if(e.cancelable)e.preventDefault();const p=canvasPoint(e,canvas);if(inlinePointerCandidate&&Math.hypot(p.x-inlinePointerCandidate.x,p.y-inlinePointerCandidate.y)>7)inlinePointerCandidate=null;
  if(dragMode?.startsWith('art-')){sw359DragMove(p,dragMode);drawDragFrame();sw359SyncPanel();return;}
  if(dragMode==='group-rotate'){
   const d=dragStart;if(!d)return;
@@ -9311,7 +9401,7 @@ function mountEditorUX(){
  <div class="ux-picker-actions"><button type="button" onclick="editorUXAdd('text')">＋新增台詞</button><button type="button" onclick="editorUXAdd('accent')">＋裝飾</button><button type="button" onclick="editorUXAdd('bubble')">＋對話框</button><button type="button" class="ux-close-gallery" onclick="editorUXCloseAccentGallery()">收合圖庫</button></div>
    <input id="myAccentOneTimeImport" type="file" accept=".png,image/png" hidden onchange="importMyAccentPNG(this.files,'once');this.value=''">
   <div class="ux-picker-select"><label for="uxLayerSelect">畫布選取</label><select id="uxLayerSelect" onchange="editorUXSelectLayer(this.value)">${layerItems.map(x=>`<option value="${esc(x.id)}" ${state.selectedLayer===x.id?'selected':''}>${x.id==='photo'?'主角照片':x.id==='main'?'主台詞':editorUXCategory(x)==='accent'?'裝飾｜'+esc(x.text||'圖案'):editorUXCategory(x)==='bubble'?'對話框｜'+esc(x.text||'文字'):'額外文字｜'+esc(x.text||'空白')}</option>`).join('')}</select></div><div class="ux-selection-status" id="uxSelectionStatus" hidden></div>
- <div class="ux-font-shortcut" id="uxFontShortcut" hidden><button type="button" onclick="focusSelectedFontPicker()">🔤 直接換字型</button><span class="ux-font-note">點一下就到字型選單</span></div>`;
+ <div class="ux-font-shortcut" id="uxFontShortcut" hidden><button type="button" onclick="focusSelectedFontPicker()">🔤 直接換字型</button><button type="button" id="sw372GlyphMode" onclick="sw372GlyphToggle()" aria-pressed="false">逐字調整</button><button type="button" onclick="sw372CopyStyle()" title="複製字型、大小、配色、漸層和外框">複製樣式</button><button type="button" id="sw372PasteStyle" onclick="sw372PasteStyle()" disabled>貼上樣式</button><button type="button" onclick="sw372SetDefault()" title="作為新作品的文字預設，本機保留">設為文字預設</button></div>`;
  host.insertBefore(picker,host.querySelector('.tool-photo'));const artPanel=document.getElementById('sw359Panel');if(artPanel)picker.after(artPanel);
  sw169MountMain(picker);
  const handArea=document.createElement('div');handArea.className='sw150-hand-area';handArea.id='sw150HandArea';handArea.innerHTML=sw139Toolbar(i);host.insertBefore(handArea,picker);
@@ -9369,6 +9459,7 @@ function sw150RevealComposer(explicit=false){
  });
 }
 function sw150RefreshLayerLabel(){
+ sw372RefreshTextTools();
  const picker=document.getElementById('uxLayerSelect');if(!picker)return;
  const row=allLayers(Number(state.testStickerIndex||0)).find(x=>x.id===state.selectedLayer);
  const option=Array.from(picker.options).find(x=>x.value===state.selectedLayer);
@@ -9415,6 +9506,7 @@ function applyEditorUX(shouldScroll=false){
   const selectedText=selected?.kind==='text'&&!missing;
   if(fontShortcut)fontShortcut.hidden=!selectedText;
   if(fontBtn)fontBtn.hidden=!selectedText;
+  sw372RefreshTextTools();
   sw150SyncComposer(host,mode,selected);
   refreshUXLayerSort();
   compactEditorHelp();
@@ -12048,7 +12140,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.110',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.111',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -12885,7 +12977,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.110',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.111',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
