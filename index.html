@@ -2040,7 +2040,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.104（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.105（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2252,7 +2252,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 .sw162-line{margin:0;overflow-wrap:anywhere;min-height:1.5em}.sw162-card button{margin-top:auto}
 #sw162Dialog button.picked,#sw162Apply{background:#497a5c;color:white;border-color:#497a5c;font-weight:700}
 .sw162-both{width:100%;margin-top:12px;font-weight:650}.sw162-source{display:block;margin:8px 0;color:#52685a;font-size:14px}.sw162-source select{padding:4px 8px!important}
-.sw162-footer{position:sticky;bottom:-20px;background:#fffefa;padding:12px 0;flex-wrap:wrap;border-top:1px solid #d4e0d5}.sw162-footer #sw162Apply{flex:1}#sw193Feedback{flex-basis:100%;padding:10px;border-radius:8px;background:#e8f0f8;color:#234b72;font-weight:700}#sw193Feedback[data-tone="error"]{background:#fff0ed;color:#9b2929}
+.sw162-footer{position:sticky;bottom:-20px;background:#fffefa;padding:12px 0;flex-wrap:wrap;border-top:1px solid #d4e0d5}.sw162-footer #sw162Apply,.sw162-footer #sw366Defer{flex:1}#sw193Feedback{flex-basis:100%;padding:10px;border-radius:8px;background:#e8f0f8;color:#234b72;font-weight:700}#sw193Feedback[data-tone="error"]{background:#fff0ed;color:#9b2929}
 #sw163Success{margin-top:16px}
 .sw163-checks{background:#e8f3e9;border:1px solid #bfd7c2;border-radius:14px;padding:16px;color:#315b43}
 .sw163-checks p{margin:6px 0}
@@ -2264,10 +2264,10 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 @media(max-width:520px){#sw162Dialog{padding:12px}#sw162Dialog h2{font-size:19px}.sw162-card,.sw162-project{padding:8px}.sw162-grid{gap:6px}.sw162-footer{bottom:-12px}.sw162-card h4{font-size:15px}#sw162Dialog button{padding:9px}}
 </style>
 <dialog id="sw162Dialog" aria-labelledby="sw162Title" oncancel="event.preventDefault();sw162Close()">
- <div class="sw162-head"><h2 id="sw162Title">這份貼圖有不同的創作版本</h2><button id="sw163Close" type="button" onclick="sw162Close()">晚點再決定</button></div>
+ <div class="sw162-head"><h2 id="sw162Title">這份貼圖有不同的創作版本</h2><button id="sw163Close" type="button" onclick="sw162Close()">兩份都不選</button></div>
  <p id="sw162Message" role="status" aria-live="polite">正在找出兩份不同的貼圖…</p>
  <div id="sw162Cards"></div>
- <div id="sw163ChoiceFooter" class="sw162-footer"><div id="sw193Feedback" role="status" aria-live="polite" hidden></div><button id="sw193Report" hidden type="button" onclick="sw193Report()">下載診斷報告</button><button id="sw162Apply" type="button" disabled onclick="sw162Apply()">確認選擇並同步</button><button id="sw162Retry" hidden type="button" onclick="sw162Retry()">重新核對</button><button id="sw194DraftLink" hidden type="button" onclick="sw194ReturnDraft()">前往目前草稿</button><button id="sw162Fallback" hidden type="button" onclick="sw162Close();sw114OpenSettings()">其他處理方式</button><button id="sw162Restart" hidden type="button" onclick="sw162Restart()">重新選擇</button><button id="sw162Download" hidden type="button" onclick="sw162DownloadBackup()">下載保護備份</button></div>
+ <div id="sw163ChoiceFooter" class="sw162-footer"><div id="sw193Feedback" role="status" aria-live="polite" hidden></div><button id="sw193Report" hidden type="button" onclick="sw193Report()">下載診斷報告</button><button id="sw366Defer" type="button" onclick="sw366Defer()">兩份都不選，繼續創作</button><button id="sw162Apply" type="button" disabled onclick="sw162Apply()">確認選擇並同步</button><button id="sw162Retry" hidden type="button" onclick="sw162Retry()">重新核對</button><button id="sw194DraftLink" hidden type="button" onclick="sw194ReturnDraft()">前往目前草稿</button><button id="sw162Fallback" hidden type="button" onclick="sw162Close();sw114OpenSettings()">其他處理方式</button><button id="sw162Restart" hidden type="button" onclick="sw162Restart()">重新選擇</button><button id="sw162Download" hidden type="button" onclick="sw162DownloadBackup()">下載保護備份</button></div>
  <section id="sw163Success" hidden>
   <div class="sw163-checks" role="status" aria-live="polite">
    <p>✓ 兩份原始作品已保護備份</p>
@@ -2296,7 +2296,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.104</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.105</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -2827,15 +2827,15 @@ function sw195UsePreviousPhoto(){
  const i=Number(state.testStickerIndex||0);if(i<1||chosenPhoto(i)>=0)return;
  const k=chosenPhoto(i-1);if(k>=0)chooseStickerPhotoFromLibrary(k);
 }
-function scriptPhotoIndex(i){
- if(!state.photos?.length)return -1;
- const assigned=state.photoAssignments?.[i];
- if(Number.isInteger(assigned)&&assigned>=0&&assigned<state.photos.length)return assigned;
- if(state.blankStickerSlots?.[i])return -1;
+function scriptPhotoIndex(i,work=state){
+ if(!work.photos?.length)return -1;
+ const assigned=work.photoAssignments?.[i];
+ if(Number.isInteger(assigned)&&assigned>=0&&assigned<work.photos.length)return assigned;
+ if(work.blankStickerSlots?.[i])return -1;
  // Legacy free-creation slots sometimes inherited photo zero without an assignment.
  // Never reinterpret a saved PNG, signature, explicit assignment or meaningful draft.
- if(sw195UntouchedSlot(state,i))return -1;
- return state.scripts?.length?0:Number(i)%state.photos.length;
+ if(sw195UntouchedSlot(work,i))return -1;
+ return work.scripts?.length?0:Number(i)%work.photos.length;
 }
 function scriptReviewIndex(){return Math.max(0,Math.min(state.scripts.length-1,Number(state.scriptReviewIndex||0)));}
 function selectScriptReview(i){state.scriptReviewIndex=Number(i);save();render();}
@@ -5067,8 +5067,8 @@ const WORK_MARGIN=80,LINE_W=370,LINE_H=320;
 function canvasPoint(e,canvas){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width-WORK_MARGIN,y:(e.clientY-r.top)*canvas.height/r.height-WORK_MARGIN}}
 function workDrawContext(canvas){const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(WORK_MARGIN,WORK_MARGIN);return ctx}
 function cropLineCanvas(canvas){const c=document.createElement('canvas');c.width=LINE_W;c.height=LINE_H;c.getContext('2d').drawImage(canvas,WORK_MARGIN,WORK_MARGIN,LINE_W,LINE_H,0,0,LINE_W,LINE_H);return c}
-function allLayers(i,view=state){
- const layers=[...(view.testMainVisible===false?[]:[{id:'main',kind:'text',text:state.scripts[i]?.[0]||'',x:Number(view.testTextX??185),y:Number(view.testTextY??45),size:Number(view.testFontSize??40),rotation:Number(view.testRotation??0),spacing:Number(view.testLetterSpacing??0),color:view.testTextColor||'#a80b0b',...(sw364Fill(view.testTextFill)?{fillEffect:sw364Fill(view.testTextFill)}:{}),stroke:view.testStrokeColor||'#ffffff',strokeWidth:Number(view.testStrokeWidth??8),curve:Number(view.testCurve??0),vertical:!!view.testVertical,fontFamily:view.testFontFamily||'rounded',boldness:Number(view.testFontBoldness??0),opacity:Number(view.testTextOpacity??100),textScaleX:Number(view.testTextScaleX??100),textScaleY:Number(view.testTextScaleY??100),textSkew:Number(view.testTextSkew??0),charLayout:view.testCharLayout||'normal',charOffsets:view.testCharSource===(state.scripts[i]?.[0]||'')?(view.testCharOffsets||[]):[],charSource:view.testCharSource||'',charAngles:view.testCharAngleSource===(state.scripts[i]?.[0]||'')?(view.testCharAngles||[]):[],charAngleSource:view.testCharAngleSource||'',charScales:view.testCharScaleSource===(state.scripts[i]?.[0]||'')?(view.testCharScales||[]):[],charScaleSource:view.testCharScaleSource||'',charRhythm:view.testCharRhythm||'none',charRhythmStrength:view.testCharRhythmStrength??65,...(view.testMainGroupId?{groupId:view.testMainGroupId,groupName:view.testMainGroupName||'文字與裝飾群組'}:{})}]),...(view.extraLayers||[])];
+function allLayers(i,view=state,work=state){
+ const layers=[...(view.testMainVisible===false?[]:[{id:'main',kind:'text',text:work.scripts[i]?.[0]||'',x:Number(view.testTextX??185),y:Number(view.testTextY??45),size:Number(view.testFontSize??40),rotation:Number(view.testRotation??0),spacing:Number(view.testLetterSpacing??0),color:view.testTextColor||'#a80b0b',...(sw364Fill(view.testTextFill)?{fillEffect:sw364Fill(view.testTextFill)}:{}),stroke:view.testStrokeColor||'#ffffff',strokeWidth:Number(view.testStrokeWidth??8),curve:Number(view.testCurve??0),vertical:!!view.testVertical,fontFamily:view.testFontFamily||'rounded',boldness:Number(view.testFontBoldness??0),opacity:Number(view.testTextOpacity??100),textScaleX:Number(view.testTextScaleX??100),textScaleY:Number(view.testTextScaleY??100),textSkew:Number(view.testTextSkew??0),charLayout:view.testCharLayout||'normal',charOffsets:view.testCharSource===(work.scripts[i]?.[0]||'')?(view.testCharOffsets||[]):[],charSource:view.testCharSource||'',charAngles:view.testCharAngleSource===(work.scripts[i]?.[0]||'')?(view.testCharAngles||[]):[],charAngleSource:view.testCharAngleSource||'',charScales:view.testCharScaleSource===(work.scripts[i]?.[0]||'')?(view.testCharScales||[]):[],charScaleSource:view.testCharScaleSource||'',charRhythm:view.testCharRhythm||'none',charRhythmStrength:view.testCharRhythmStrength??65,...(view.testMainGroupId?{groupId:view.testMainGroupId,groupName:view.testMainGroupName||'文字與裝飾群組'}:{})}]),...(view.extraLayers||[])];
  // Legacy work without an order stays EXACTLY as before: main text at bottom, extras in array order.
  if(!Array.isArray(view.layerOrder)||!view.layerOrder.length)return layers;
  const rank=new Map(view.layerOrder.map((id,j)=>[id,j]));
@@ -6485,14 +6485,14 @@ function subjectBounds(img){
 }
 // 固定每張照片首次去背時的自動適配基準，避免局部擦除後主角被重新放大。
 // 儲存相對比例，讓修補圖與原去背圖解析度不同時仍維持相同的視覺大小。
-function stableCutoutBounds(k,img,remember=false){
+function stableCutoutBounds(k,img,remember=false,work=state){
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
  if(!w||!h)return subjectBounds(img);
- let b=state.cutoutFitBounds?.[k];
+ let b=work.cutoutFitBounds?.[k];
  if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0){
   const original=subjectBounds(img);
   b={x:original.x/w,y:original.y/h,w:original.w/w,h:original.h/h};
-  if(remember){state.cutoutFitBounds=state.cutoutFitBounds||{};state.cutoutFitBounds[k]=b;save();}
+  if(remember&&work===state){state.cutoutFitBounds=state.cutoutFitBounds||{};state.cutoutFitBounds[k]=b;save();}
  }
  return {x:b.x*w,y:b.y*h,w:Math.max(1,b.w*w),h:Math.max(1,b.h*h)};
 }
@@ -11437,10 +11437,19 @@ function sw110Status(msg,tone='',event='',detail={}){
 function sw114OpenSettings(){const name=s110El('sw162DeviceName');if(name)name.textContent=sw162Device().name;const d=s110El('sw110Panel');if(!d.open)d.showModal();sw114LastSync();window.sw119SettingsOpened?.();}
 // SWCB353: user-visible recovery guidance; no blind overwrite or merge.
 let sw353LastReport=null,sw353Mode='',sw353Saving=false,sw354Offered='';
+function sw366ConflictKey(remote,pending){return remote?.manifest?.hash+':'+pending?.manifest?.hash;}
+function sw366Deferred(uid,key){
+ try{return sw094Storage.getItem('sw366-deferred-'+uid)===key;}catch{return false;}
+}
+function sw366RememberDeferred(s){
+ if(!s?.uid)return;
+ const key=sw366ConflictKey(s.remote,s.pending);sw354Offered=key;
+ try{sw094Storage.setItem('sw366-deferred-'+s.uid,key);}catch{}
+}
 function sw354Offer(remote,pending){
- const key=remote.manifest?.hash+':'+pending.manifest?.hash;
- if(sw354Offered===key)return;
- setTimeout(()=>{if(sw353Mode==='conflict'&&!sw165ChangingBlocked()&&!sw162Busy&&!sw162Session&&!s110El('sw162Dialog').open){sw354Offered=key;sw162Open();}},250);
+ const key=sw366ConflictKey(remote,pending),uid=s110User?.uid;
+ if(!uid||sw354Offered===key||sw366Deferred(uid,key))return;
+ setTimeout(()=>{if(s110User?.uid===uid&&sw353Mode==='conflict'&&!sw165ChangingBlocked()&&!sw162Busy&&!sw162Session&&!s110El('sw162Dialog').open&&!sw366Deferred(uid,key)){sw354Offered=key;sw162Open();}},250);
 }
 function sw353ClearReport(){
  sw353LastReport=null;for(const id of ['sw353Download','sw353Receive']){const n=s110El(id);if(n)n.hidden=true}
@@ -11810,7 +11819,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.104',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.105',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -12234,7 +12243,7 @@ let sw163View=0;
 function sw163Reset(){
  sw163View++;
  s110El('sw162Title').textContent='這份貼圖有不同的創作版本';
- s110El('sw163Close').textContent='晚點再決定';
+ s110El('sw163Close').textContent='兩份都不選';
  s110El('sw162Message').hidden=false;s110El('sw162Cards').hidden=false;
  s110El('sw163ChoiceFooter').hidden=false;s110El('sw163Success').hidden=true;
  s110El('sw163Download').disabled=false;
@@ -12253,8 +12262,13 @@ function sw163Finish(choices){
 }
 function sw162Close(){
  if(sw162Busy)return;
- sw163View++;sw162Session=null;s110El('sw162Dialog').close();
+ sw366RememberDeferred(sw162Session);sw163View++;sw162Session=null;s110El('sw162Dialog').close();
  if(s110Enabled)sw110Schedule();
+}
+function sw366Defer(){
+ if(sw162Busy)return;
+ sw162Close();
+ showSaveToast('已保留兩端，這次不選也不同步；可繼續創作。');
 }
 function sw162Text(tag,txt,cls=''){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
 function sw162Button(txt,fn,cls=''){const e=sw162Text('button',txt,cls);e.type='button';e.onclick=fn;return e;}
@@ -12264,15 +12278,62 @@ function sw162Label(s,c,side){
  if(s.labels[c.id])return {name:s.labels[c.id],kind:s.labels[c.id]==='iPad'?'ipad':s.labels[c.id]==='筆電'?'computer':'other'};
  return origin?{name:origin.name,kind:origin.kind}:{name:'另一台裝置',kind:'other'};
 }
-async function sw162Picture(s,r,i,img,caption){
- const shot=r.work.stickerShots?.[i]?.$asset;const fallback=r.work.cutouts?.[i]?.$asset||r.work.photos?.[i]?.$asset||r.work.photos?.[0]?.$asset;const sha=shot||fallback;
- if(!sha){caption.textContent='尚無可預覽圖片';return;}
- try{
-  let src=s.pictures.get(sha);
-  if(!src){const asset=s.remote.manifest.assets.find(a=>a.sha===sha)||s.pending.manifest.assets.find(a=>a.sha===sha);src=s110Image(await sw162Bytes(s,sha),asset.kind);s.pictures.set(sha,src);}
-  if(sw162Session===s&&img.isConnected){img.src=src;img.hidden=false;caption.textContent=shot?'上次儲存的成品':'主角原圖（非成品）';}
- }catch{if(img.isConnected)caption.textContent='成品圖暫時無法讀取，請稍後重試';}
+// SWCB366: render an immutable saved editable snapshot; never replace work or reuse an old output PNG.
+async function sw366Hydrate(s,manifest,value){
+ const needed=new Map(manifest.assets.map(a=>[a.sha,a])),pieces=Object.create(null),refs=new Set();
+ function scan(v){if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset'))refs.add(v.$asset);else for(const x of Object.values(v))scan(x);}}
+ scan(value);
+ for(const sha of refs){if(!needed.has(sha))throw Error('版本素材缺少');pieces[sha]=await sw162Bytes(s,sha);}
+ return sw141RestoreAssets(value,needed,pieces);
 }
+async function sw366Preview(s,r,i,side){
+ const m=side==='local'?s.pending.manifest:s.remote.manifest,w=r.work;
+ if(!w.scripts?.[i])return {src:null,label:'此版本沒有這張貼圖'};
+ const k=scriptPhotoIndex(i,w),p=k>=0?w.photos?.[k]:null,c=k>=0?(w.cutouts?.[k]||(w.transparentPhotoSlots?.[k]?p:null)):null;
+ const snapshot=await sw366Hydrate(s,m,{edit:w.stickerEdits?.[i]||{},photo:p||null,cut:c||null});
+ const view={...STICKER_DEFAULTS,...snapshot.edit},layers=allLayers(i,view,w);
+ // Missing or mismatched custom libraries must not silently substitute an image/font.
+ for(const id of usedCustomFontIds({extraLayers:layers})){
+  const ref=m.fonts.find(x=>x.id===id),f=await dbGet('fonts',id);
+  if(!ref||!f?.blob||await sw107Sha(new Uint8Array(await f.blob.arrayBuffer()))!==ref.sha)throw Error('此版本的字型尚未就緒');
+ }
+ for(const id of usedMyAccentIds({extraLayers:layers})){
+  const ref=m.accents.find(x=>x.id===id),f=await dbGet('accents',id);
+  if(!ref||!f?.source||await sw107Sha(s110Decode(f.source).bytes)!==ref.sha)throw Error('此版本的裝飾尚未就緒');
+ }
+ const cv=document.createElement('canvas');cv.width=370;cv.height=320;const ctx=cv.getContext('2d');
+ const packet=snapshot.edit.handdraw;
+ if(packet?.format===SW139_KIND&&packet.enabled===true){
+  const verified=await sw139ValidateRow(packet.row,packet.row.rev);if(verified.digest!==packet.digest)throw Error('手繪原稿核對不同');
+  const prep=await sw359Prepare(packet),placement=sw359Placement(view.artPlacement),width=photoOutlineWidth(view);
+  const outlineKey=packet.row.artClean&&width?JSON.stringify([packet.digest,packet.row.previewHash,width,photoOutlineColor(view)]):null;
+  const art=sw359Identity(placement)&&outlineKey?await sw357Outlined(packet,i,prep.base,outlineKey):sw359Render(prep,view);
+  ctx.drawImage(art,0,0,370,320);
+ }else if(k>=0){
+  const src=(view.cutoutEnabled&&snapshot.cut)||snapshot.photo;if(!src)throw Error('此版本缺少主角');
+  const im=await loadPhoto(src),isCut=!!(view.cutoutEnabled&&snapshot.cut);
+  const bounds=isCut?stableCutoutBounds(k,im,false,w):{x:0,y:0,w:im.width,h:im.height};
+  const sc=Math.min(245/bounds.w,245/bounds.h)*(Number(view.testPhotoScale??100)/100);
+  const dw=im.width*sc,dh=im.height*sc,dx=185-(bounds.x+bounds.w/2)*sc+Number(view.testPhotoX||0),dy=160-(bounds.y+bounds.h/2)*sc+Number(view.testPhotoY||0);
+  const cx=dx+(bounds.x+bounds.w/2)*sc,cy=dy+(bounds.y+bounds.h/2)*sc;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(Number(view.testPhotoRotation||0)*Math.PI/180);ctx.translate(-cx,-cy);
+  drawPhotoWithCorners(ctx,im,dx,dy,dw,dh,view.testPhotoCornerRadius,view,isCut);ctx.restore();
+ }
+ const visible=layers.filter(l=>l.kind!=='text'||String(l.text||'').length);
+ await ensureStickerFonts(visible);await ensureCustomAccentRepairImages(visible);
+ for(const layer of visible)drawLayer(ctx,layer);
+ return {src:cv.toDataURL('image/png'),label:'依這份已保存的編輯內容重新預覽（非舊成品）'};
+}
+async function sw162Picture(s,r,i,img,caption,side,btn=null,capacityBlocked=false){
+ const key=side+':'+r.id+':'+i;
+ try{
+  if(sw162Session!==s||!img.isConnected)return;
+  let result=s.pictures.get(key);
+  if(!result){result=await sw366Preview(s,r,i,side);s.pictures.set(key,result);while(s.pictures.size>8)s.pictures.delete(s.pictures.keys().next().value);}
+  if(sw162Session===s&&img.isConnected){if(result.src){img.src=result.src;img.hidden=false;}caption.textContent=result.label;if(btn)btn.disabled=capacityBlocked;}
+ }catch(e){if(sw162Session===s&&img.isConnected){img.hidden=true;caption.textContent='目前無法核對此版本的最新圖片（'+e.message+'）；不顯示舊成品，建議先不選。';}}
+}
+
 function sw162Render(){
  const s=sw162Session;if(!s)return;
  const host=s110El('sw162Cards');host.replaceChildren();
@@ -12299,8 +12360,8 @@ function sw162Render(){
    card.append(sw162Text('h4',(side==='local'?'這台・':'雲端・')+l.name));
    const origin=sw162Origin(r.work);card.append(sw162Text('p',(origin?new Date(origin.at).toLocaleString('zh-TW'):'修改時間未記錄')+' · '+Object.keys(r.work.stickerShots||{}).filter(k=>r.work.stickerShots[k]?.$asset).length+'/'+r.work.count+' 張成品','sw164-note'));
    const raw=r.work.scripts?.[at],line=Array.isArray(raw)?raw[0]:raw;
-   const picture=sw162Text('div','','sw162-picture'),img=document.createElement('img');img.alt='第 '+(at+1)+' 張已儲存貼圖';img.hidden=true;picture.append(img);
-   const cap=sw162Text('small','正在讀取成品…');
+   const picture=sw162Text('div','','sw162-picture'),img=document.createElement('img');img.alt='第 '+(at+1)+' 張已保存編輯內容預覽';img.hidden=true;picture.append(img);
+   const cap=sw162Text('small','正在依已保存內容重新預覽…');
    card.append(picture,cap,sw162Text('p',line===undefined?'此版本沒有這張貼圖':String(line||'（無打字台詞）'),'sw162-line'));
    const btn=sw162Button((checked?'☑ ':'☐ ')+(whole?'留下這套':'留下這張'),()=>{
     const old=s.choices.get(c.id),other=side==='local'?'cloud':'local';
@@ -12311,11 +12372,12 @@ function sw162Render(){
     sw162Render();
    },checked?'picked':'');
    btn.setAttribute('aria-pressed',String(checked));
-   if(!whole&&!checked&&selected&&c.local.work.scripts.length+(extra.get(c.projectId)||0)>=40)btn.disabled=true;
-   card.append(btn);grid.append(card);previewJobs.push([r,at,img,cap]);
+   const capacityBlocked=!!(!whole&&!checked&&selected&&c.local.work.scripts.length+(extra.get(c.projectId)||0)>=40);
+   btn.disabled=!checked||capacityBlocked;
+   card.append(btn);grid.append(card);previewJobs.push([r,at,img,cap,side,btn,capacityBlocked]);
   }
   section.append(grid);
-  if(whole)section.append(sw162Text('p',s.choices.get(c.id)==='both'?'兩套都留下：會另存一份獨立作品。':'可勾選一套，或兩套都留下。','sw164-note'));
+  if(whole)section.append(sw162Text('p',s.choices.get(c.id)==='both'?'兩套都留下：會另存一份獨立作品。':'可勾選一套、兩套都留下，或按「兩份都不選」保留現況。','sw164-note'));
   else if(s.choices.get(c.id)==='both'){
    const n=c.local.work.scripts.length+extra.get(c.projectId),cap=[8,16,24,32,40].find(x=>x>=n);
    section.append(sw162Text('p','兩張都留下：這套將調整為 '+cap+' 張，新增版本放在最後，原有貼圖不被覆蓋。','sw164-note'));
@@ -12338,7 +12400,7 @@ async function sw162Open(){
  try{
   if(await dbGet('work',SW162_INTENT)){s110El('sw162Message').textContent='上次選擇尚未完成，小工坊會先核對，不會再次建立副本。';s110El('sw162Retry').hidden=false;s110El('sw162Download').hidden=false;s110El('sw162Restart').hidden=false;return;}
   const s=await sw162Snapshot();await sw162CheckLocal(s);sw162Session=s;
-  s110El('sw162Message').textContent='選擇要保留的整套作品，再按確認同步。其他不衝突的作品會保留；兩份原始版本會先備份。';
+  s110El('sw162Message').textContent='依已保存的編輯內容重新預覽。若兩份都不是妳要的版本，可按「兩份都不選」保留現況，不會覆蓋。確認選擇才會同步；兩份原始版本會先備份。';
   sw162Render();
  }catch(e){s110El('sw162Message').textContent='目前不能直接比較：'+e.message+'。原作品仍保留。';s110El('sw162Fallback').hidden=false;if(e.message.includes('未儲存的內容'))s110El('sw194DraftLink').hidden=false;}
  finally{sw162Busy=false;if(sw162Session)s110El('sw162Apply').disabled=sw162Session.choices.size!==sw162Session.conflicts.length;}
@@ -12593,7 +12655,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.104',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.105',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
