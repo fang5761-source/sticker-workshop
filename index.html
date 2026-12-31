@@ -975,7 +975,9 @@ body.ux-editor #app>.savebar,body.ux-editor #app>.steps{display:none}
 .sw175-browse{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#edf3e9;color:#304b38;border:1px solid #d7e4d5;border-radius:10px;padding:6px 10px;margin:8px 0;font-size:1rem}.sw175-browse .btn{flex-shrink:0;font-size:.95rem}
 
 .sw176-previewable{cursor:zoom-in;outline-offset:3px}.sw176-previewable:focus-visible{outline:2px solid #52785e}.sw176-preview{width:min(92vw,560px);max-height:90vh;border:1px solid #d7e4d5;border-radius:16px;padding:14px;background:#fafbf8;color:#304b38;box-sizing:border-box}.sw176-preview::backdrop{background:#17251c88}.sw176-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sw176-head strong{overflow-wrap:anywhere}.sw176-stage{display:flex;align-items:center;justify-content:center;height:min(55vh,420px);margin-bottom:12px;border-radius:8px;background:repeating-conic-gradient(#e1e5e1 0% 25%,#fff 0% 50%) 0 0/20px 20px}.sw176-stage.dark{background:#303633}.sw176-stage img{max-width:100%;max-height:100%;object-fit:contain}
-.sw177-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.sw177-nav button{min-height:42px;font-size:1rem}.sw177-nav span{font-variant-numeric:tabular-nums;font-weight:600}.sw176-preview{overflow:auto}.sw178-zoom{justify-content:center;margin-bottom:10px}.sw178-zoom button{min-height:42px}.sw176-stage.sw178-enlarged{display:block;overflow:auto}.sw176-stage.sw178-enlarged img{display:block;max-width:none;max-height:none;height:auto;object-fit:contain}</style><style>
+.sw177-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.sw177-nav button{min-height:42px;font-size:1rem}.sw177-nav span{font-variant-numeric:tabular-nums;font-weight:600}.sw176-preview{overflow:auto}.sw178-zoom{justify-content:center;margin-bottom:10px}.sw178-zoom button{min-height:42px}.sw176-stage.sw178-enlarged{display:block;overflow:auto}.sw176-stage.sw178-enlarged img{display:block;max-width:none;max-height:none;height:auto;object-fit:contain}
+#sw364Extra[hidden],#sw364SplitBox[hidden]{display:none!important}
+</style><style>
 /* V11.9.8: one-tap palette with actual illustrated thumbnails; old Unicode glyphs optional. */
 .accent-palette[hidden]{display:none!important}
 .accent-palette{background:#fffdf9;border:1px solid #dce6db;border-radius:14px;margin:7px 0 13px;padding:11px 12px;max-height:390px;overflow:auto}
@@ -2038,7 +2040,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.102（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.103（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2294,7 +2296,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.102</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.103</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -2494,6 +2496,7 @@ function captureStickerEdit(i=state.testStickerIndex||0){
  if(!Array.isArray(state.scripts)||!state.scripts.length)return;
  state.stickerEdits=state.stickerEdits||{};
  const x={}; for(const k of STICKER_FIELDS)x[k]=state[k]??STICKER_DEFAULTS[k];
+ sw364Assign(x,'testTextFill',state.testTextFill);
  x.extraLayers=JSON.parse(JSON.stringify(state.extraLayers||[]));
  if(state.stickerEdits[i]?.handdraw){x.handdraw=state.stickerEdits[i].handdraw;if(sw359Current())x.artPlacement=sw359Placement(sw359Current());}
  if(Array.isArray(state.layerOrder)&&state.layerOrder.length>1)x.layerOrder=state.layerOrder.slice();
@@ -2503,6 +2506,7 @@ function loadStickerEdit(i){
  characterDragMode=false;activeCharacterDrag=null;selectedCharacterGlyph=null;
  const x=state.stickerEdits?.[i]||{};
  for(const k of STICKER_FIELDS)state[k]=x[k]??STICKER_DEFAULTS[k];
+ sw364Assign(state,'testTextFill',x.testTextFill);
  if(x.artPlacement)state.artPlacement=sw359Placement(x.artPlacement);else state.artPlacement=null;
  state.extraLayers=JSON.parse(JSON.stringify(x.extraLayers||[]));state.layerOrder=Array.isArray(x.layerOrder)?x.layerOrder.slice():null;state.selectedLayer='main';
 }
@@ -4396,7 +4400,7 @@ function installCharacterDragEvents(canvas){
 }
 
 
-function layerProps(){ensureLayers();const l=chosenLayer();if(state.selectedLayer==='main'||!l)return {id:'main',kind:'text',text:state.scripts[state.testStickerIndex||0]?.[0]||'',x:Number(state.testTextX??185),y:Number(state.testTextY??45),size:Number(state.testFontSize??40),rotation:Number(state.testRotation??0),spacing:Number(state.testLetterSpacing??0),color:state.testTextColor||'#a80b0b',stroke:state.testStrokeColor||'#ffffff',strokeWidth:Number(state.testStrokeWidth??8),curve:Number(state.testCurve??0),vertical:!!state.testVertical,fontFamily:state.testFontFamily||'rounded',boldness:Number(state.testFontBoldness??0),opacity:Number(state.testTextOpacity??100),textScaleX:Number(state.testTextScaleX??100),textScaleY:Number(state.testTextScaleY??100),textSkew:Number(state.testTextSkew??0),charLayout:state.testCharLayout||'normal',charOffsets:state.testCharSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharOffsets||[]):[],charSource:state.testCharSource||'',charAngles:state.testCharAngleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharAngles||[]):[],charAngleSource:state.testCharAngleSource||'',charScales:state.testCharScaleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharScales||[]):[],charScaleSource:state.testCharScaleSource||'',charRhythm:state.testCharRhythm||'none',charRhythmStrength:state.testCharRhythmStrength??65};return l}
+function layerProps(){ensureLayers();const l=chosenLayer();if(state.selectedLayer==='main'||!l)return {id:'main',kind:'text',text:state.scripts[state.testStickerIndex||0]?.[0]||'',x:Number(state.testTextX??185),y:Number(state.testTextY??45),size:Number(state.testFontSize??40),rotation:Number(state.testRotation??0),spacing:Number(state.testLetterSpacing??0),color:state.testTextColor||'#a80b0b',...(sw364Fill(state.testTextFill)?{fillEffect:sw364Fill(state.testTextFill)}:{}),stroke:state.testStrokeColor||'#ffffff',strokeWidth:Number(state.testStrokeWidth??8),curve:Number(state.testCurve??0),vertical:!!state.testVertical,fontFamily:state.testFontFamily||'rounded',boldness:Number(state.testFontBoldness??0),opacity:Number(state.testTextOpacity??100),textScaleX:Number(state.testTextScaleX??100),textScaleY:Number(state.testTextScaleY??100),textSkew:Number(state.testTextSkew??0),charLayout:state.testCharLayout||'normal',charOffsets:state.testCharSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharOffsets||[]):[],charSource:state.testCharSource||'',charAngles:state.testCharAngleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharAngles||[]):[],charAngleSource:state.testCharAngleSource||'',charScales:state.testCharScaleSource===(state.scripts[state.testStickerIndex||0]?.[0]||'')?(state.testCharScales||[]):[],charScaleSource:state.testCharScaleSource||'',charRhythm:state.testCharRhythm||'none',charRhythmStrength:state.testCharRhythmStrength??65};return l}
 // V11.9.3: history is limited to edit-layer values; never copies entire photos or cutout images.
 const editorUndoHistory=new Map();
 // V11.10.04: 主角修補 Undo 的去背影像只保存一次於記憶體版本表。
@@ -4437,6 +4441,7 @@ function restorePhotoRepairVersion(version){
 }
 function editorEditSnapshot(){
  const fields={};for(const k of STICKER_FIELDS)fields[k]=state[k]??STICKER_DEFAULTS[k];
+ sw364Assign(fields,'testTextFill',state.testTextFill);
  // V11.9.67: remember only this sticker's photo *reference*, never embed base64 photos in Undo.
  // The old photo/cutout stays in state.photos and can be selected again after replacement.
  const idx=Number(state.testStickerIndex||0);
@@ -4460,7 +4465,7 @@ function pushEditorUndo(before,key=''){
  h.lastKey=key;h.lastTime=now;h.redo.length=0;refreshEditorUndoButtons();
 }
 function restoreEditorSnapshot(raw){
- const copy=JSON.parse(raw);for(const [k,v] of Object.entries(copy.fields||{}))state[k]=v;if(copy.artPlacement)state.artPlacement=sw359Placement(copy.artPlacement);else state.artPlacement=null;
+ const copy=JSON.parse(raw);for(const [k,v] of Object.entries(copy.fields||{}))state[k]=v;sw364Assign(state,'testTextFill',copy.fields?.testTextFill);if(copy.artPlacement)state.artPlacement=sw359Placement(copy.artPlacement);else state.artPlacement=null;
  state.extraLayers=JSON.parse(JSON.stringify(copy.extraLayers||[]));state.layerOrder=Array.isArray(copy.layerOrder)?copy.layerOrder.slice():null;state.testMainVisible=copy.mainVisible;
  const i=Number(state.testStickerIndex||0);if(state.scripts?.[i])state.scripts[i][0]=copy.mainText;
  // Pre-V11.9.67 snapshots had no photoRef: leave their photo selection untouched.
@@ -4802,13 +4807,14 @@ function pickAccentColor(layer){
 function applyTextStylePreset(mode){
  const l=layerProps();
  const accent=pickAccentColor(l);
+ if(l.kind==='text'&&sw364Fill(l.fillEffect))sw364Change('mode','solid');
  if(mode==='outline'){setLayerProp('color','#ffffff');setLayerProp('stroke',accent||'#a80b0b');}
  else{setLayerProp('color',accent||'#a80b0b');setLayerProp('stroke','#ffffff');}
  if(Number((chosenLayer()||{}).strokeWidth??l.strokeWidth??0)<1)setLayerProp('strokeWidth',8);
  save();render();
 }
 // V11.9.10｜全套主台詞樣式的「後悔鈕」：只保存五個文字屬性，不複製照片或成品 PNG。
-const BATCH_STYLE_FIELDS=['testFontFamily','testFontBoldness','testTextColor','testStrokeColor','testStrokeWidth'];
+const BATCH_STYLE_FIELDS=['testFontFamily','testFontBoldness','testTextColor','testStrokeColor','testStrokeWidth','testTextFill'];
 function batchStyleUndoItems(){
  const rec=state.batchTextStyleUndo;
  if(!rec||rec.version!==1||rec.workId!==workId()||!rec.items)return {};
@@ -4836,7 +4842,7 @@ function rememberBatchTextStyle(){
  captureStickerEdit();
  const items={};(state.scripts||[]).forEach((_,idx)=>{
   const edit=state.stickerEdits?.[idx]||{};
-  const before={};for(const k of BATCH_STYLE_FIELDS)before[k]={had:Object.prototype.hasOwnProperty.call(edit,k),value:edit[k]??STICKER_DEFAULTS[k]};
+  const before={};for(const k of BATCH_STYLE_FIELDS)before[k]={had:Object.prototype.hasOwnProperty.call(edit,k),value:edit[k]??STICKER_DEFAULTS[k]??null};
   items[String(idx)]={hadEdit:Object.prototype.hasOwnProperty.call(state.stickerEdits||{},String(idx)),before};
  });
  state.batchTextStyleUndo={version:1,workId:workId(),createdAt:Date.now(),items};
@@ -4846,7 +4852,7 @@ function undoBatchTextStyleOne(index,rerender=true){
  if(!record)return false;
  const edit=(state.stickerEdits=state.stickerEdits||{})[index]||(state.stickerEdits[index]={});
  for(const k of BATCH_STYLE_FIELDS){
-  const b=record.before[k];if(b?.had)edit[k]=b.value;else delete edit[k];
+  const b=record.before[k];if(k==='testTextFill'){if(b){sw364Assign(edit,k,b.had?b.value:null);if(Number(state.testStickerIndex||0)===index)sw364Assign(state,k,b.had?b.value:null);}continue;}if(b?.had)edit[k]=b.value;else delete edit[k];
   if(Number(state.testStickerIndex||0)===index)state[k]=b?.value??STICKER_DEFAULTS[k];
  }
  if(!record.hadEdit&&!Object.keys(edit).length)delete state.stickerEdits[index];
@@ -4880,12 +4886,14 @@ function applyMainTextStyleToAll(){
   edit.testFontFamily=style.fontFamily;
   edit.testFontBoldness=style.boldness;
   edit.testTextColor=style.color;
+  sw364Assign(edit,'testTextFill',src.fillEffect);
   edit.testStrokeColor=style.stroke;
   edit.testStrokeWidth=style.strokeWidth;
  });
  state.testFontFamily=style.fontFamily;
  state.testFontBoldness=style.boldness;
  state.testTextColor=style.color;
+ sw364Assign(state,'testTextFill',src.fillEffect);
  state.testStrokeColor=style.stroke;
  state.testStrokeWidth=style.strokeWidth;
  save();render();showSaveToast('✓ 已套用整套；不喜歡可在上方復原單張或整批');
@@ -4937,7 +4945,7 @@ function setEditorInspectBackground(bg){
 
 // V11.9.81: presentation-only layout. Collapsible controls preserve open state across render.
 // Existing setLayerProp, storage and drawing functions remain unchanged.
-const studioFoldState={font:true,shape:false,layout:false,recipe:false,colors:false,pngRepair:false};
+const studioFoldState={font:true,shape:false,layout:false,recipe:false,colors:true,pngRepair:false};
 function rememberStudioFold(key,opened){if(Object.prototype.hasOwnProperty.call(studioFoldState,key))studioFoldState[key]=!!opened;}
 function studioFold(key,label,content,sub=''){
  return `<details class="studio-fold" data-studio-fold="${key}" ${studioFoldState[key]?'open':''} ontoggle="rememberStudioFold('${key}',this.open)"><summary><strong>${label}</strong>${sub?`<small>${sub}</small>`:''}</summary><div class="studio-fold-body">${content}</div></details>`;
@@ -4951,7 +4959,7 @@ function studioCompactPropertyControls(l,range){
    ${range('旋轉','rotation',-180,180,1,'°')}`;
   const shape=`${textShapePanel(l)}${range('字距','spacing',-4,20)}`;
   const palette=`<div class="text-style-shortcuts"><button class="btn ghost" type="button" onclick="applyTextStylePreset('fill')">色字＋白框</button><button class="btn ghost" type="button" onclick="applyTextStylePreset('outline')">白字＋色框</button><button class="btn ghost" type="button" onclick="applyMainTextStyleToAll()">套用目前字型配色到整套</button></div>
-   <div class="twocol"><div class="field"><label>文字填色</label><input type="color" value="${l.color}" oninput="setLayerProp('color',this.value)" style="height:45px"></div><div class="field"><label>外框色</label><input type="color" value="${l.stroke}" oninput="setLayerProp('stroke',this.value)" style="height:45px"></div></div>${range('外框粗細','strokeWidth',0,22)}`;
+   ${sw364Controls(l)}${range('外框粗細','strokeWidth',0,22)}`;
   return `<div class="studio-compact-current"><div class="field"><div class="phrase-inline-row"><label for="layerTextInput">寫台詞・${l.id==='main'?'主台詞':'額外台詞'}</label><button type="button" class="phrase-inline-button" onclick="openPhraseDrawer()">💬 從台詞庫選</button></div><input id="layerTextInput" value="${esc(l.text)}" oninput="setLayerProp('text',this.value)" placeholder="在這裡輸入台詞…"></div>
    <div class="field"><label>文字排列</label><select id="textOrientation" onchange="setLayerProp('vertical',this.value==='vertical');render()"><option value="horizontal" ${!l.vertical?'selected':''}>橫式</option><option value="vertical" ${l.vertical?'selected':''}>直式（逐字由上到下）</option></select></div></div>
    <div class="studio-panel-stack">
@@ -4959,7 +4967,7 @@ function studioCompactPropertyControls(l,range){
     ${studioFold('shape','字形變化',shape,'寬・高・斜・字距')}
     ${studioFold('layout','活潑排字',charLayoutPanel(l),'節奏・逐字微調')}
     ${studioFold('recipe','我的個性配方',textRecipePanel(l),'儲存・一鍵套用')}
-    ${studioFold('colors','配色與外框',palette,'填色・描邊')}
+    ${studioFold('colors','配色與外框',palette,'單色・雙色・漸層')}
    </div>`;
  }
  if(l.kind==='accent'&&l.accentType==='custom'){
@@ -5060,7 +5068,7 @@ function canvasPoint(e,canvas){const r=canvas.getBoundingClientRect();return{x:(
 function workDrawContext(canvas){const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(WORK_MARGIN,WORK_MARGIN);return ctx}
 function cropLineCanvas(canvas){const c=document.createElement('canvas');c.width=LINE_W;c.height=LINE_H;c.getContext('2d').drawImage(canvas,WORK_MARGIN,WORK_MARGIN,LINE_W,LINE_H,0,0,LINE_W,LINE_H);return c}
 function allLayers(i,view=state){
- const layers=[...(view.testMainVisible===false?[]:[{id:'main',kind:'text',text:state.scripts[i]?.[0]||'',x:Number(view.testTextX??185),y:Number(view.testTextY??45),size:Number(view.testFontSize??40),rotation:Number(view.testRotation??0),spacing:Number(view.testLetterSpacing??0),color:view.testTextColor||'#a80b0b',stroke:view.testStrokeColor||'#ffffff',strokeWidth:Number(view.testStrokeWidth??8),curve:Number(view.testCurve??0),vertical:!!view.testVertical,fontFamily:view.testFontFamily||'rounded',boldness:Number(view.testFontBoldness??0),opacity:Number(view.testTextOpacity??100),textScaleX:Number(view.testTextScaleX??100),textScaleY:Number(view.testTextScaleY??100),textSkew:Number(view.testTextSkew??0),charLayout:view.testCharLayout||'normal',charOffsets:view.testCharSource===(state.scripts[i]?.[0]||'')?(view.testCharOffsets||[]):[],charSource:view.testCharSource||'',charAngles:view.testCharAngleSource===(state.scripts[i]?.[0]||'')?(view.testCharAngles||[]):[],charAngleSource:view.testCharAngleSource||'',charScales:view.testCharScaleSource===(state.scripts[i]?.[0]||'')?(view.testCharScales||[]):[],charScaleSource:view.testCharScaleSource||'',charRhythm:view.testCharRhythm||'none',charRhythmStrength:view.testCharRhythmStrength??65,...(view.testMainGroupId?{groupId:view.testMainGroupId,groupName:view.testMainGroupName||'文字與裝飾群組'}:{})}]),...(view.extraLayers||[])];
+ const layers=[...(view.testMainVisible===false?[]:[{id:'main',kind:'text',text:state.scripts[i]?.[0]||'',x:Number(view.testTextX??185),y:Number(view.testTextY??45),size:Number(view.testFontSize??40),rotation:Number(view.testRotation??0),spacing:Number(view.testLetterSpacing??0),color:view.testTextColor||'#a80b0b',...(sw364Fill(view.testTextFill)?{fillEffect:sw364Fill(view.testTextFill)}:{}),stroke:view.testStrokeColor||'#ffffff',strokeWidth:Number(view.testStrokeWidth??8),curve:Number(view.testCurve??0),vertical:!!view.testVertical,fontFamily:view.testFontFamily||'rounded',boldness:Number(view.testFontBoldness??0),opacity:Number(view.testTextOpacity??100),textScaleX:Number(view.testTextScaleX??100),textScaleY:Number(view.testTextScaleY??100),textSkew:Number(view.testTextSkew??0),charLayout:view.testCharLayout||'normal',charOffsets:view.testCharSource===(state.scripts[i]?.[0]||'')?(view.testCharOffsets||[]):[],charSource:view.testCharSource||'',charAngles:view.testCharAngleSource===(state.scripts[i]?.[0]||'')?(view.testCharAngles||[]):[],charAngleSource:view.testCharAngleSource||'',charScales:view.testCharScaleSource===(state.scripts[i]?.[0]||'')?(view.testCharScales||[]):[],charScaleSource:view.testCharScaleSource||'',charRhythm:view.testCharRhythm||'none',charRhythmStrength:view.testCharRhythmStrength??65,...(view.testMainGroupId?{groupId:view.testMainGroupId,groupName:view.testMainGroupName||'文字與裝飾群組'}:{})}]),...(view.extraLayers||[])];
  // Legacy work without an order stays EXACTLY as before: main text at bottom, extras in array order.
  if(!Array.isArray(view.layerOrder)||!view.layerOrder.length)return layers;
  const rank=new Map(view.layerOrder.map((id,j)=>[id,j]));
@@ -5921,6 +5929,82 @@ function drawAccent(ctx,l){
  ctx.restore();
 }
 
+// SWCB364: opt-in text fill. Old single-color work has no new persisted fields.
+function sw364Hex(v,f){return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:f;}
+function sw364Fill(v){
+ if(!v||!['split','gradient'].includes(v.mode))return null;
+ return {mode:v.mode,colorB:sw364Hex(v.colorB,'#f2c76e'),direction:['vertical','horizontal','diagonal','reverseDiagonal'].includes(v.direction)?v.direction:'vertical',split:Number.isFinite(Number(v.split))?Math.max(5,Math.min(95,Math.round(Number(v.split)))):50};
+}
+function sw364Assign(target,key,v){const f=sw364Fill(v);if(f)target[key]=f;else delete target[key];}
+function sw364Controls(l){
+ const f=sw364Fill(l.fillEffect),v=f||{mode:'solid',colorB:'#f2c76e',direction:'vertical',split:50};
+ const directions=[['vertical','上 → 下'],['horizontal','左 → 右'],['diagonal','左上 → 右下'],['reverseDiagonal','右上 → 左下']];
+ return `<div class="field"><label for="sw364Mode">填色方式</label><select id="sw364Mode" onchange="sw364Change('mode',this.value)"><option value="solid" ${!f?'selected':''}>單色</option><option value="split" ${v.mode==='split'?'selected':''}>雙色</option><option value="gradient" ${v.mode==='gradient'?'selected':''}>漸層</option></select></div>
+ <div class="twocol"><div class="field"><label id="sw364ALabel" for="sw364ColorA">${f?'顏色 A':'文字填色'}</label><input id="sw364ColorA" type="color" value="${sw364Hex(l.color,'#a80b0b')}" oninput="sw364Change('color',this.value)" style="height:45px"></div><div class="field"><label>外框色</label><input type="color" value="${sw364Hex(l.stroke,'#ffffff')}" oninput="setLayerProp('stroke',this.value)" style="height:45px"></div></div>
+ <div id="sw364Extra" ${f?'':'hidden'}><div class="twocol"><div class="field"><label for="sw364ColorB">顏色 B</label><input id="sw364ColorB" type="color" value="${v.colorB}" oninput="sw364Change('colorB',this.value)" style="height:45px"></div><div class="field"><label for="sw364Direction">方向</label><select id="sw364Direction" onchange="sw364Change('direction',this.value)">${directions.map(([id,label])=>`<option value="${id}" ${v.direction===id?'selected':''}>${label}</option>`).join('')}</select></div></div>
+ <div class="field" id="sw364SplitBox" ${v.mode==='split'?'':'hidden'}><label for="sw364Split">雙色分界 <output id="sw364SplitLabel">${v.split}%</output></label><input id="sw364Split" type="range" min="5" max="95" value="${v.split}" oninput="sw364Change('split',this.value)"></div><button type="button" class="btn ghost" onclick="sw364Change('swap')">交換兩色</button></div>`;
+}
+function sw364Refresh(l){
+ const f=sw364Fill(l.fillEffect),e=id=>document.getElementById(id),put=(id,k,v)=>{const n=e(id);if(n)n[k]=v;};
+ put('sw364Mode','value',f?.mode||'solid');put('sw364ALabel','textContent',f?'顏色 A':'文字填色');put('sw364ColorA','value',sw364Hex(l.color,'#a80b0b'));
+ put('sw364Extra','hidden',!f);put('sw364SplitBox','hidden',f?.mode!=='split');
+ if(f){put('sw364ColorB','value',f.colorB);put('sw364Direction','value',f.direction);put('sw364Split','value',f.split);put('sw364SplitLabel','textContent',f.split+'%');}
+}
+function sw364Change(key,value){
+ const l=layerProps();if(l.kind!=='text')return;
+ const before=editorEditSnapshot();let a=sw364Hex(l.color,'#a80b0b'),f=sw364Fill(l.fillEffect);
+ if(key==='mode'){f=value==='solid'?null:sw364Fill({...f,mode:value});}
+ else if(key==='color')a=sw364Hex(value,a);
+ else if(f&&key==='swap'){const old=a;a=f.colorB;f={...f,colorB:old};}
+ else if(f&&['colorB','direction','split'].includes(key))f=sw364Fill({...f,[key]:value});
+ if(l.id==='main'){state.testTextColor=a;sw364Assign(state,'testTextFill',f);}
+ else{const live=chosenLayer();if(!live||live.id!==l.id)return;live.color=a;sw364Assign(live,'fillEffect',f);}
+ pushEditorUndo(before,l.id+':fill:'+key);save();drawTestSticker();sw364Refresh(layerProps());
+}
+// Layer-local gradient spans every glyph, preserving shape/rotation/curve and boldness.
+const sw364Mask=document.createElement('canvas');
+function sw364TransformGlyph(ctx,l,g){
+ ctx.translate(g.x,g.y);ctx.rotate(g.angle);
+ if(l.kind==='text'&&textShapeHasChange(l)){const sx=textShapeX(l),sy=textShapeY(l),sh=Math.tan(textShapeSkew(l)*Math.PI/180);ctx.transform(sx,0,sx*sh,sy,0,0);}
+ if(l.kind==='text'&&g.scale&&g.scale!==1)ctx.scale(g.scale,g.scale);
+}
+function sw364Bounds(ctx,l,positions){
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ const sx=textShapeX(l),sy=textShapeY(l),sh=Math.tan(textShapeSkew(l)*Math.PI/180),extra=Math.max(0,Math.min(3,Number(l.boldness)||0));
+ for(const g of positions){
+  const mt=ctx.measureText(g.char),sc=g.scale||1,c=Math.cos(g.angle),s=Math.sin(g.angle);
+  const x0=-(Number.isFinite(mt.actualBoundingBoxLeft)?mt.actualBoundingBoxLeft:mt.width/2)-extra-1,x1=(Number.isFinite(mt.actualBoundingBoxRight)?mt.actualBoundingBoxRight:mt.width/2)+extra+1;
+  const y0=-(Number.isFinite(mt.actualBoundingBoxAscent)?mt.actualBoundingBoxAscent:l.size/2)-extra-1,y1=(Number.isFinite(mt.actualBoundingBoxDescent)?mt.actualBoundingBoxDescent:l.size/2)+extra+1;
+  for(const x of [x0,x1])for(const y of [y0,y1]){const px=(sx*x+sx*sh*y)*sc,py=sy*y*sc,X=g.x+c*px-s*py,Y=g.y+s*px+c*py;left=Math.min(left,X);right=Math.max(right,X);top=Math.min(top,Y);bottom=Math.max(bottom,Y);}
+ }
+ return {left,right:Math.max(left+1,right),top,bottom:Math.max(top+1,bottom)};
+}
+function sw364Paint(ctx,l,positions,f){
+ if(!positions.length)return;
+ const b=sw364Bounds(ctx,l,positions),w=ctx.canvas.width,h=ctx.canvas.height;
+ if(sw364Mask.width!==w||sw364Mask.height!==h){sw364Mask.width=w;sw364Mask.height=h;}
+ const m=sw364Mask.getContext('2d'),extra=Math.max(0,Math.min(3,Number(l.boldness)||0));
+ m.save();
+ try{
+  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.globalAlpha=1;m.clearRect(0,0,w,h);
+  m.setTransform(ctx.getTransform());m.font=ctx.font;m.textAlign='center';m.textBaseline='middle';m.lineJoin='round';m.fillStyle='#ffffff';m.strokeStyle='#ffffff';m.lineWidth=extra*2||1;
+  for(const g of positions){
+   if(Number(l.strokeWidth)>0){ctx.save();sw364TransformGlyph(ctx,l,g);ctx.strokeStyle=l.stroke;ctx.lineWidth=Number(l.strokeWidth)+extra*2;ctx.strokeText(g.char,0,0);ctx.restore();}
+   m.save();sw364TransformGlyph(m,l,g);if(extra>0)m.strokeText(g.char,0,0);m.fillText(g.char,0,0);m.restore();
+  }
+  let x0=b.left,y0=b.top,x1=b.left,y1=b.bottom;
+  if(f.direction==='horizontal'){y1=y0;x1=b.right;}
+  else if(f.direction==='diagonal')x1=b.right;
+  else if(f.direction==='reverseDiagonal'){x0=b.right;x1=b.left;}
+  const grad=m.createLinearGradient(x0,y0,x1,y1),a=sw364Hex(l.color,'#a80b0b');
+  grad.addColorStop(0,a);
+  if(f.mode==='split'){const t=f.split/100;grad.addColorStop(t-0.00001,a);grad.addColorStop(t+0.00001,f.colorB);}
+  grad.addColorStop(1,f.colorB);
+  m.globalCompositeOperation='source-in';m.fillStyle=grad;m.fillRect(b.left-2,b.top-2,b.right-b.left+4,b.bottom-b.top+4);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(sw364Mask,0,0);ctx.restore();
+ }finally{m.restore();}
+}
+
 function drawStickerGlyph(ctx,text,x,y,l,hasOutline){
  const extra=Math.max(0,Math.min(3,Number(l.boldness)||0));
  if(hasOutline&&Number(l.strokeWidth)>0){
@@ -5943,6 +6027,7 @@ function drawLayerContent(ctx,l){
  ctx.save();ctx.translate(l.x,l.y);ctx.rotate((l.rotation||0)*Math.PI/180);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle=l.stroke;ctx.lineWidth=l.strokeWidth;ctx.fillStyle=l.color;
  const {positions}=layerGlyphPositions(ctx,l);ctx.font=stickerCanvasFont(l);
+ const fill364=l.kind==='text'?sw364Fill(l.fillEffect):null;if(fill364){sw364Paint(ctx,l,positions,fill364);ctx.restore();return;}
  for(const g of positions){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);if(l.kind==='text'&&textShapeHasChange(l)){const sx=textShapeX(l),sy=textShapeY(l),sh=Math.tan(textShapeSkew(l)*Math.PI/180);ctx.transform(sx,0,sx*sh,sy,0,0);}if(l.kind==='text'&&g.scale&&g.scale!==1)ctx.scale(g.scale,g.scale);drawStickerGlyph(ctx,g.char,0,0,l,true);ctx.restore()}
  ctx.restore();
 }
@@ -11448,7 +11533,7 @@ const S110_MAX_WORK=32,S110_MAX_BYTES=150000000;
 let s110QueueTail=Promise.resolve(),s110Packing=0;
 let s110Receiving=false;
 const s110Id=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
-const S110_UI=new Set(['page','step','testStickerIndex','selectedLayer','extraLayers','layerOrder','characters','projects','selectedCharacter','__roundedDefaultUpgraded','scriptReviewIndex',...STICKER_FIELDS]);
+const S110_UI=new Set(['page','step','testStickerIndex','selectedLayer','extraLayers','layerOrder','characters','projects','selectedCharacter','__roundedDefaultUpgraded','scriptReviewIndex','testTextFill',...STICKER_FIELDS]);
 function s110Canon(v){
  if(Array.isArray(v))return v.map(s110Canon);
  if(v&&typeof v==='object'){const o=Object.create(null);for(const k of Object.keys(v).sort()){if(['__proto__','constructor','prototype'].includes(k))throw Error('不支援的備份欄位');if(v[k]!==undefined)o[k]=s110Canon(v[k]);}return o;}return v;
@@ -11725,7 +11810,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.102',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.103',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -12508,7 +12593,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.102',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.103',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
