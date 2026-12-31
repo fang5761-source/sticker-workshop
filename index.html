@@ -2213,7 +2213,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.111（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.112（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2469,7 +2469,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.111</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.112</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -6564,6 +6564,7 @@ function toggleLayerCurrentLabel(el){
  el.title=expanded?'點一下收合選取資訊':'點一下顯示完整選取資訊';
 }
 function drawSelection(){
+ sw373RefreshRepairButton();
  const canvas=document.getElementById('selectionCanvas');if(!canvas)return;
  const ctx=workDrawContext(canvas);
  // Blue crop boundary + orange inset are editor-only visual guides.
@@ -7288,8 +7289,10 @@ async function openCustomAccentRepair(){
  const layer=(state.extraLayers||[]).find(x=>x.id===state.selectedLayer);
  if(!layer||layer.kind!=='accent'||layer.accentType!=='custom')return showSaveToast('請先在畫布點選要修補的 PNG 裝飾');
  const asset=customAccentLibrary.get(layer.accentVariant);if(!asset)return alert('這張 PNG 的原始素材找不到，為安全起見停止修補');
+ const openingWork=state,openingSticker=Number(state.testStickerIndex||0),openingId=layer.id,openingSource=layer.customEditedSource;
  try{
   const [original,alreadyEdited]=await Promise.all([loadPhoto(asset.source),layer.customEditedSource?loadPhoto(layer.customEditedSource):Promise.resolve(null)]);
+  if(state!==openingWork||state.page!=='wizard'||state.step!==2||Number(state.testStickerIndex||0)!==openingSticker||state.selectedLayer!==openingId||!(state.extraLayers||[]).includes(layer)||layer.customEditedSource!==openingSource||maskWork)return showSaveToast('已切換貼圖、圖層或工具，本次修補未開啟。');
   // Keep the preview and undo snapshots small. LINE output is at most 370 × 320.
   const ratio=Math.min(1,1200/Math.max(original.naturalWidth,original.naturalHeight));
   const w=Math.max(1,Math.round(original.naturalWidth*ratio)),h=Math.max(1,Math.round(original.naturalHeight*ratio));
@@ -9467,6 +9470,7 @@ function sw150RefreshLayerLabel(){
  option.textContent=(row.id==='main'?'主台詞':'額外文字')+'｜'+(row.text||'');
 }
 function applyEditorUX(shouldScroll=false){
+ sw373RefreshRepairButton();
  const host=document.querySelector('.editor-tools');if(!host)return;
  setupUXAccentWorkspace();
  const mode=editorUXMode(),items=allLayers(Number(state.testStickerIndex||0));
@@ -10155,9 +10159,33 @@ function sw357MainGroups(){
  else node.scrollIntoView({block:'start'});
 
 }
+// 373: reuse the original PNG layer tools; never fall back from a selected ornament to the subject.
+function sw373SelectedPNG(){
+ return (state.extraLayers||[]).find(l=>l.id===state.selectedLayer&&l.kind==='accent'&&l.accentType==='custom')||null;
+}
+function sw373RepairAvailable(hasSource,hasDrawing){
+ return !!(sw373SelectedPNG()||hasSource||hasDrawing);
+}
+function sw373RefreshRepairButton(){
+ const b=document.getElementById('sw373RepairButton');if(!b)return;
+ const i=Number(state.testStickerIndex||0),png=sw373SelectedPNG();
+ b.disabled=!sw373RepairAvailable(chosenPhoto(i)>=0,!!sw139Active(i));
+ b.textContent=png?'🩹 修補小工坊・裝飾':'🩹 修補小工坊';
+}
+function sw373TrimDecoration(){
+ if(!sw373SelectedPNG())return showSaveToast('請先點選畫布上的 PNG 裝飾，再裁掉透明留白。');
+ document.querySelector('.sw352-cutout')?.removeAttribute('open');
+ return trimSelectedCustomAccentWhitespace();
+}
+function sw373RepairSelected(){
+ if(sw373SelectedPNG())return openCustomAccentRepair();
+ const selected=state.selectedLayer;
+ if(selected&&selected!=='photo')return showSaveToast('請先點選要修補的主角或 PNG 裝飾，再開啟修補小工坊。');
+ return sw360Repair();
+}
 function sw352QuickBar(i,k){
  const hasSource=k>=0,hasDrawing=!!sw139Active(i);
- return `<div class="sw352-quick" role="group" aria-label="常用創作工具"><details class="sw352-cutout"><summary>✂️ 圖片去背</summary><div class="sw352-cutout-options"><button type="button" data-sw352-tip="適合真實照片及複雜背景" onclick="sw352CutoutAction('ai')" ${!hasSource?'disabled':''}>✨ AI 去背</button><button type="button" data-sw352-tip="適合白底插畫，保護封閉的白色及奶油色" onclick="sw352CutoutAction('white')" ${!hasSource?'disabled':''}>🎨 插畫白底去背</button><button type="button" onclick="sw352CutoutAction('mask')" ${!hasSource?'disabled':''}>原圖局部擦除／還原</button><button type="button" onclick="sw352CutoutAction('settings')" ${!hasSource?'disabled':''}>其他去背工具</button></div></details><button type="button" class="sw352-repair" onclick="sw352OpenDrawing('main')" ${!hasSource&&!hasDrawing?'disabled':''}>🖌 手繪修補</button><button type="button" class="sw352-draw" onclick="sw352OpenDrawing(null)">✍️ 手繪創作</button><button type="button" class="sw352-text" onclick="editorUXSelectMode('text')">🔤 編輯台詞</button><button type="button" class="sw352-repair" onclick="sw360Repair()" ${!hasSource&&!hasDrawing?'disabled':''}>🩹 修補小工坊</button><button type="button" class="sw352-text" onclick="sw357MainGroups()">☰ 圖層・群組</button>${hasDrawing?'<button type="button" class="sw352-draw" onclick="sw352OpenDrawing(&quot;group&quot;)">🔗 手繪群組</button>':''}</div><div id="sw352CutoutStatus" role="status" aria-live="polite"></div>`;
+ return `<div class="sw352-quick" role="group" aria-label="常用創作工具"><details class="sw352-cutout"><summary>✂️ 圖片去背</summary><div class="sw352-cutout-options"><button type="button" data-sw352-tip="適合真實照片及複雜背景" onclick="sw352CutoutAction('ai')" ${!hasSource?'disabled':''}>✨ AI 去背</button><button type="button" data-sw352-tip="適合白底插畫，保護封閉的白色及奶油色" onclick="sw352CutoutAction('white')" ${!hasSource?'disabled':''}>🎨 插畫白底去背</button><button type="button" data-sw352-tip="裁掉目前選取的 PNG 裝飾外圍透明空間，保留原始素材" onclick="sw373TrimDecoration()">✂ 裁掉透明留白（PNG 裝飾）</button><button type="button" onclick="sw352CutoutAction('mask')" ${!hasSource?'disabled':''}>原圖局部擦除／還原</button><button type="button" onclick="sw352CutoutAction('settings')" ${!hasSource?'disabled':''}>其他去背工具</button></div></details><button type="button" class="sw352-repair" onclick="sw352OpenDrawing('main')" ${!hasSource&&!hasDrawing?'disabled':''}>🖌 手繪修補</button><button type="button" class="sw352-draw" onclick="sw352OpenDrawing(null)">✍️ 手繪創作</button><button type="button" class="sw352-text" onclick="editorUXSelectMode('text')">🔤 編輯台詞</button><button type="button" class="sw352-repair" id="sw373RepairButton" onclick="sw373RepairSelected()" ${!sw373RepairAvailable(hasSource,hasDrawing)?'disabled':''}>${sw373SelectedPNG()?'🩹 修補小工坊・裝飾':'🩹 修補小工坊'}</button><button type="button" class="sw352-text" onclick="sw357MainGroups()">☰ 圖層・群組</button>${hasDrawing?'<button type="button" class="sw352-draw" onclick="sw352OpenDrawing(&quot;group&quot;)">🔗 手繪群組</button>':''}</div><div id="sw352CutoutStatus" role="status" aria-live="polite"></div>`;
 }
 function sw352OpenDrawing(mode){
  if(inlineTextEdit)endInlineTextEdit();
@@ -12140,7 +12168,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.111',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.112',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -12977,7 +13005,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.111',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.112',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
