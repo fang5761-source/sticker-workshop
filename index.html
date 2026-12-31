@@ -1637,10 +1637,10 @@ const S113_MAX_TOTAL=500000000,S113_MAX_ASSETS=1500,S113_MAX_FONT=35000000,S113_
 const s113hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const s113id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x);
 function s113valid(m){
- if(m?.format!=='SWCB113_FORMAL_CABINET_V1'||!s113hex(m.hash)||!Array.isArray(m.projects)||m.projects.length<1||m.projects.length>32||!Array.isArray(m.assets)||m.assets.length>500||!Array.isArray(m.fonts)||m.fonts.length>40||!Array.isArray(m.accents)||m.accents.length>256)return false;
+ if(m?.format!=='SWCB113_FORMAL_CABINET_V1'||!s113hex(m.hash)||!Array.isArray(m.projects)||m.projects.length<1||m.projects.length>32||!Array.isArray(m.assets)||m.assets.length>1000||!Array.isArray(m.fonts)||m.fonts.length>40||!Array.isArray(m.accents)||m.accents.length>256)return false;
  const ids=new Set(),map=new Map(),refs=new Set(),fontIds=new Set(),accentIds=new Set();let total=0;
  for(const a of m.assets){if(!s113hex(a?.sha)||!Number.isInteger(a.bytes)||a.bytes<32||!['font','png','jpeg','webp'].includes(a.kind)||a.bytes>(a.kind==='font'?S113_MAX_FONT:S113_MAX_IMAGE)||map.has(a.sha))return false;map.set(a.sha,a);total+=a.bytes;}
- if(total>150000000)return false;
+ if(total>300000000)return false;
  for(const f of m.fonts){if(!/^custom_[a-f0-9]{18}$/.test(f?.id||'')||fontIds.has(f.id)||typeof f.name!=='string'||f.name.length>100||map.get(f.sha)?.kind!=='font')return false;fontIds.add(f.id);refs.add(f.sha);}
  for(const a of m.accents){if(!/^my_png_[a-z0-9_]+$/i.test(a?.id||'')||a.id.length>100||accentIds.has(a.id)||typeof a.name!=='string'||a.name.length>100||map.get(a.sha)?.kind!=='png')return false;accentIds.add(a.id);refs.add(a.sha);}
  let valid=true;function visit(v,depth=0){if(!valid)return;if(depth>70){valid=false;return;}if(typeof v==='string'&&/^(data:|blob:)/i.test(v))valid=false;else if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset')){const a=map.get(v.$asset);if(Object.keys(v).length!==1||!a||a.kind==='font')valid=false;else refs.add(a.sha);}else for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k)){valid=false;return;}visit(x,depth+1);}}}
@@ -1693,7 +1693,7 @@ async function sw349LocalBase(uid){
   if(base.revision===audit.newRevision&&await s110HashString(JSON.stringify(s110Canon(base)))!==audit.newMetaHash)throw Error('348 接軌基準已改變');
  }
  if(await dbGet('work',SW162_INTENT))throw Error('此裝置仍有未完成的版本選擇，請先保留資料');
- if(await dbGet('work',S110_BLOCK))throw Error('此裝置仍有未完成儲存的待辦，請先保留資料');
+ const blocked=await dbGet('work',S110_BLOCK);if(blocked){const reason=String(blocked.reason||'');throw Error('此裝置仍有未完成儲存的待辦'+(reason.startsWith('作品櫃超過')?'：'+reason.slice(0,300):'')+'，請先保留資料');}
  return {base,rows};
 }
 async function sw349ValidateManifest(m){
@@ -2113,7 +2113,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.107（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.108（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2154,7 +2154,7 @@ async function sw350Apply(){
   <p id="sw145CapacitySimple">尚未確認目前素材容量</p><div class="sw114-actions"><button type="button" id="sw119Read" onclick="sw119Capacity()">更新容量</button></div><p id="sw119CapacityWarning" class="sw119-status" hidden></p><p id="sw119CapacityStatus" role="status" class="sw119-status">尚未讀取。請先登入並啟用同步。</p><details><summary>容量詳細資料</summary><p id="sw110Quota">雲端素材預留：尚未確認</p>
   <div id="sw119Metrics" class="sw119-grid" hidden></div>
   <p id="sw119CapacityMeta" class="sw114-info"></p>
-  <p class="sw114-info">程式保護上限：建議日常作品 12 份；安全緩衝上限 32 份、素材 150 MB／500 個；累計預留 500 MB／1500 個。70% 提醒、90% 加強提醒。這是小工坊自行設定的保護上限，不是 Cloudflare 的帳戶額度或帳單。黃色只是提醒，仍可正常同步。達安全緩衝上限或素材上限時停止同步並保留本機資料。歷次預留差額不等於可回收容量。</p></details>
+  <p class="sw114-info">程式保護上限：建議日常作品 12 份；安全緩衝上限 32 份、素材 300 MB／1000 個；累計預留 500 MB／1500 個。70% 提醒、90% 加強提醒。這是小工坊自行設定的保護上限，不是 Cloudflare 的帳戶額度或帳單。黃色只是提醒，仍可正常同步。達安全緩衝上限或素材上限時停止同步並保留本機資料。歷次預留差額不等於可回收容量。</p></details>
  </details></section>
  <div hidden inert data-sw320-engineering id="sw313EarlierTests"><section class="sw114-section"><button type="button" class="sw114-main" id="sw244Load">244｜開啟收藏目錄</button><p id="sw244Status" role="status">測試區：只允許取回227封存測試的獨立副本。</p><div id="sw244List"></div><button type="button" id="sw244Restore" disabled>244｜取回選取作品副本</button></section><section class="sw114-section"><label>243｜選取測試收藏作品 <select id="sw243Choice"><option value="">請選取</option><option value="227">227封存測試</option><option value="dog">演習・狗狗日常</option><option value="cat">演習・貓咪日常</option></select></label><button type="button" class="sw114-main" id="sw243Run" disabled>243｜核對選取作品的收藏檔</button><p id="sw243Status" role="status">先選取作品；本關不匯入。</p></section><section class="sw114-section"><button type="button" class="sw114-main" id="sw242Run">242｜選取收藏作品並查看詳細資訊</button><p id="sw242Status">唯讀目錄；本關不下載、不取回作品。</p></section><section class="sw114-section"><button type="button" class="sw114-main" id="sw241Run">241｜建立並核對多筆測試索引</button><p id="sw241Status">只建立兩筆隔離演習索引，不建立作品或收藏檔。</p></section><section class="sw114-section"><button type="button" class="sw114-main" id="sw240Run">240｜讀取真實雲端收藏目錄</button><p id="sw240Status" role="status">唯讀測試索引，正式收藏尚未開放。</p></section><section class="sw114-section"><button type="button" class="sw114-main" id="sw239Run">239｜多作品目錄搜尋與排序演習</button><p>隔離假資料演習，不是正式收藏；真實單筆索引仍可使用238核對。</p><div id="sw239Panel" hidden><label>搜尋作品 <input id="sw239Query" type="search" placeholder="輸入作品名稱"></label><label>排序 <select id="sw239Order"><option value="new">最新封裝優先</option><option value="old">最早封裝優先</option></select></label><label><input type="checkbox" id="sw239Empty"> 模擬空收藏室</label><p id="sw239Status" role="status"></p><div id="sw239List"></div></div></section><section class="sw114-section"><button type="button" class="sw114-main" id="sw238Run">238｜直接讀取輕量收藏目錄</button><p id="sw238Status" role="status">只讀取已保存的測試索引，不下載原始作品。</p></section>
  <section class="sw114-section"><button type="button" class="sw114-main" id="sw237Run">237｜安全保存並核對測試收藏索引</button><p id="sw237Status" role="status">僅保存測試索引，不修改收藏原檔。</p></section>
@@ -2369,7 +2369,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.107</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.108</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -2693,8 +2693,8 @@ async function saveCurrentProject(silent=false){
   const record={id,title,updatedAt:Date.now(),work:snapshotWork()};
   if(storageDb){await dbPut('projects',record);await persistNow();}
   else{const list=JSON.parse(sw094Storage.getItem(KEY+'-projects')||'[]');const at=list.findIndex(x=>x.id===id);if(at<0)list.push(record);else list[at]=record;sw094Storage.setItem(KEY+'-projects',JSON.stringify(list));await persistNow();}
-  try{await sw110Saved(record.work)}catch(e){sw110Status('本機已保存，雲端待辦建立失敗：'+e.message,'error');}
-  if(!silent){storageStatus('✓ 已存進作品櫃');alert('已存好！之後可從「我的貼圖作品」繼續修改。');}return true;
+  let syncProblem='';try{await sw110Saved(record.work)}catch(e){syncProblem=e.message;sw110Status('本機已保存，雲端待辦建立失敗：'+e.message,'error');}
+  if(!silent){storageStatus('✓ 已存進作品櫃');alert(syncProblem?'已存進本機作品櫃，但尚未同步：'+syncProblem+'。請先保留本機資料。':'已存好！之後可從「我的貼圖作品」繼續修改。');}return true;
  }catch(e){console.error(e);storageStatus('儲存失敗');if(!silent)alert('保存失敗，建議先「下載作品備份」。');return false;}
 }
 async function listSavedProjects(){return storageDb?(await dbAll('projects')).sort((a,b)=>b.updatedAt-a.updatedAt):JSON.parse(sw094Storage.getItem(KEY+'-projects')||'[]').sort((a,b)=>b.updatedAt-a.updatedAt);}
@@ -11660,7 +11660,7 @@ function sw110Enable(v){return sw349Enable(v)}
 function sw110Schedule(){
  if(!sw349Ready||!sw349Lease||!s110Enabled||!s110User||!sw349Approved(s110User.uid)||window.sw328BDeferBackgroundSync?.())return;if(s110Enabled&&s110User&&!s110Busy&&!s110Packing&&!s110Receiving&&!sw139Session&&!sw139Busy)sw110Status('正在核對雲端與本機版本…');clearTimeout(s110Timer);s110Timer=setTimeout(sw110Sync,250);}
 async function s110Http(method,path,uid,body,baseRevision=null){return sw349HTTP(method,path,uid,body,baseRevision)}
-const S110_MAX_WORK=32,S110_MAX_BYTES=150000000;
+const S110_MAX_WORK=32,S110_MAX_BYTES=300000000;
 let s110QueueTail=Promise.resolve(),s110Packing=0;
 let s110Receiving=false;
 const s110Id=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
@@ -11765,7 +11765,12 @@ async function s110Pack(rows,active,overlay={}){
  const fonts=[],accents=[];
  for(const id of [...fids].sort()){const f=overlay.fonts?.get(id)||await dbGet('fonts',id);if(!f?.blob)throw Error('引用的自訂字型缺少，請先補回字型');fonts.push({id,name:String(f.name||'自訂字型'),sha:await add(new Uint8Array(await f.blob.arrayBuffer()),'font')});}
  for(const id of [...aids].sort()){const a=overlay.accents?.get(id)||await dbGet('accents',id);if(!a?.source)throw Error('引用的 PNG 裝飾缺少');const b=s110Decode(a.source);if(b.kind!=='png')throw Error('裝飾格式不符');accents.push({id,name:String(a.name||'我的裝飾'),sha:await add(b.bytes,'png'),w:a.w,h:a.h,libraryMode:a.libraryMode||'library',favorite:!!a.favorite,hidden:!!a.hidden});}
- const assets=Object.values(meta).sort((a,b)=>a.sha.localeCompare(b.sha));if(assets.length>500||assets.reduce((n,o)=>n+o.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃超過 150 MB／500 素材上限');
+ const assets=Object.values(meta).sort((a,b)=>a.sha.localeCompare(b.sha));const totalBytes=assets.reduce((n,o)=>n+o.bytes,0),over=[];
+ if(totalBytes>S110_MAX_BYTES)over.push('素材容量 '+(totalBytes/1000000).toFixed(1)+' / 300 MB');
+ if(assets.length>1000)over.push('素材數 '+assets.length+' / 1000 個');
+ if(fonts.length>40)over.push('引用字型 '+fonts.length+' / 40 款');
+ if(accents.length>256)over.push('引用裝飾 '+accents.length+' / 256 款');
+ if(over.length)throw Error('作品櫃超過保護上限：'+over.join('；')+'（本機共 '+(totalBytes/1000000).toFixed(1)+' MB、'+assets.length+' 個素材、'+fonts.length+' 款字型、'+accents.length+' 款裝飾）');
  const payload=s110Canon({format:'SWCB113_FORMAL_CABINET_V1',active,projects,fonts,accents,assets}),hash=await s110HashString(JSON.stringify(payload)),manifest={...payload,hash};
  if(new TextEncoder().encode(JSON.stringify(manifest)).length>4200000)throw Error('作品櫃編輯資料過大');
  return {manifest,bytes,rawHash:await s110HashString(s110Raw(rows)),contentHash:await s110Content(manifest)};
@@ -11943,7 +11948,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.107',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.108',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -11977,7 +11982,7 @@ async function sw160Plan(pending,remote){
  }
  const assets=union(m.assets,p.assets,'sha','素材'),fonts=sw193Union(m.fonts,p.fonts,'id','字型'),accents=sw193Union(m.accents,p.accents,'id','裝飾');
  const projects=[...m.projects,...add].sort((a,b)=>a.id.localeCompare(b.id));
- if(projects.length>S110_MAX_WORK||assets.length>500||assets.reduce((sum,a)=>sum+a.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('合併後將超過作品櫃或素材容量上限');
+ if(projects.length>S110_MAX_WORK||assets.length>1000||assets.reduce((sum,a)=>sum+a.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('合併後將超過作品櫃或素材容量上限');
  const newAssets=assets.filter(a=>!m.assets.some(b=>b.sha===a.sha));
  // If all local projects/metadata already exist in cloud (including a retried merge),
  // do not create a redundant revision. Extra local assets must be reviewed instead.
@@ -12189,7 +12194,7 @@ async function sw162Plan(pending,remote,choices,labels={}){
  function walk(v){if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset'))refs.add(v.$asset);else for(const x of Object.values(v))walk(x);}}
  for(const r of projects)walk(r.work);
  const assets=sw162Union(m.assets,p.assets,'sha').filter(x=>refs.has(x.sha));
- if(assets.length!==refs.size||projects.length>S110_MAX_WORK||assets.length>500||assets.reduce((n,x)=>n+x.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃空間不足，請先保留兩份作品，不要刪除資料');
+ if(assets.length!==refs.size||projects.length>S110_MAX_WORK||assets.length>1000||assets.reduce((n,x)=>n+x.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃空間不足，請先保留兩份作品，不要刪除資料');
  const payload=s110Canon({format:m.format,active,projects:projects.sort((a,b)=>a.id.localeCompare(b.id)),fonts,accents,assets});
  const raw=JSON.stringify(payload);if(new TextEncoder().encode(raw).length>4199800)throw Error('作品資料太大，請先保留兩份');
  return {...payload,hash:await s110HashString(raw)};
@@ -12310,7 +12315,7 @@ async function sw164Target(s,choices){
  function walk(v){if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset'))refs.add(v.$asset);else for(const x of Object.values(v))walk(x);}}
  for(const r of projects)walk(r.work);
  const assets=sw162Union(m.assets,p.assets,'sha').filter(x=>refs.has(x.sha));
- if(assets.length!==refs.size||projects.length>S110_MAX_WORK||assets.length>500||assets.reduce((n,x)=>n+x.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃空間不足，請先保留兩份作品，不要刪除資料');
+ if(assets.length!==refs.size||projects.length>S110_MAX_WORK||assets.length>1000||assets.reduce((n,x)=>n+x.bytes,0)>S110_MAX_BYTES||fonts.length>40||accents.length>256)throw Error('作品櫃空間不足，請先保留兩份作品，不要刪除資料');
  const payload=s110Canon({format:m.format,active,projects:projects.sort((a,b)=>a.id.localeCompare(b.id)),fonts,accents,assets});
  const raw=JSON.stringify(payload);if(new TextEncoder().encode(raw).length>4199800)throw Error('作品資料太大，請先保留兩份');
  return {...payload,hash:await s110HashString(raw)};
@@ -12780,7 +12785,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.107',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.108',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -12878,7 +12883,7 @@ async function sw111ImportCopy(){
  let result={status:"stopped",reason:"匯入尚未開始"};
  if(storageReady&&await dbGet('work',SW162_INTENT)){sw162Open();return {status:'stopped',reason:'請先處理版本衝突'};}
  const file=sw111File;if(!file||sw111ImportBusy||s110Busy||s110Packing||s110Preparing||s110Receiving){sw110Status('請先選擇備份，並等目前同步完成。');return {status:'stopped',reason:'尚未選檔或同步忙碌'};}
- if(file.size<100||file.size>230000000){sw110Status('請選擇小於 230 MB 的單一作品備份 JSON；正式素材總量以 150 MB 為限。','error');return {status:'stopped',reason:'備份大小不符'};}
+ if(file.size<100||file.size>230000000){sw110Status('請選擇小於 230 MB 的單一作品備份 JSON；單一匯入檔仍有獨立大小限制。','error');return {status:'stopped',reason:'備份大小不符'};}
  if(!confirm('只將這份備份匯入正式作品櫃，建立新的獨立作品；原始備份檔及舊版作品不會更改。副本會傳到妳自己的正式雲端空間。確定匯入？'))return {status:'cancelled',reason:'已取消匯入'};
  sw111ImportBusy=true;s110Preparing=true;let committed=false;clearTimeout(s110Timer);s110Again=false;const app=s110El('app');app.inert=true;s110El('sw111Import').disabled=true;
  try{
@@ -12964,7 +12969,7 @@ document.getElementById('sw210Run').addEventListener('click',()=>{const r=docume
 <script>
 (()=>{'use strict';
 // Shared, pure capacity validation. Never writes to storage or calls the network.
-const LIMITS=Object.freeze({projects:32,activeBytes:150000000,activeCount:500,reservedBytes:500000000,reservedCount:1500});
+const LIMITS=Object.freeze({projects:32,activeBytes:300000000,activeCount:1000,reservedBytes:500000000,reservedCount:1500});
 const HEX=/^[a-f0-9]{64}$/;
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 function insist(ok,msg){if(!ok)throw Error(msg);}
@@ -13291,13 +13296,13 @@ function setBusy(v){busy=v;controls();}
 function metric(parent,label,value,limit=null,key=null){const box=document.createElement('div');box.className='sw119-metric';const title=document.createElement('div');title.textContent=label;const n=document.createElement('strong');n.textContent=value;box.append(title,n);
  if(limit!==null){const tone=classify(key,limit),meter=document.createElement('div');meter.className='sw119-meter';meter.dataset.level=tone;const bar=document.createElement('span');bar.style.width=Math.min(100,key/limit*100)+'%';meter.append(bar);const caption=document.createElement('span');caption.className='sw114-info';caption.textContent=(key/limit*100).toFixed(1)+'% · '+LEVELS[tone];box.append(meter,caption);}parent.append(box);}
 function renderCapacity(m,code){const el=$('sw119Metrics');el.replaceChildren();
- sw314CapacityFailed=false;sw315Capacity=m;$('sw313Capacity').textContent=sw320CapacityText(m);$('sw314SpaceDetails').textContent='目前素材 '+mb(m.activeBytes)+' / 150 MB；累計預留 '+mb(m.reservedBytes)+' / 500 MB；作品 '+m.projects+' / 32 份。這是小工坊自行設定的保護上限，不是服務商帳單。剩餘素材空間不代表可立即回收量。';
+ sw314CapacityFailed=false;sw315Capacity=m;$('sw313Capacity').textContent=sw320CapacityText(m);$('sw314SpaceDetails').textContent='目前素材 '+mb(m.activeBytes)+' / 300 MB；累計預留 '+mb(m.reservedBytes)+' / 500 MB；作品 '+m.projects+' / 32 份。這是小工坊自行設定的保護上限，不是服務商帳單。剩餘素材空間不代表可立即回收量。';
  metric(el,'目前雲端作品',m.projects+' / 32 份',32,m.projects);
- metric(el,'目前素材容量',mb(m.activeBytes)+' / 150 MB',150000000,m.activeBytes);
- metric(el,'目前唯一素材',m.activeCount+' / 500 個',500,m.activeCount);
+ metric(el,'目前素材容量',mb(m.activeBytes)+' / 300 MB',300000000,m.activeBytes);
+ metric(el,'目前唯一素材',m.activeCount+' / 1000 個',1000,m.activeCount);
  metric(el,'累計預留容量',mb(m.reservedBytes)+' / 500 MB',500000000,m.reservedBytes);
  metric(el,'累計預留素材',m.reservedCount+' / 1500 個',1500,m.reservedCount);
- el.hidden=false;$('sw145CapacitySimple').textContent=mb(m.activeBytes)+' / 150 MB · '+m.projects+' 份作品'+(m.projects>12?'（建議同步完成後封存至 12 份以內）':'');$('sw119CapacityMeta').textContent='Rev '+m.revision+'｜核對碼 '+code+'｜讀取時間 '+new Date().toLocaleString('zh-TW',{hour12:false})+'。預留差額 '+mb(m.reservedBytes-m.activeBytes)+'（不代表可刪除量）。';
+ el.hidden=false;$('sw145CapacitySimple').textContent=mb(m.activeBytes)+' / 300 MB · '+m.projects+' 份作品'+(m.projects>12?'（建議同步完成後封存至 12 份以內）':'');$('sw119CapacityMeta').textContent='Rev '+m.revision+'｜核對碼 '+code+'｜讀取時間 '+new Date().toLocaleString('zh-TW',{hour12:false})+'。預留差額 '+mb(m.reservedBytes-m.activeBytes)+'（不代表可刪除量）。';
  const levels=Object.keys(LIMITS).map(k=>classify(m[k],LIMITS[k])),level=['limit','near','warn','pass'].find(x=>levels.includes(x));
  status('sw119CapacityWarning','容量狀態：'+LEVELS[level],level);$('sw119CapacityWarning').hidden=false;
 }
@@ -15315,7 +15320,7 @@ function sw315Matches(consent,expected){
  insist(consent&&Object.keys(expected).every(k=>consent[k]===expected[k])&&consent.uid===s110User?.uid&&consent.g===epoch&&s110Enabled,'SW315_SELECTION_CHANGED');
  return true;
 }
-function sw320CapacityFlags(m){return {active:!!m&&(m.activeBytes>=135000000||m.activeCount>=450||m.projects>=29),stored:!!m&&(m.reservedBytes>=450000000||m.reservedCount>=1350)};}
+function sw320CapacityFlags(m){return {active:!!m&&(m.activeBytes>=270000000||m.activeCount>=900||m.projects>=29),stored:!!m&&(m.reservedBytes>=450000000||m.reservedCount>=1350)};}
 function sw315Low(){const f=sw320CapacityFlags(sw315Capacity);return f.active||f.stored;}
 function sw320CapacityText(m){const f=sw320CapacityFlags(m);return f.active&&f.stored?'作品櫃與雲端儲存都快滿了。請先收藏暫時不用的作品；雲端整理功能尚待驗收。':f.active?'作品櫃快滿了。可先收藏暫時不用的作品；整理雲端暫存不會增加作品櫃容量。':f.stored?'雲端儲存快滿了。請先保留原收藏，整理功能尚待驗收。':'目前空間足夠。';}
 function sw315Home(){
@@ -20332,10 +20337,10 @@ const s113id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x);
 const s113sha=b=>crypto.subtle.digest('SHA-256',b).then(toHex);
 function s113type(b){const m=String.fromCharCode(...b.slice(0,4));if(['OTTO','wOFF','wOF2','true','\x00\x01\x00\x00'].includes(m))return 'font';if(b[0]===137&&m.slice(1)==='PNG'&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10)return 'png';if(b[0]===255&&b[1]===216&&b[2]===255)return 'jpeg';if(m==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP')return 'webp';return null;}
 function s113valid(m){
- if(m?.format!=='SWCB113_FORMAL_CABINET_V1'||!s113hex(m.hash)||!Array.isArray(m.projects)||m.projects.length<1||m.projects.length>32||!Array.isArray(m.assets)||m.assets.length>500||!Array.isArray(m.fonts)||m.fonts.length>40||!Array.isArray(m.accents)||m.accents.length>256)return false;
+ if(m?.format!=='SWCB113_FORMAL_CABINET_V1'||!s113hex(m.hash)||!Array.isArray(m.projects)||m.projects.length<1||m.projects.length>32||!Array.isArray(m.assets)||m.assets.length>1000||!Array.isArray(m.fonts)||m.fonts.length>40||!Array.isArray(m.accents)||m.accents.length>256)return false;
  const ids=new Set(),map=new Map(),refs=new Set(),fontIds=new Set(),accentIds=new Set();let total=0;
  for(const a of m.assets){if(!s113hex(a?.sha)||!Number.isInteger(a.bytes)||a.bytes<32||!['font','png','jpeg','webp'].includes(a.kind)||a.bytes>(a.kind==='font'?S113_MAX_FONT:S113_MAX_IMAGE)||map.has(a.sha))return false;map.set(a.sha,a);total+=a.bytes;}
- if(total>150000000)return false;
+ if(total>300000000)return false;
  for(const f of m.fonts){if(!/^custom_[a-f0-9]{18}$/.test(f?.id||'')||fontIds.has(f.id)||typeof f.name!=='string'||f.name.length>100||map.get(f.sha)?.kind!=='font')return false;fontIds.add(f.id);refs.add(f.sha);}
  for(const a of m.accents){if(!/^my_png_[a-z0-9_]+$/i.test(a?.id||'')||a.id.length>100||accentIds.has(a.id)||typeof a.name!=='string'||a.name.length>100||map.get(a.sha)?.kind!=='png')return false;accentIds.add(a.id);refs.add(a.sha);}
  let valid=true;function visit(v,depth=0){if(!valid)return;if(depth>70){valid=false;return;}if(typeof v==='string'&&/^(data:|blob:)/i.test(v))valid=false;else if(v&&typeof v==='object'){if(Object.hasOwn(v,'$asset')){const a=map.get(v.$asset);if(Object.keys(v).length!==1||!a||a.kind==='font')valid=false;else refs.add(a.sha);}else for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k)){valid=false;return;}visit(x,depth+1);}}}
