@@ -2040,7 +2040,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.103（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.104（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2067,7 +2067,7 @@ async function sw350Apply(){
   
   <div id="sw192Rescue" hidden style="padding:12px;background:#fff3df;border-radius:10px;margin-top:8px"><strong>作品太多？跟著小工坊整理</strong><p>先備份這台的整個作品櫃，再重建同步待辦。同步成功後才封存；不會直接刪除作品。</p><div class="sw114-actions"><button type="button" id="sw192Backup" onclick="sw192Backup()">1. 下載整櫃救援備份</button><label>2. 選回剛下載的備份<input type="file" id="sw192File" accept=".json,application/json" disabled onchange="sw192Verify(this.files)"></label><button type="button" id="sw192Retry" disabled onclick="sw192Retry()">3. 修復同步待辦</button></div><p id="sw192Message" role="status" class="sw114-info"></p></div>
   <p data-sw157-status role="status" class="sw114-info">文字預設：本機保留</p><div data-sw157-conflict hidden class="sw114-actions"><button type="button" onclick="sw157Resolve(false)">使用雲端預設</button><button type="button" onclick="sw157Resolve(true)">使用這台的預設</button></div><p data-sw158-status class="sw114-info" role="status">手繪預設：本機保留</p><div data-sw158-conflict hidden class="sw114-actions"><button type="button" onclick="sw158Resolve(false)">使用雲端手繪預設</button><button type="button" onclick="sw158Resolve(true)">使用這台手繪預設</button></div>
- <p id="sw363Status" class="sw114-info" role="status">素材庫：等待核對</p><button type="button" class="btn secondary" onclick="sw363Run()">重新檢查字型與 PNG 素材</button> <p data-sw167-status class="sw114-info" role="status">收藏庫：本機保留</p><p id="sw114LastSync" class="sw114-info">最後成功同步：尚未確認</p>
+ <p id="sw363Status" class="sw114-info" role="status">素材庫：等待核對</p><button type="button" class="btn secondary" onclick="sw363Run()">重新檢查字型與 PNG 素材</button><p id="sw365Status" class="sw114-info" role="status">台詞、色票與筆刷：等待核對</p><button type="button" class="btn secondary" onclick="sw365Run()">重新檢查台詞、色票與筆刷</button> <p data-sw167-status class="sw114-info" role="status">收藏庫：本機保留</p><p id="sw114LastSync" class="sw114-info">最後成功同步：尚未確認</p>
   <p class="sw114-info">儲存作品後自動同步；等右上角顯示「已同步・可換裝置」再換裝置。請避免兩台同時修改；若兩邊有不同變更，會暫停同步並保留資料。</p>
   <div class="sw114-actions"><button type="button" class="sw114-main" onclick="sw114CheckSync()">立即檢查同步</button><button id="sw161MergeQuick" type="button" hidden onclick="sw160Merge()">保留兩邊作品並同步</button><button id="sw145RecoveryQuick" type="button" hidden onclick="sw111Receive158()">安全接收雲端新版（保留本機復原包）</button><button type="button" onclick="sw351DownloadRemovalBackup()">下載最近移除前備份</button></div>
  </details></section>
@@ -2296,7 +2296,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.103</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.104</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -9569,7 +9569,7 @@ async function phraseStorageDelete(key){
  if(phraseDb){await new Promise((resolve,reject)=>{const tx=phraseDb.transaction('phrases','readwrite');tx.objectStore('phrases').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
  else{const list=new Map(phraseItems);list.delete(key);sw094Storage.setItem(PHRASE_FALLBACK,JSON.stringify([...list.values()]));}
 }
-function phraseTask(action){phraseQueue=phraseQueue.catch(()=>{}).then(async()=>{await initPhraseLibrary();return action();});return phraseQueue;}
+function phraseTask(action){if(typeof sw365Schedule==='function')sw365Schedule();phraseQueue=phraseQueue.catch(()=>{}).then(async()=>{await initPhraseLibrary();return action();});return phraseQueue;}
 function savePhrase(raw,{used=false,favorite=false}={}){
  const text=phraseText(raw),key=phraseKey(text);if(!key)return Promise.resolve(false);
  return phraseTask(async()=>{
@@ -9697,7 +9697,7 @@ function paletteSave(){
     else sw094Storage.setItem(PALETTE_KEY,JSON.stringify(payload));}
   catch(e){console.warn('色票保存失敗',e);}
  });
- return palettePersistJob;
+ if(typeof sw365Schedule==='function')sw365Schedule();return palettePersistJob;
 }
 function paletteRemember(color){
  const c=paletteHex(color);if(!c)return;
@@ -11810,7 +11810,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.103',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.104',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -12498,7 +12498,7 @@ async function sw192Backup(){if(sw192Busy)return;sw192Busy=true;sw192Proof=null;
 async function sw192Verify(files){if(sw192Busy||!sw192Proof||!files?.[0])return;sw192Busy=true;sw192Proof.verified=false;s110El('sw192Retry').disabled=true;try{if(await s110HashString(await files[0].text())!==sw192Proof.hash)throw Error('檔案與剛下載的備份不符');sw192Proof.verified=true;s110El('sw192Retry').disabled=false;sw192Message('備份核對成功。可修復同步待辦。');}catch(e){sw192Message(e.message);}finally{sw192Busy=false;}}
 async function sw192Retry(){if(sw192Busy||!sw192Proof?.verified)return;sw192Busy=true;s110El('sw192Retry').disabled=true;try{const proof=sw192Proof,data=await sw192Snapshot();if(data.uid!==proof.uid||await s110HashString(JSON.stringify(await sw192Serialize(data)))!==proof.hash)throw Error('本機資料已變更，請重新下載備份');const rows=data.projects.map(s110Row),active=rows.find(r=>r.id===data.live?.id)||rows[0];sw192Guard();await sw110Saved(active.work);sw192Proof=null;sw192Message('待辦已重建，正在依原本安全流程同步。請等候綠燈，再封存測試作品。');await sw110Sync();}catch(e){sw192Message(e.message+'；請保留備份及作品。');}finally{sw192Busy=false;}}
 
-async function sw110Sync(){try{return await sw349Sync()}finally{sw363Schedule();}}
+async function sw110Sync(){try{return await sw349Sync()}finally{sw363Schedule();if(typeof sw365Schedule==='function')sw365Schedule();}}
 // SWCB197: presentation-only aggregation of existing verified sync results.
 function sw197Decision(x){
  const count=x.steps.filter(Boolean).length;
@@ -12593,7 +12593,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.103',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.104',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -22306,5 +22306,117 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',()=>sw363Schedule());
 setInterval(()=>{if(document.visibilityState==='visible'&&s110Enabled&&s110User)sw363Schedule();},60000);
 
+</script>
+<script>
+// Shared validation for independent creative collections. No project data.
+const SW365_CAP={phrases:10000,palette:20,drawcolors:24,brushes:100};
+const SW365_BRUSHES='ink pencil pastel crayon dry water spray fill letter-round letter-fine letter-flex letter-angle letter-brush letter-square letter-chalk letter-felt'.split(' ');
+const sw365Hex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
+function sw365Key(kind,x){return kind==='phrases'?x.key:kind==='brushes'?x.id:x;}
+function sw365Rows(kind,rows){
+ if(!Object.hasOwn(SW365_CAP,kind)||!Array.isArray(rows)||rows.length>SW365_CAP[kind])throw Error('COLLECTION_LIMIT');
+ const seen=new Set();
+ return rows.map(x=>{
+  let y;
+  if(kind==='palette'||kind==='drawcolors'){if(!sw365Hex(x))throw Error('INVALID_COLOR');y=x.toUpperCase();}
+  else if(kind==='phrases'){
+   if(!x||typeof x.text!=='string'||!x.text.trim()||x.text.length>120||typeof x.key!=='string'||x.key!==x.text.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('zh-TW')||!Number.isSafeInteger(x.createdAt)||x.createdAt<0||!Number.isSafeInteger(x.usedAt)||x.usedAt<0||typeof x.favorite!=='boolean')throw Error('INVALID_PHRASE');
+   y={key:x.key,text:x.text,createdAt:x.createdAt,usedAt:x.usedAt,favorite:x.favorite};
+  }else{
+   const p=x?.params;
+   if(!x||typeof x.id!=='string'||!x.id||x.id.length>96||typeof x.name!=='string'||!x.name.trim()||x.name.length>40||!SW365_BRUSHES.includes(x.brush)||!p||!Number.isInteger(p.size)||p.size<2||p.size>120||!Number.isInteger(p.opacity)||p.opacity<10||p.opacity>100||!Number.isInteger(p.smooth)||p.smooth<0||p.smooth>100||typeof p.pressure!=='boolean'||(x.color!=null&&!sw365Hex(x.color)))throw Error('INVALID_BRUSH');
+   y={id:x.id,name:x.name,brush:x.brush,params:{size:p.size,opacity:p.opacity,smooth:p.smooth,pressure:p.pressure},color:x.color==null?null:x.color.toLowerCase()};
+  }
+  const k=sw365Key(kind,y);if(seen.has(k))throw Error('DUPLICATE_KEY');seen.add(k);return y;
+ });
+}
+const sw365Eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function sw365Merge(kind,local,remote,seen){
+ const a=new Map(local.map(x=>[sw365Key(kind,x),x])),b=new Map(remote.map(x=>[sw365Key(kind,x),x]));
+ const upload=[],download=[],conflicts=[];
+ for(const [k,x] of a)if(!b.has(k))upload.push(x);else if(kind==='brushes'&&!sw365Eq(x,b.get(k)))conflicts.push(k);
+ for(const [k,x] of b)if(!a.has(k)&&!seen.has(k))download.push(x);
+ const nextRemote=sw365Rows(kind,[...remote,...upload]),nextLocal=sw365Rows(kind,[...local,...download]);
+ return {upload,download,nextRemote,nextLocal,conflicts};
+}
+let sw365Busy=false,sw365Timer=null;
+const sw365Names={phrases:'台詞',palette:'主畫布色票',drawcolors:'手繪色票',brushes:'筆刷'};
+function sw365Status(message,tone=''){const el=document.getElementById('sw365Status');if(el){el.textContent=message;el.dataset.tone=tone;}}
+function sw365Blocked(){return s110Busy||s110Packing||s110Preparing||s110Receiving||savingSticker||sw139Session||sw139Busy||sw147CharacterBusy||sw166Session?.busy||window.sw328BDeferBackgroundSync?.();}
+function sw365Check(uid){sw363Guard(uid);if(sw365Blocked())throw Error('作業中，稍後再確認');}
+async function sw365Read(kind){
+ if(kind==='phrases'){await phraseQueue.catch(()=>{});await initPhraseLibrary();if(!phraseDb){const raw=sw094Storage.getItem(PHRASE_FALLBACK);if(raw!==null&&raw!==undefined&&!sw365Eq(sw365Rows(kind,JSON.parse(raw)),sw365Rows(kind,[...phraseItems.values()])))throw Error('台詞備用庫待確認');}return sw365Rows(kind,[...phraseItems.values()]);}
+ if(kind==='palette'){await palettePersistJob;let saved=await dbGet('work',PALETTE_STORE_KEY);if(saved==null){const raw=sw094Storage.getItem(PALETTE_KEY);if(raw!=null)saved=JSON.parse(raw);}if(saved!=null&&(saved.format!=='StickerColorPaletteV1'||!sw365Eq(sw365Rows(kind,saved.favorites),sw365Rows(kind,paletteFavorites))))throw Error('本機色票待確認');return sw365Rows(kind,paletteFavorites);}
+ if(kind==='drawcolors')return sw365Rows(kind,sw166DrawingColors().mine);
+ return sw365Rows(kind,sw166ReadBrushes());
+}
+async function sw365Apply(uid,kind,before,next){
+ if(sw365Eq(before,next))return;
+ sw365Check(uid);
+ if(kind==='phrases'){
+  return phraseTask(async()=>{
+   sw365Check(uid);if(!sw365Eq(sw365Rows(kind,[...phraseItems.values()]),before))throw Error('本機收藏剛變更');
+   const keys=new Set(before.map(x=>x.key)),add=next.filter(x=>!keys.has(x.key));
+   // One transaction for all additions, never overwrite existing records.
+   if(phraseDb){await new Promise((resolve,reject)=>{const tx=phraseDb.transaction('phrases','readwrite'),os=tx.objectStore('phrases');for(const x of add)os.add(x);tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('台詞未寫入'));});}
+   else {sw094Storage.setItem(PHRASE_FALLBACK,JSON.stringify(next));}
+   for(const x of add)phraseItems.set(x.key,x);if(phraseIsShown())renderPhraseRows();
+  });
+ }
+ if(kind==='palette'){
+  const current=await sw365Read(kind);sw365Check(uid);if(!sw365Eq(before,current))throw Error('本機色票剛變更');
+  const payload={format:'StickerColorPaletteV1',recent:paletteRecent.slice(0,8),favorites:next};
+  // Enqueue so later manual saves cannot be overtaken; in-memory UI is updated immediately.
+  const prev=paletteFavorites;paletteFavorites=next.slice();
+  const job=palettePersistJob.catch(()=>{}).then(()=>dbPut('work',PALETTE_STORE_KEY,payload));palettePersistJob=job;
+  try{await job;}catch(e){if(sw365Eq(paletteFavorites,next))paletteFavorites=prev;throw e;}
+  if(palettePopup)paletteRefreshPopup();return;
+ }
+ const storage=window.localStorage,key=kind==='brushes'?'SWCB_BRUSH_LIBRARY_V1':SW166_DRAW_COLOR_KEY;
+ const raw=storage.getItem(key),current=kind==='brushes'?sw166ReadBrushes():sw166DrawingColors().mine;
+ if(!sw365Eq(before,sw365Rows(kind,current)))throw Error('本機收藏剛變更');
+ const payload=kind==='brushes'?[...current,...next.slice(before.length)]:{...sw166DrawingColors().obj,mine:next.map(x=>x.toLowerCase())};
+ if(storage.getItem(key)!==raw)throw Error('本機收藏剛變更');
+ const encoded=JSON.stringify(payload);storage.setItem(key,encoded);if(storage.getItem(key)!==encoded)throw Error('未確認保存');
+}
+async function sw365Request(uid,kind,rows){
+ sw365Check(uid);const token=await s110Fns.getIdToken(s110User);sw365Check(uid);
+ const url=sw349Worker+'/creative-prefs-365?kind='+kind,c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+ try{
+  const r=await sw349NativeFetch(url,{method:rows?'POST':'GET',headers:{Authorization:'Bearer '+token,...(rows?{'Content-Type':'application/json'}:{})},body:rows?JSON.stringify(rows):undefined,signal:c.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+  sw365Check(uid);if(r.redirected||r.url!==url)throw Error('服務網址不符');
+  const d=await r.json();if(!r.ok||d.status!=='OK')throw Error(({COLLECTION_LIMIT:'收藏已達容量上限',ITEM_CONFLICT:'同筆刷配方不同，兩端保留',RETRY:'另一台剛同步，稍後重試'})[d.status]||'收藏服務待確認');
+  return sw365Rows(kind,d.rows);
+ }finally{clearTimeout(tm);}
+}
+async function sw365Run(){
+ if(sw365Busy)return;
+ if(!s110Enabled||!s110User||!sw349Ready||!sw349Lease||!navigator.onLine||document.visibilityState==='hidden'){sw365Status('台詞、色票與筆刷：本機保留');return;}
+ if(sw365Blocked()){sw365Schedule(4000);return;}
+ const uid=s110User.uid;sw365Busy=true;const errors=[];
+ try{
+  sw365Check(uid);const base=await dbGet('work',S110_META);if(base?.uid!==uid){sw365Status('等待作品帳號確認');return;}
+  for(const kind of Object.keys(SW365_CAP)){
+   try{
+    sw365Check(uid);const key='sw365-seen-'+uid+'-'+kind,stored=await dbGet('work',key);
+    if(stored!=null&&(!Array.isArray(stored)||stored.some(x=>typeof x!=='string')))throw Error('收藏接收記錄異常');
+    const seen=new Set(stored||[]),local=await sw365Read(kind);
+    sw365Status('正在核對'+sw365Names[kind]+'…');
+    let remote=await sw365Request(uid,kind),m=sw365Merge(kind,local,remote,seen);
+    if(m.upload.length){remote=await sw365Request(uid,kind,m.upload);m=sw365Merge(kind,local,remote,seen);if(m.upload.length)throw Error('上傳待確認');}
+    await sw365Apply(uid,kind,local,m.nextLocal);
+    sw365Check(uid);for(const x of remote)seen.add(sw365Key(kind,x));await dbPut('work',key,[...seen]);
+    if(m.conflicts.length)errors.push(sw365Names[kind]+'有不同配方，兩端保留');
+   }catch(e){errors.push(sw365Names[kind]+'：'+e.message);}
+  }
+  sw365Status(errors.length?errors.join('；'):'✓ 台詞、色票與自訂筆刷已核對',errors.length?'error':'ok');
+ }catch(e){sw365Status('收藏同步待確認：'+e.message,'error');}
+ finally{sw365Busy=false;}
+}
+function sw365Schedule(delay=2000){clearTimeout(sw365Timer);sw365Timer=setTimeout(sw365Run,delay);}
+window.addEventListener('online',()=>sw365Schedule());
+window.addEventListener('focus',()=>sw365Schedule());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sw365Schedule();});
+setInterval(()=>{if(document.visibilityState==='visible'&&s110Enabled&&s110User)sw365Schedule();},60000);
 </script>
 </body></html>
