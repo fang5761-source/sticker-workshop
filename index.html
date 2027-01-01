@@ -2251,7 +2251,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.115（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.116（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2435,7 +2435,10 @@ async function sw350Apply(){
  <section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>211｜🔐 雙重身分驗證（測試）</summary><p>先完成「我的 pCloud」安全連線，再按下方按鈕。只驗證登入，不建立綁定。</p><button type="button" id="sw211Run">211｜驗證我的兩個登入身分</button><p id="sw211Status" role="status"></p></details></section>
 <section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>226｜無照片作品封存演習（測試）</summary><p>隔離測試正式封存與副本格式守門，不寫入作品。</p><button type="button" id="sw226Run">226｜開始無照片封存演習</button><pre id="sw226Result" role="status" style="white-space:pre-wrap"></pre></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>225｜混合創作封裝演習（測試）</summary><p>隔離假作品，不讀寫正式資料。可選擇自己的字型檔進行當次記憶體核對，不上傳、不保存。</p><input id="sw225Font" type="file" accept=".ttf,.otf,.woff,.woff2"><button type="button" id="sw225Run">225｜開始混合創作演習</button><div id="sw225Result" role="status"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>224｜作品安全封裝演習（測試）</summary><p>使用隔離假作品及原有封存核對程式，不讀寫正式作品或雲端。</p><button type="button" id="sw224Run">224｜開始作品封裝演習</button><div id="sw224Result" role="status"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>223｜跨裝置找回雲端測試檔（測試）</summary><p>自動找回既有222測試檔並核對內容，不新增檔案。</p><button type="button" id="sw223Run">223｜找回並核對測試檔</button><div id="sw223Status" role="status"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>222｜雲端測試檔安全寫入（測試）</summary><p>先核對雲端空間，再於緊急救援建立獨立小型測試檔並回讀。保留測試檔，不修改作品。</p><button type="button" id="sw222Run">222｜寫入並核對測試檔</button><div id="sw222Status" role="status"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>221｜🛡️ 雲端異常安全演習（測試）</summary><p>只使用隔離假資料，不連線、不修改作品。</p><button type="button" id="sw221Run">221｜開始安全演習</button><div id="sw221Result" role="status"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>212｜🔐 個人帳戶綁定資格檢查（測試）</summary><p>先完成「我的 pCloud」安全連線，再按下方按鈕。檢查雙重登入及本人名下的加密授權，不建立綁定。</p><button type="button" id="sw212Run">212｜檢查我的綁定資格</button><p id="sw212Status" role="status"></p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>213｜🔐 帳戶綁定安全儲存準備（測試）</summary><p>先完成「我的 pCloud」安全連線，再按下方按鈕。驗證本人授權後建立獨立空表並核對唯一性，不新增帳戶綁定。</p><button type="button" id="sw213Run">213｜準備安全儲存</button><p id="sw213Status" role="status"></p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>216｜🔐 一次性安全確認（測試）</summary><p>請確認目前登入的是自己的小工坊與安全服務帳戶。首次建立綁定；再次操作只核對原綁定，不會覆蓋。</p><button type="button" id="sw214Run">216｜開始安全確認</button><p id="sw214Status" role="status"></p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>220｜☁ 雲端資料夾健康檢查（測試）</summary><p>唯讀核對四個既有資料夾及防誤刪說明檔。異常時不重建、不刪除。</p><button type="button" id="sw218Run">220｜檢查我的雲端空間</button><p id="sw218Status" role="status"></p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>217｜☁ 個人雲端儲存位置核對（測試）</summary><p>只查詢本人 pCloud 的貼圖小工坊資料夾，不建立或修改檔案。</p><button type="button" id="sw217Run">217｜核對我的儲存位置</button><p id="sw217Status" role="status"></p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>215｜🔐 本人授權核對（測試）</summary><p>只核對已綁定帳戶與本人加密授權，不新增或修改綁定。</p><button type="button" id="sw215Run">215｜核對我的授權</button><p id="sw215Status" role="status"></p></details></section>
  <section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>210｜🔐 個人帳戶隔離演練（測試）</summary><p>使用假帳戶檢查安全規則，不會連接或綁定真實帳戶，也不會儲存資料。</p><button type="button" id="sw210Run">210｜開始安全演練</button><div id="sw210Result" role="status" aria-live="polite"></div></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>209｜☁️ 我的 pCloud（安全連接測試）</summary><p>先確認自己的 pCloud 連線。這一步不會收藏、備份或移動作品。</p><p><strong>目前：尚未綁定小工坊帳戶。</strong> 即使連線檢查成功，也不代表兩個帳戶已綁定。</p><p><a id="sw209Check" href="https://sticker-pcloud-auth.wpf610.workers.dev/admin/pcloud-check" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="display:inline-block;padding:12px 16px;border-radius:9px;background:#e1ede4;color:#234d38;font-weight:bold">209｜檢查我的 pCloud 連線</a></p><p>如果要求登入，請使用自己的安全登入帳戶。看到「pCloud 唯讀連線驗證成功」後，關閉檢查分頁，回到小工坊即可。</p><p>若尚未連接或檢查失敗，請先保留現有資料，不要重新授權或修改金鑰。原有下載備份功能仍可使用。</p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary>208｜☁️ 個人 pCloud 連接準備（測試）</summary><p>先檢查小工坊的安全連接服務是否就緒，不會登入 pCloud 或讀寫任何檔案。</p><button type="button" id="sw208Check">208｜檢查連接準備</button><p id="sw208Status" role="status" aria-live="polite">尚未檢查。</p></details></section><section class="sw114-section" data-sw320-engineering hidden inert><details class="sw196-group"><summary id="sw206StorageTitle">📂 我的儲存位置（測試）</summary><p>先測試指定資料夾能否安全保存及讀回檔案。不會移動、備份或刪除任何作品。</p><p>筆電可選擇已安裝的 pCloud Drive 資料夾或其他測試資料夾。這不是 pCloud 雲端授權，尚未確認跨裝置同步。</p><button type="button" class="sw114-main" id="sw206Pick">選擇測試資料夾</button><p id="sw206Status" role="status" aria-live="polite">尚未選擇資料夾。</p><button type="button" id="sw206Read" disabled>再次檢查測試檔</button><hr><h3>跨裝置讀回測試</h3><p>筆電先從 pCloud Drive 選擇測試資料夾並寫入測試檔。將下方核對碼抄下或傳給自己。iPad 請從 pCloud 下載同一個測試檔，再於此選取並輸入核對碼。</p><p id="sw207Code" role="status">尚未產生核對碼。</p><label for="sw207Expected">筆電顯示的核對碼</label><input id="sw207Expected" type="text" autocomplete="off" spellcheck="false" maxlength="64" style="width:100%;box-sizing:border-box"><label for="sw207File">選取從 pCloud 下載的測試檔</label><input id="sw207File" type="file" accept=".txt,text/plain"><button type="button" class="sw114-main" id="sw207Check">檢查兩台裝置的檔案是否相同</button><p id="sw207Status" role="status" aria-live="polite">尚未檢查。</p><p>本測試不會連接 pCloud API，也不會讀取或修改作品。請勿選取正式作品或私人檔案。</p><p>測試會留下唯一命名的小檔案，不覆寫既有檔案。重新開啟頁面需重新選擇資料夾。若裝置不支援，請繼續使用原有下載功能。</p></details></section>
- <section class="sw114-section"><details class="sw196-group"><summary id="sw200Engineering">🔧 問題診斷</summary><p>遇到無法解決的問題？下載安全診斷報告交給小樂，不需要逐張截圖。</p><button type="button" class="sw114-main" onclick="sw200Download()">下載診斷報告</button><p id="sw200Result" role="status" aria-live="polite"></p><div class="sw114-actions"><button type="button" id="sw159Inspect" onclick="sw159Inspect()">下載兩台作品差異報告（不修改作品）</button></div><p id="sw159InspectResult" role="status" class="sw114-info" style="white-space:pre-wrap"></p><p id="sw110Revision" class="sw114-info">雲端版本：尚未確認</p></details></section>
+ <section class="sw114-section"><details class="sw196-group"><summary id="sw200Engineering">🔧 問題診斷</summary><p>遇到無法解決的問題？下載安全診斷報告交給小樂，不需要逐張截圖。</p><button type="button" class="sw114-main" onclick="sw200Download()">下載診斷報告</button><p id="sw200Result" role="status" aria-live="polite"></p><div class="sw114-actions"><button type="button" id="sw159Inspect" onclick="sw159Inspect()">下載兩台作品差異報告（不修改作品）</button></div><p id="sw159InspectResult" role="status" class="sw114-info" style="white-space:pre-wrap"></p><p id="sw110Revision" class="sw114-info">雲端版本：尚未確認</p>
+<div class="sw114-section" aria-label="唯讀救援工具"><h3>🛡️ 救援與保護備份</h3><p class="sw114-info">請維持作品同步關閉。以下僅讀取本機舊紀錄並下載，不會還原或修改作品。</p>
+<button class="sw114-main" type="button" id="sw377Report" onclick="sw377Action('report')">下載救援診斷報告</button>
+<div class="sw114-actions"><button type="button" id="sw377Choice" onclick="sw377Action('choice')">下載上次版本保護備份</button><button type="button" id="sw377Receive" onclick="sw377Action('receive')">下載本機復原包</button></div><p id="sw377RescueStatus" class="sw114-info" role="status" aria-live="polite"></p></div></details></section>
  <div hidden><input type="file" id="sw111File" accept=".json,application/json"><span id="sw111Selected"></span><button type="button" id="sw111Import" disabled>匯入備份</button></div>
 </dialog><style>
 #sw110Panel [data-sw320-engineering]{display:none!important}
@@ -2507,7 +2510,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.115</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.116</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -12385,7 +12388,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.115',createdAt:new Date().toISOString(),...detail};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.116',createdAt:new Date().toISOString(),...detail};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -13222,7 +13225,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.115',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.116',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -13233,6 +13236,89 @@ function sw200Download(){
  const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='SWCB_205_fix3_'+kind+'_'+at.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
  out.textContent='已提出下載請求。請將下載的 JSON 報告交給小樂；若未看到檔案，可再按一次。';
  }catch{out.textContent='無法產生診斷報告。請保留目前頁面與作品，告訴小樂目前版本。';}
+}
+
+// SW377: explicit, offline, read-only inspection. No live capture, sync, restore or writes.
+let sw377Busy=false;
+function sw377Guard(uid){
+ if(!storageReady||!storageDb||!uid||s110User?.uid!==uid||s110Auth?.currentUser?.uid!==uid||s110Enabled||s110Busy||s110Packing||s110Preparing||s110Receiving||savingSticker||sw139Session||sw139Busy||sw162Busy||sw162Session)throw Error('請保持作品同步關閉，等目前編輯與傳輸停止，並確認原帳號仍在登入。');
+}
+function sw377SafeTime(t){return typeof t==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(t)&&Number.isFinite(Date.parse(t))?t:null;}
+function sw377Rev(v){return Number.isSafeInteger(v)&&v>=0?v:null;}
+function sw377Events(raw){
+ const allowed=new Set(['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','ACK_RECOVERED','RECOVERY_RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED']);
+ return (Array.isArray(raw)?raw:[]).filter(e=>e&&allowed.has(e.event)&&(e.event!=='CURRENT'||e.autoHandoff===true)).slice(-100).map(e=>({code:e.event,at:sw377SafeTime(e.at),revision:sw377Rev(e.revision),fromRevision:sw377Rev(e.fromRevision),autoHandoff:e.autoHandoff===true}));
+}
+function sw377ArchiveKey(kind,pointer,index){
+ if(kind==='choice')return typeof pointer==='string'&&/^sw162-backup-[a-f0-9-]{36}$/i.test(pointer)?pointer:null;
+ const id=Array.isArray(index)?index.at(-1)?.id:null;
+ return typeof id==='string'&&/^sw111-recovery-[a-f0-9-]{36}$/i.test(id)?id:null;
+}
+async function sw377Archive(kind,uid){
+ sw377Guard(uid);
+ const key=sw377ArchiveKey(kind,kind==='choice'?await dbGet('work',SW162_BACKUP):null,kind==='receive'?await dbGet('work','sw111-recovery-index'):null);
+ if(!key)return null;
+ const a=await dbGet('work',key);sw377Guard(uid);
+ if(kind==='choice'?(a?.format!=='SWCB162_TWO_VERSION_RECOVERY'||a.uid!==uid):(a?.format!=='SWCB113_FORMAL_LOCAL_RECOVERY_V1'||a.meta?.uid!==uid))return null;
+ return {data:a,summary:{kind,at:sw377SafeTime(a.createdAt),fromRevision:sw377Rev(kind==='choice'?a.local?.sw349?.baseRevision:a.fromRevision),receivedRevision:sw377Rev(kind==='choice'?a.remote?.revision:a.receivedRevision)}};
+}
+async function sw377Report(uid){
+ sw377Guard(uid);
+ const base=await dbGet('work',S110_META);
+ if(!base||base.uid!==uid)throw Error('無法確認這台裝置的同步基準，沒有讀出作品。');
+ // Exact saved data only; never call s110LocalHash/snapshotWork, which can capture editor state.
+ const rows=await s110Rows(false),pending=await dbGet('work',S110_PENDING);
+ let logs=[];try{logs=JSON.parse(sw094Storage.getItem('logs')||'[]');}catch{}
+ const stored=await dbGet('work','current'),active=stored?.workId||state.workId;
+ const slot=Number.isInteger(stored?.testStickerIndex)?stored.testStickerIndex:Number(state.testStickerIndex)||0;
+ const digest=async v=>v===undefined||v===null?null:await s110HashString(JSON.stringify(s110Canon(v)));
+ async function sample(work){
+  if(!work||slot<0||slot>=40)return null;
+  const shot=work.stickerShots?.[slot];
+  return {origin:sw377SafeTime(work.sw162Origin?.at),editHash:await digest(work.stickerEdits?.[slot]),shotHash:shot?.$asset&&sw349Hash(shot.$asset)?shot.$asset:typeof shot==='string'&&shot.startsWith('data:image/')?await sw107Sha(s110Decode(shot).bytes):null};
+ }
+ async function archiveSummary(kind){
+  const a=await sw377Archive(kind,uid);if(!a)return null;
+  const find=list=>list?.find(r=>r.id===active)?.work;
+  const evidence=kind==='choice'?{local:await sample(find(a.data.local?.manifest?.projects)),cloud:await sample(find(a.data.remote?.manifest?.projects)),live:await sample(a.data.live?.workId===active?a.data.live:null)}:{saved:await sample(find(a.data.projects)),stored:await sample(a.data.storedCurrent?.workId===active?a.data.storedCurrent:null),live:await sample(a.data.live?.workId===active?a.data.live:null)};
+  return {...a.summary,slotEvidence:evidence};
+ }
+ const choiceSummary=await archiveSummary('choice'),receiveSummary=await archiveSummary('receive');
+ const saved=rows.find(r=>r.id===active)?.work,cloud=base.sw164Manifest?.projects?.find(r=>r.id===active)?.work,queued=pending?.manifest?.projects?.find(r=>r.id===active)?.work;
+ const report={format:'SWCB377_READONLY_RESCUE_V1',appVersion:'V11.12.116',createdAt:new Date().toISOString(),device:sw201DiagnosticKind(sw162Kind()),baseRevision:sw377Rev(base.revision),baseHash:sw349Hash(base.hash)?base.hash:null,savedMatchesBaseline:await s110HashString(s110Raw(rows))===base.rawHash,pendingRevision:sw377Rev(pending?.sw349?.baseRevision),pendingHash:sw349Hash(pending?.manifest?.hash)?pending.manifest.hash:null,slot:slot>=0&&slot<40?slot+1:null,slotEvidence:{stored:await sample(stored),saved:await sample(saved),baseline:await sample(cloud),pending:await sample(queued)},archives:{choice:choiceSummary,receive:receiveSummary},events:sw377Events(logs)};
+ sw377Guard(uid);return report;
+}
+async function sw377Serialize(v){
+ if(v instanceof Blob)return {$blob:await sw377B64(new Uint8Array(await v.arrayBuffer())),type:v.type};
+ if(v instanceof Uint8Array)return {$bytes:await sw377B64(v)};
+ if(Array.isArray(v)){const a=[];for(const x of v)a.push(await sw377Serialize(x));return a;}
+ if(v&&typeof v==='object'){const o=Object.create(null);for(const [k,x] of Object.entries(v))o[k]=await sw377Serialize(x);return o;}
+ return v;
+}
+function sw377B64(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s);}
+async function sw377Action(kind){
+ if(sw377Busy)return;
+ const uid=s110User?.uid,out=s110El('sw377RescueStatus');sw377Busy=true;
+ const controls=['sw377Report','sw377Choice','sw377Receive'].map(s110El);
+ controls.forEach(b=>b.disabled=true);
+ try{
+  sw377Guard(uid);
+  const base=await dbGet('work',S110_META);if(!base||base.uid!==uid)throw Error('本機同步基準帳號不符。');
+  out.textContent='正在唯讀核對本機紀錄，請稍候…';
+  let value,name;
+  if(kind==='report'){
+   value=await sw377Report(uid);name='SWCB_377_救援診斷_'+value.device+'.json';
+   out.textContent='本機最近的版本保護備份：'+(value.archives.choice?.at||'未找到')+'；本機復原包：'+(value.archives.receive?.at||'未找到')+'。請將救援診斷報告交給小樂。';
+  }else if(kind==='choice'||kind==='receive'){
+   const result=await sw377Archive(kind,uid);
+   if(!result){out.textContent='這台沒有找到目前帳號的'+(kind==='choice'?'最近一次版本保護備份':'最近一次本機復原包')+'。原資料未更動。';return;}
+   value=await sw377Serialize(result.data);name=kind==='choice'?'SWCB_162_兩份作品保護備份.json':'SWCB_114_LOCAL_RECOVERY.json';
+   out.textContent='已準備 '+(result.summary.at||'時間未記錄')+' 的備份，請自行保留，不要直接匯入或上傳。';
+  }else return;
+  sw377Guard(uid);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,kind==='report'?2:0)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(e){out.textContent='救援讀取未完成；'+String(e.message||e).slice(0,160)+'。不會修改作品。';}
+ finally{sw377Busy=false;controls.forEach(b=>b.disabled=false);}
 }
 
 // SWCB202: isolated pure-function rehearsal, no storage or network calls.
