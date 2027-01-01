@@ -2248,7 +2248,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.125（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.126（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2507,7 +2507,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.125</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.126</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -5523,7 +5523,7 @@ function fontDragCancel(){if(!fontDragState)return;clearFontDrag();fontDragStatu
 // UI-only font audition. Never assign candidate fonts to state or draw them on the export canvas.
 var sw384FontSession;
 function sw384FontLabel(id){return allStickerFontOptions().find(x=>x.id===id)?.label||'目前字型';}
-function sw384FontMarkup(l){const id=l.fontFamily||'rounded';return `<div id="sw384FontHost"><select id="stickerFontPicker" hidden tabindex="-1" aria-hidden="true">${visibleStickerFontOptions(id).map(f=>`<option value="${esc(f.id)}" ${id===f.id?'selected':''}>${esc(f.label)}</option>`).join('')}</select><button id="sw384FontOpen" type="button" class="btn ghost" aria-expanded="false" onclick="sw384FontToggle()">${esc(sw384FontLabel(id))} ▾</button><div id="sw384FontPanel" hidden><div id="sw384FontList"></div><div id="sw384FontHint" role="status">滑過或點一下試看，喜歡再套用。</div><div class="sw384Actions"><button type="button" class="btn secondary" id="sw384FontApply" onclick="sw384FontCommit()" disabled>套用這個字型</button><button type="button" class="btn ghost" onclick="sw384FontClose()">取消試看</button></div></div></div>`;}
+function sw384FontMarkup(l){const id=l.fontFamily||'rounded';return `<div id="sw384FontHost"><select id="stickerFontPicker" hidden tabindex="-1" aria-hidden="true">${visibleStickerFontOptions(id).map(f=>`<option value="${esc(f.id)}" ${id===f.id?'selected':''}>${esc(f.label)}</option>`).join('')}</select><button id="sw384FontOpen" type="button" class="btn ghost" aria-expanded="false" onclick="sw384FontToggle()">${esc(sw384FontLabel(id))} ▾</button><div id="sw384FontPanel" hidden><div id="sw384FontHint" role="status">滑過試看，點一下鎖定，再套用。</div><div class="sw384Actions"><button type="button" class="btn secondary" id="sw384FontApply" onclick="sw384FontCommit()" disabled>套用這個字型</button><button type="button" class="btn ghost" id="sw385FontResume" onclick="sw385FontResume()" disabled>繼續滑過試看</button><button type="button" class="btn ghost" onclick="sw384FontClose()">取消試看</button></div><div id="sw384FontList"></div></div></div>`;}
 function sw384FontClose(){const s=sw384FontSession;sw384FontSession=null;if(!s)return;s.seq++;s.wrap?.classList.remove('sw384FontPreview');s.overlay?.remove();if(s.panel.isConnected)s.panel.hidden=true;if(s.button.isConnected)s.button.setAttribute('aria-expanded','false');}
 function sw384FontValid(s){return !!s&&sw384FontSession===s&&s.panel.isConnected&&s.canvas.isConnected&&state.page==='wizard'&&state.step===2&&state.workId===s.work&&Number(state.testStickerIndex||0)===s.index&&state.selectedLayer===s.layer&&allLayers(s.index).some(l=>l.id===s.layer&&l.kind==='text'&&(l.fontFamily||'rounded')===s.original);}
 function sw384FontDrawStarting(){const s=sw384FontSession;if(s&&!s.starting)sw384FontClose();}
@@ -5535,15 +5535,31 @@ function sw384FontToggle(){
  const canvas=document.getElementById('stickerCanvas'),panel=document.getElementById('sw384FontPanel'),button=document.getElementById('sw384FontOpen'),list=document.getElementById('sw384FontList'),wrap=canvas?.closest('.canvas-wrap');
  if(!canvas||!panel||!button||!list||!wrap)return;
  const overlay=document.createElement('canvas');overlay.id='sw384FontCanvas';overlay.width=canvas.width;overlay.height=canvas.height;overlay.hidden=true;overlay.setAttribute('aria-hidden','true');wrap.append(overlay);
- const original=layer.fontFamily||'rounded',s={canvas,panel,button,list,wrap,overlay,index,layer:layer.id,work:state.workId,original,seq:0,base:null,starting:true,previewId:null,ready:null};sw384FontSession=s;
- panel.hidden=false;button.setAttribute('aria-expanded','true');document.getElementById('sw384FontApply').disabled=true;document.getElementById('sw384FontHint').textContent='滑過或點一下試看，喜歡再套用。';list.replaceChildren();
- for(const f of visibleStickerFontOptions(original)){const b=document.createElement('button');b.type='button';b.textContent=f.label;b.dataset.fontId=f.id;b.setAttribute('aria-pressed',String(f.id===original));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')sw384FontTry(f.id);});b.addEventListener('focus',()=>sw384FontTry(f.id));b.addEventListener('click',()=>sw384FontTry(f.id));list.append(b);}
+ const original=layer.fontFamily||'rounded',s={canvas,panel,button,list,wrap,overlay,index,layer:layer.id,work:state.workId,original,seq:0,base:null,starting:true,previewId:null,pendingId:null,lockedId:null,ready:null};sw384FontSession=s;
+ panel.hidden=false;button.setAttribute('aria-expanded','true');document.getElementById('sw384FontApply').disabled=true;document.getElementById('sw384FontHint').textContent='滑過試看，點一下鎖定，再套用。';document.getElementById('sw385FontResume').disabled=true;list.replaceChildren();
+ for(const f of visibleStickerFontOptions(original)){const b=document.createElement('button');b.type='button';b.textContent=f.label;b.dataset.fontId=f.id;b.setAttribute('aria-pressed',String(f.id===original));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!s.lockedId)sw384FontTry(f.id);});b.addEventListener('focus',()=>{if(!s.lockedId)sw384FontTry(f.id);});b.addEventListener('click',()=>sw385FontPin(f.id));list.append(b);}
  s.ready=drawTestSticker().catch(()=>false);s.starting=false;
 }
-async function sw384FontTry(id){
+function sw385FontStatus(s,id,loading=false){
+ const locked=s.lockedId===id;
+ document.getElementById('sw384FontHint').textContent=(locked?'🔒 已鎖定：':'正在試看：')+sw384FontLabel(id)+(loading?'（載入中）':'（尚未套用）');
+ for(const b of s.list.children){b.setAttribute('data-locked',String(locked&&b.dataset.fontId===id));}
+}
+function sw385FontPin(id){
  const s=sw384FontSession;if(!sw384FontValid(s)||!visibleStickerFontOptions(s.original).some(f=>f.id===id))return;
- if(s.previewId===id)return;
- const token=++s.seq;s.previewId=null;const apply=document.getElementById('sw384FontApply'),hint=document.getElementById('sw384FontHint');apply.disabled=true;hint.textContent='試看中：'+sw384FontLabel(id);
+ s.lockedId=id;document.getElementById('sw385FontResume').disabled=false;
+ return sw384FontTry(id);
+}
+function sw385FontResume(){
+ const s=sw384FontSession;if(!sw384FontValid(s)||!s.lockedId)return;
+ s.lockedId=null;document.getElementById('sw385FontResume').disabled=true;
+ if(s.previewId||s.pendingId)sw385FontStatus(s,s.previewId||s.pendingId,!!s.pendingId);
+ else{document.getElementById('sw384FontHint').textContent='滑過試看，點一下鎖定，再套用。';for(const b of s.list.children)b.setAttribute('data-locked','false');}
+}
+async function sw384FontTry(id){
+ const s=sw384FontSession;if(!sw384FontValid(s)||(s.lockedId&&s.lockedId!==id)||!visibleStickerFontOptions(s.original).some(f=>f.id===id))return;
+ if(s.previewId===id||s.pendingId===id){sw385FontStatus(s,id,s.pendingId===id);return;}
+ const token=++s.seq;s.previewId=null;s.pendingId=id;const apply=document.getElementById('sw384FontApply'),hint=document.getElementById('sw384FontHint');apply.disabled=true;sw385FontStatus(s,id,true);
  // Old candidate must not appear as the new one while web fonts load.
  s.wrap.classList.remove('sw384FontPreview');s.overlay.hidden=true;
  try{
@@ -5553,8 +5569,8 @@ async function sw384FontTry(id){
   await ensureStickerFonts(layers);
   if(!sw384FontValid(s)||token!==s.seq||s.version!==stickerDrawVersion)return;
   const ctx=s.overlay.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,s.overlay.width,s.overlay.height);ctx.drawImage(s.base,0,0);ctx.translate(WORK_MARGIN,WORK_MARGIN);for(const l of layers)drawLayer(ctx,l);
-  s.previewId=id;s.overlay.hidden=false;s.wrap.classList.add('sw384FontPreview');for(const b of s.list.children)b.setAttribute('aria-pressed',String(b.dataset.fontId===id));apply.disabled=false;hint.textContent='正在試看：'+sw384FontLabel(id)+'（尚未套用）';
- }catch(e){if(sw384FontValid(s)&&token===s.seq)hint.textContent='無法試看此字型，原作品未變更。';}
+  s.pendingId=null;s.previewId=id;s.overlay.hidden=false;s.wrap.classList.add('sw384FontPreview');for(const b of s.list.children)b.setAttribute('aria-pressed',String(b.dataset.fontId===id));apply.disabled=false;sw385FontStatus(s,id);
+ }catch(e){if(sw384FontValid(s)&&token===s.seq){s.pendingId=null;hint.textContent='無法試看此字型，原作品未變更。請另選字型。';}}
 }
 function sw384FontCommit(){const s=sw384FontSession;if(!sw384FontValid(s)||!s.previewId||s.version!==stickerDrawVersion)return;const id=s.previewId;sw384FontClose();if(id===s.original)return;setLayerProp('fontFamily',id);refreshFontPickerWithoutRerender();refreshSelectedStickerFont();}
 document.addEventListener('pointerdown',e=>{if(sw384FontSession&&!e.target.closest('#sw384FontHost'))sw384FontClose();},true);
@@ -12459,7 +12475,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.125',createdAt:new Date().toISOString(),...detail,editEvidence};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.126',createdAt:new Date().toISOString(),...detail,editEvidence};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -13345,7 +13361,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.125',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.126',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -13405,7 +13421,7 @@ async function sw377Report(uid){
  }
  const choiceSummary=await archiveSummary('choice'),receiveSummary=await archiveSummary('receive');
  const saved=rows.find(r=>r.id===active)?.work,cloud=base.sw164Manifest?.projects?.find(r=>r.id===active)?.work,queued=pending?.manifest?.projects?.find(r=>r.id===active)?.work;
- const report={format:'SWCB377_READONLY_RESCUE_V1',appVersion:'V11.12.125',createdAt:new Date().toISOString(),device:sw201DiagnosticKind(sw162Kind()),baseRevision:sw377Rev(base.revision),baseHash:sw349Hash(base.hash)?base.hash:null,savedMatchesBaseline:await s110HashString(s110Raw(rows))===base.rawHash,pendingRevision:sw377Rev(pending?.sw349?.baseRevision),pendingHash:sw349Hash(pending?.manifest?.hash)?pending.manifest.hash:null,slot:slot>=0&&slot<40?slot+1:null,slotEvidence:{stored:await sample(stored),saved:await sample(saved),baseline:await sample(cloud),pending:await sample(queued)},archives:{choice:choiceSummary,receive:receiveSummary},events:sw377Events(logs)};
+ const report={format:'SWCB377_READONLY_RESCUE_V1',appVersion:'V11.12.126',createdAt:new Date().toISOString(),device:sw201DiagnosticKind(sw162Kind()),baseRevision:sw377Rev(base.revision),baseHash:sw349Hash(base.hash)?base.hash:null,savedMatchesBaseline:await s110HashString(s110Raw(rows))===base.rawHash,pendingRevision:sw377Rev(pending?.sw349?.baseRevision),pendingHash:sw349Hash(pending?.manifest?.hash)?pending.manifest.hash:null,slot:slot>=0&&slot<40?slot+1:null,slotEvidence:{stored:await sample(stored),saved:await sample(saved),baseline:await sample(cloud),pending:await sample(queued)},archives:{choice:choiceSummary,receive:receiveSummary},events:sw377Events(logs)};
  sw377Guard(uid);return report;
 }
 async function sw377Serialize(v){
@@ -23296,6 +23312,8 @@ function sw382TracePixels(src,threshold){
 #sw384FontList{display:grid;gap:4px;max-height:min(34vh,270px);overflow:auto;overscroll-behavior:contain}
 #sw384FontList button{border:1px solid #d5e0d6;background:#fff;border-radius:7px;text-align:left;padding:9px 10px;color:#324c3f;min-height:39px;font:inherit;overflow-wrap:anywhere}
 #sw384FontList button[aria-pressed=true]{background:#deeee3;border-color:#5e886c;box-shadow:inset 3px 0 #5e886c}
+#sw384FontList button[data-locked=true]{border-color:#48755d;box-shadow:inset 3px 0 #48755d;background:#deeee3}
+#sw384FontList button[data-locked=true]::after{content:" 🔒"}
 #sw384FontPanel .sw384Actions{display:flex;gap:6px;flex-wrap:wrap}
 #sw384FontHint{font-size:13px;color:#536a5c;min-height:1.4em}
 .canvas-wrap #sw384FontCanvas{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;z-index:1}
