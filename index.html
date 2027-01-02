@@ -2292,7 +2292,7 @@ async function sw350Apply(){
 #sw110Panel button.sw146-danger{background:#a23e37;color:white;border-color:#a23e37}
 </style><dialog class="sw-cloud-dialog" id="sw110Panel" aria-labelledby="sw114Title">
  <div class="sw114-head"><h2 id="sw114Title">⚙️ 設定</h2><button type="button" id="sw146Close" onclick="document.getElementById('sw110Panel').close()">關閉</button></div>
- <p class="sw114-info">貼圖小工坊 · V11.12.133（個人正式版）</p>
+ <p class="sw114-info">貼圖小工坊 · V11.12.134（個人正式版）</p>
  <section id="sw144DeleteBox" hidden>
   <h3>永久刪除作品</h3>
   <div id="sw145Target" hidden class="sw146-target"><img id="sw145TargetImage" alt="指定刪除作品縮圖"><div><strong id="sw145TargetTitle"></strong><p class="sw114-info">只刪除此作品。其他作品不受影響。</p></div></div>
@@ -2552,7 +2552,7 @@ function sw196OpenGroup(id){const el=document.getElementById(id);const group=el?
 </style>
 
 <style>#sw353Actions[hidden],#sw353Actions [hidden]{display:none!important}#sw353Actions{margin:8px 0 0;display:grid;gap:7px}#sw353Result{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:14px}#sw353Result:empty{display:none}</style>
-<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.133</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
+<style>.sw351-remove{color:#994641!important;border-color:#e1c1bd!important}#sw145RecoveryQuick[hidden]{display:none!important}#sw349Banner{padding:10px 14px;text-align:center;background:#edf3ee;color:#365c47;font-weight:700;font-size:14px}#sw349Banner[data-tone=error]{background:#fbe7e5;color:#8c3838}#sw349Banner[data-tone=ok]{background:#e6f4ea;color:#246b40}#sw349Banner[hidden]{display:none!important}#sw145ProjectManage,#sw114Recovery,#sw161MergeQuick,#sw161Resolve,#sw192Rescue,#sw327Advanced,[data-sw320-engineering]{display:none!important}</style><style>#swCloudOpen[data-tone="draft"]{background:#e5f1ff!important;border-color:#729fd0!important;color:#245a91!important}#swCloudOpen[data-tone="pending"]{background:#fff3cf!important;border-color:#d3b154!important;color:#795800!important}#sw368Handoff{background:#376d9b;color:white;border-color:#376d9b;margin:8px 0;width:100%;font-weight:700}#sw368Handoff[hidden],#sw368HandoffHint[hidden]{display:none!important}</style><div id="sw349Banner" role="status">正在開啟貼圖小工坊…</div><header><div class="sw-header-brand"><div class="brand">🌿 貼圖小工坊</div><span class="sw-version" id="swAppVersion" title="App 程式版本；不是作品資料版本">V11.12.134</span></div><div class="sw-header-controls"><button class="sw-cloud-trigger" id="swCloudOpen" type="button" onclick="sw114OpenSettings()" title="設定與雲端同步狀態">⚙️ 設定 · ☁️ 本機模式</button><button id="sw161Resolve" type="button" hidden class="sw-cloud-trigger" onclick="sw161OpenResolution()">處理同步</button><span id="saveIndicator">準備載入</span></div></header>
 
 <div id="sw139Overlay" hidden role="dialog" aria-modal="true" aria-label="手繪編輯"><iframe title="本張貼圖手繪編輯" id="sw139Frame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></div>
 <main class="wrap"><div id="app"></div></main><div class="phrase-modal" id="phraseDrawer" role="dialog" aria-modal="true" aria-labelledby="phraseHeading" hidden onclick="if(event.target===this)closePhraseDrawer()">
@@ -5407,11 +5407,12 @@ function renderStickerPhotoLibrary(){
  const k=chosenPhoto(Number(state.testStickerIndex||0));
  grid.innerHTML=(state.photos||[]).map((src,j)=>`<button type="button" class="photo-choice ${k===j?'picked':''}" onclick="chooseStickerPhotoFromLibrary(${j})" title="選用照片 ${j+1}"><img loading="lazy" src="${src}" alt="照片 ${j+1}"><span>照片 ${j+1}${k===j?' ✓':''}</span></button>`).join('');
 }
-function chooseStickerPhotoFromLibrary(j){
- if(!sw165StickerReady()){showSaveToast('請先完成目前操作，再更換主角。');return;}
+async function chooseStickerPhotoFromLibrary(j){
+ if(!await sw393WaitSticker()||!sw165StickerReady())return;
  const i=Number(state.testStickerIndex||0),photo=Number(j);
  if(!Number.isInteger(photo)||photo<0||photo>=state.photos.length||!state.scripts?.[i])return;
  if(chosenPhoto(i)===photo){showSaveToast('這張原本就是照片 '+(photo+1));return;}
+ if(!sw393ConfirmPhoto(i))return;
  const before=editorEditSnapshot();
  state.photoAssignments=state.photoAssignments||{};state.photoAssignments[i]=photo;sw139UseLatestOriginal(i);state.cutoutEnabled=!!getCutout(photo);state.selectedLayer="photo";uxEditorOverride=null;
  if(state.blankStickerSlots)delete state.blankStickerSlots[i];
@@ -6652,7 +6653,7 @@ function sw154OpenCharacterChoice(){
   if(choice==='original'&&!hasSource)return;
   dialog.close();
   if(choice==='draw'){if(inlineTextEdit)endInlineTextEdit();sw139Open();}
-  if(choice==='original'){if(!confirm('只查看及調整原始圖片？手繪主角、裝飾和台詞會暫時隱藏，原稿仍保留。'))return;uxEditorOverride=null;sw139Toggle();}
+  if(choice==='original'){if(!confirm('暫藏手繪稿，查看原圖？原稿會保留。'))return;uxEditorOverride=null;sw139Toggle();}
   if(choice==='role')sw165OpenRolePhoto();
  });
  dialog.querySelector('input').addEventListener('change',e=>{
@@ -7245,12 +7246,14 @@ function openStickerPhotoReplacement(){
  if(input)input.click();else alert('請先回到第三站「主角位置與大小」再替換照片。');
 }
 async function replaceCurrentStickerPhoto(files){
- const file=files?.[0];if(!file)return;if(!sw165StickerReady()){showSaveToast('請先完成目前操作，再更換主角。');return;}
+ const file=files?.[0];if(!file)return;
+ if(!await sw393WaitSticker()||!sw165StickerReady())return;
  if(state.photos.length>=MAX_PHOTOS){alert("本套照片庫已滿40張；請選用已有照片，不會覆蓋任何原圖。");return;}
  const allowed=/\.(png|jpg|jpeg|webp)$/i.test(file.name)||['image/png','image/jpeg','image/webp'].includes(file.type);
  if(!allowed){alert('請選擇 PNG、JPG 或 WebP 圖片。');return;}
  if(file.size>35*1024*1024){alert('圖片檔案太大，請先縮小或壓縮成 35MB 以下。');return;}
- const i=Number(state.testStickerIndex||0),owner=state,id=workId(),priorSnapshot=editorEditSnapshot();
+ const i=Number(state.testStickerIndex||0),owner=state,id=workId(),priorSnapshot=editorEditSnapshot(),hadPhoto=chosenPhoto(i)>=0;
+ if(!sw393ConfirmPhoto(i))return;
   // 新增加的空白貼圖也可直接指定新照片，無須回第一站。
  replacingStickerPhoto=true;
  const previousLabel=document.getElementById('replacementPhotoStatus');
@@ -7280,7 +7283,7 @@ async function replaceCurrentStickerPhoto(files){
   save();
   if(storageReady){try{await persistNow();}catch(e){console.error(e);alert('照片已匯入編輯畫面，但瀏覽器保存失敗。請立即下載作品備份，不要關閉頁面。');}}
   render();
-  showSaveToast('✓ 已替換本張主角。舊照片與去背成果仍保留；可按右側「↶ 上一步」立即反悔。');
+  showSaveToast(hadPhoto?'✓ 已更換主角，可按上一步復原。':'✓ 已匯入主角，可以開始創作。');
  }catch(e){console.error(e);alert('替換照片失敗：'+(e?.message||e));}
  finally{if(bmp&&typeof bmp.close==='function')bmp.close();replacingStickerPhoto=false;}
 }
@@ -9895,6 +9898,37 @@ function sw165RoleCopy(source){
 function sw165ChangingBlocked(){
  return sw147CharacterBusy||photoImportBusy||existingProjectPhotoImportBusy||replacingStickerPhoto||cutoutBusy||sw139Busy||sw139Session||savingSticker||gallerySaving||s110Receiving||s110Preparing||s110Packing||s110Busy||dragMode||!!maskWork;
 }
+// SWCB393: keep a selected photo in memory while a background sync finishes.
+let sw393PhotoRequest=0;
+function sw393PhotoBlock(){
+ if(sw139Session||sw139Busy)return '請先離開手繪編輯';
+ if(maskWork)return '請先關閉修補小工坊';
+ if(dragMode)return '請先放開畫布上的選取框';
+ if(savingSticker||gallerySaving)return '正在儲存成品';
+ if(sw147CharacterBusy||photoImportBusy||existingProjectPhotoImportBusy||replacingStickerPhoto||cutoutBusy)return '正在處理另一張圖片';
+ if(s110Receiving||s110Preparing||s110Packing||s110Busy)return 'sync';
+ return '';
+}
+async function sw393WaitSticker(valid=()=>true){
+ const request=++sw393PhotoRequest,owner=state,i=Number(state.testStickerIndex||0);
+ if(state.page!=='wizard'||state.step!==2||!state.scripts?.[i]){showSaveToast('請先到要匯入主角的貼圖。');return false;}
+ const id=workId(),before=editorEditSnapshot(),deadline=Date.now()+45000;
+ const same=()=>request===sw393PhotoRequest&&valid()&&state===owner&&state.workId===id&&state.page==='wizard'&&state.step===2&&Number(state.testStickerIndex||0)===i&&editorEditSnapshot()===before;
+ let last=0;
+ while(same()){
+  const blocker=sw393PhotoBlock();
+  if(!blocker)return true;
+  if(blocker!=='sync'){showSaveToast(blocker+'，再匯入主角。');return false;}
+  const now=Date.now();if(now>=deadline){showSaveToast('同步還在處理。圖片尚未匯入，請稍後再選一次；不必先儲存草稿。');return false;}
+  if(!last||now-last>=3500){showSaveToast('正在等同步完成，稍後自動接續匯入…');last=now;}
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+ if(request===sw393PhotoRequest&&valid())showSaveToast('作品或貼圖已變更，為避免匯錯張，請重新選圖片。');
+ return false;
+}
+function sw393ConfirmPhoto(i){
+ return !sw139Active(i)||confirm('換主角會暫時隱藏手繪稿（不刪除）。繼續？');
+}
 function sw165StickerReady(){
  return state.page==='wizard'&&state.step===2&&!!state.scripts?.[Number(state.testStickerIndex||0)]&&!sw165ChangingBlocked();
 }
@@ -9976,8 +10010,8 @@ function sw165AppendPhoto(asset,i){
  sw139UseLatestOriginal(i);state.selectedLayer='photo';uxEditorOverride=null;
  return slot;
 }
-function sw165OpenRolePhoto(roleIndex=null,onUsed=null){
- if(!sw165StickerReady()){showSaveToast('請先完成目前操作，再更換主角。');return;}
+async function sw165OpenRolePhoto(roleIndex=null,onUsed=null){
+ if(!await sw393WaitSticker()||!sw165StickerReady())return;
  const i=Number(state.testStickerIndex||0),id=workId(),owner=state;
  const old=document.getElementById('sw165RolePhoto');if(old?.open)return;old?.remove();
  const d=document.createElement('dialog');d.id='sw165RolePhoto';d.className='sw165-role-dialog';d.setAttribute('aria-label','從角色庫換本張主角');
@@ -9987,9 +10021,10 @@ function sw165OpenRolePhoto(roleIndex=null,onUsed=null){
  for(const [ri,role] of (state.characters||[]).entries()){
   if(roleIndex!==null&&ri!==roleIndex)continue;
   let r;try{r=sw165RoleCopy(role);}catch{continue;}
-  r.photos.forEach((src,j)=>{const b=document.createElement('button');b.type='button';b.className='sw149-role';const pic=document.createElement('img');pic.src=r.cutouts?.[j]||src;pic.alt='';const name=document.createElement('strong');name.textContent=r.name+(r.photos.length>1?'・'+(j+1):'');b.append(pic,name);b.onclick=()=>{
-   if(state!==owner||workId()!==id||Number(state.testStickerIndex||0)!==i||!sw165StickerReady()){d.close();showSaveToast('目前貼圖已變更，請重新選擇。');return;}
-   if(!confirm('更換第 '+(i+1)+' 張的主角？其他貼圖不變；可按上一步復原。'))return;
+  r.photos.forEach((src,j)=>{const b=document.createElement('button');b.type='button';b.className='sw149-role';const pic=document.createElement('img');pic.src=r.cutouts?.[j]||src;pic.alt='';const name=document.createElement('strong');name.textContent=r.name+(r.photos.length>1?'・'+(j+1):'');b.append(pic,name);b.onclick=async()=>{
+   if(state!==owner||workId()!==id||Number(state.testStickerIndex||0)!==i){d.close();showSaveToast('目前貼圖已變更，請重新選擇。');return;}
+   if(!await sw393WaitSticker(()=>d.open)||!sw165StickerReady()||!d.open)return;
+   if(!sw393ConfirmPhoto(i))return;
    try{const before=editorEditSnapshot();sw165AppendPhoto(sw165RolePhoto(r,j),i);captureStickerEdit(i);pushEditorUndo(before);save();d.close();render();showSaveToast('✓ 已更換本張主角；請重新儲存這張。若有手繪稿，可更新主角保留台詞與裝飾。');if(typeof onUsed==='function')onUsed();}catch(e){alert(e.message);}
   };grid.append(b);n++;});
  }
@@ -10566,21 +10601,19 @@ function sw139Toolbar(i){
  const p=sw139Packet(i),enabled=!!sw139Active(i);
  return '<div class="sw139-tools"><button class="btn sw139-entry" type="button" onclick="sw139Open()">'+ (p?'✍ 再次手繪編輯':'✍ 進入手繪編輯')+'</button>'+
  (p?'<button type="button" class="btn ghost" onclick="sw355OriginalToggle()" '+(enabled&&chosenPhoto(i)<0?'disabled title="這張沒有匯入原始圖片"':'')+'>'+ (enabled?'只看原圖（暫藏手繪）':'返回手繪原稿')+'</button>':'')+
- '<label class="btn ghost sw139-file">更換主角圖片<input type="file" accept="image/png,image/jpeg,image/webp" onchange="sw139Replace(this)" hidden></label>'+
+ '<label class="btn ghost sw139-file">'+(chosenPhoto(i)<0?'匯入主角圖片':'更換主角圖片')+'<input type="file" accept="image/png,image/jpeg,image/webp" onchange="sw139Replace(this)" hidden></label>'+
  (enabled?'<button type="button" class="btn ghost" onclick="sw154OpenCharacterChoice()">主角來源設定</button>':'')+
  (p?'<button type="button" class="btn ghost" onclick="sw139Open(true)" '+(chosenPhoto(i)<0?'disabled':'')+'>更新主角・保留台詞裝飾</button>':'')+
- '<span class="sw139-note">'+(enabled?'手繪原稿顯示中。點畫布主角即可調整，手繪修補請按「再次手繪編輯」。':p?'目前顯示原始圖片，舊手繪原稿已保留。調整完成後按「更新主角・保留台詞裝飾」。':'帶入本張最新主角位置及去背成果；原有台詞和裝飾不變。')+ (p&&!p.safeVersion?' 舊版原稿請重開保存一次，套用安全框保護。':'')+'</span></div>';
+ '<span class="sw139-note">'+(enabled?'手繪原稿顯示中。點畫布主角即可調整，手繪修補請按「再次手繪編輯」。':p?'目前顯示原始圖片，舊手繪原稿已保留。調整完成後按「更新主角・保留台詞裝飾」。':(chosenPhoto(i)<0?'選一張圖片開始創作。':'更換主角不影響台詞與裝飾。'))+ (p&&!p.safeVersion?' 舊版原稿請重開保存一次，套用安全框保護。':'')+'</span></div>';
 }
-function sw355OriginalToggle(){const p=sw139Active(Number(state.testStickerIndex||0));if(p&&!confirm('切換到原始圖片？手繪主角、裝飾及台詞會暫時隱藏，原稿保留。'))return;return sw139Toggle();}
+function sw355OriginalToggle(){const p=sw139Active(Number(state.testStickerIndex||0));if(p&&!confirm('暫藏手繪稿，查看原圖？原稿會保留。'))return;return sw139Toggle();}
 function sw139RefreshToolbar(){const el=document.querySelector('.sw139-tools');if(el)el.outerHTML=sw139Toolbar(Number(state.testStickerIndex||0));sw139PhotoLock();}
 function sw139UseLatestOriginal(i){
  const p=sw139Packet(i);if(!p)return false;p.enabled=false;p.pendingSource=true;return true;
 }
 function sw139Replace(input){
- const files=input.files;if(!files?.length)return;
- if(sw139Session||sw139Busy||replacingStickerPhoto){input.value='';return;}
- if(!confirm('更換本張主角圖片？舊素材仍保留在照片庫，不會影響其他張。若已手繪，下一次進入可更新主角並保留台詞、裝飾。')){input.value='';return;}
- replaceCurrentStickerPhoto(files);input.value='';
+ const file=input.files?.[0];if(!file)return;
+ input.value='';return replaceCurrentStickerPhoto([file]);
 }
 async function sw139SourceKey(i,seed,clean=false){
  const k=chosenPhoto(i);if(k<0)return sw139HashBytes(new TextEncoder().encode('SWCB148_NO_PHOTO_V1'));const cut=!!(state.cutoutEnabled&&getCutout(k));
@@ -11994,7 +12027,7 @@ async function sw139Open(forceRefresh=false,materialChoice=null,entryMode=null){
   const mismatch=!!p&&!blankEntry&&(p.pendingSource||(!p.sourceKey&&!p.enabled)||(p.sourceKey&&p.sourceKey!==freshKey));
   let update=!!p&&forceRefresh&&!blankEntry;
   if(p&&!blankEntry&&forceRefresh){
-   update=confirm('換成主畫布的新主角？\n手繪主角修補會被替換，其他手繪圖層保留。\n取消：保留原稿。');
+   update=confirm('更新主角？本層手繪修補會被替換，台詞和裝飾保留。');
    if(!update)return;
   }
   const seed=!p||update?fresh:null,sourceKey=!p||update?await sw139SourceKey(i,fresh,true):(p.sourceKey||null);
@@ -12522,7 +12555,7 @@ async function sw159Inspect(download=true){
   if(detail.pendingMatchesSaved===false)lines.push('注意：本機已存作品與待辦不完全相同。');
   if(detail.changes){lines.push('— 兩邊修改來源 —');for(const x of detail.changes)lines.push(x.title+'：'+(x.same?'兩端相同':x.localChanged&&x.cloudChanged?'兩邊皆有變更':x.localChanged?'本機有變更':'雲端有變更'));}
   if(!detail.liveMatchesSaved)lines.push('本機目前另有草稿差異。請勿直接覆蓋。');
-  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.133',createdAt:new Date().toISOString(),...detail,editEvidence};
+  sw353LastReport={format:'SWCB353_READONLY_DIFFERENCE_V1',appVersion:'V11.12.134',createdAt:new Date().toISOString(),...detail,editEvidence};
   out.textContent=lines.join('\n');
   const top=s110El('sw353Result');if(top&&top!==out)top.textContent=out.textContent;
   const dl=s110El('sw353Download');if(dl)dl.hidden=false;
@@ -13408,7 +13441,7 @@ function sw200Build(x,kind,events,at,archive){
  const flags={};for(const k of ['db','online','enabled','busy','blocked','rescue','dirty'])flags[k]=!!x[k];
  const allowed=['AUTH_ERROR','AUTH_READY','SYNC_BLOCKED','OUTBOX_SAVED','CURRENT','PUBLISHED','RECEIVED','SW152_DIRTY_DIAGNOSTIC','SW159_READONLY_COMPARISON','SW160_FIX1_DRAFT_CHECK','SW160_MERGE_VERIFIED','SW162_CHOICE_BLOCKED'];
  const safeEvents=(Array.isArray(events)?events:[]).filter(e=>e&&allowed.includes(e.event)).slice(-30).map(e=>({code:e.event}));
- return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.133',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
+ return {format:'SWCB205_FIX4_SAFE_DIAGNOSTIC_V1',appVersion:'V11.12.134',createdAt:at,device:['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other',signedIn:!!x.uid,flags,syncState:['ok','pending','error','local'].includes(x.kind)?x.kind:'unknown',recentEventCodes:safeEvents,transport:typeof sw371LastTransport!=='undefined'&&sw371LastTransport?{...sw371LastTransport}:null,archive:sw205DiagnosticArchive(archive)};
 }
 function sw201DiagnosticKind(kind){return ['computer','ipad','phone','tablet','other'].includes(kind)?kind:'other';}
 function sw200Download(){
@@ -13468,7 +13501,7 @@ async function sw377Report(uid){
  }
  const choiceSummary=await archiveSummary('choice'),receiveSummary=await archiveSummary('receive');
  const saved=rows.find(r=>r.id===active)?.work,cloud=base.sw164Manifest?.projects?.find(r=>r.id===active)?.work,queued=pending?.manifest?.projects?.find(r=>r.id===active)?.work;
- const report={format:'SWCB377_READONLY_RESCUE_V1',appVersion:'V11.12.133',createdAt:new Date().toISOString(),device:sw201DiagnosticKind(sw162Kind()),baseRevision:sw377Rev(base.revision),baseHash:sw349Hash(base.hash)?base.hash:null,savedMatchesBaseline:await s110HashString(s110Raw(rows))===base.rawHash,pendingRevision:sw377Rev(pending?.sw349?.baseRevision),pendingHash:sw349Hash(pending?.manifest?.hash)?pending.manifest.hash:null,slot:slot>=0&&slot<40?slot+1:null,slotEvidence:{stored:await sample(stored),saved:await sample(saved),baseline:await sample(cloud),pending:await sample(queued)},archives:{choice:choiceSummary,receive:receiveSummary},events:sw377Events(logs)};
+ const report={format:'SWCB377_READONLY_RESCUE_V1',appVersion:'V11.12.134',createdAt:new Date().toISOString(),device:sw201DiagnosticKind(sw162Kind()),baseRevision:sw377Rev(base.revision),baseHash:sw349Hash(base.hash)?base.hash:null,savedMatchesBaseline:await s110HashString(s110Raw(rows))===base.rawHash,pendingRevision:sw377Rev(pending?.sw349?.baseRevision),pendingHash:sw349Hash(pending?.manifest?.hash)?pending.manifest.hash:null,slot:slot>=0&&slot<40?slot+1:null,slotEvidence:{stored:await sample(stored),saved:await sample(saved),baseline:await sample(cloud),pending:await sample(queued)},archives:{choice:choiceSummary,receive:receiveSummary},events:sw377Events(logs)};
  sw377Guard(uid);return report;
 }
 async function sw377Serialize(v){
